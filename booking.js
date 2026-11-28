@@ -113,6 +113,51 @@ function applySiteConfigToDOM() {
   });
 }
 
+function updateBookingProgress() {
+  const activeStep = bookingState.selectedSlot ? 3 : 2;
+  document.querySelectorAll('[data-booking-step]').forEach(stepEl => {
+    const stepNumber = Number(stepEl.getAttribute('data-booking-step'));
+    stepEl.classList.toggle('is-complete', stepNumber < activeStep);
+    stepEl.classList.toggle('is-current', stepNumber === activeStep);
+    if (stepNumber === activeStep) stepEl.setAttribute('aria-current', 'step');
+    else stepEl.removeAttribute('aria-current');
+  });
+}
+
+function closeBookingModal() {
+  const modal = document.getElementById('bookingModal');
+  if (modal) modal.classList.remove('open');
+  const confirmButton = document.getElementById('scheduleConfirmBtn');
+  if (confirmButton) confirmButton.focus();
+}
+
+function handleBookingModalKeydown(event) {
+  const modal = document.getElementById('bookingModal');
+  if (!modal || !modal.classList.contains('open')) return;
+
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeBookingModal();
+    return;
+  }
+
+  if (event.key !== 'Tab') return;
+  const focusableElements = Array.from(modal.querySelectorAll(
+    'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href]'
+  )).filter(element => element.getClientRects().length > 0);
+  if (!focusableElements.length) return;
+
+  const firstElement = focusableElements[0];
+  const lastElement = focusableElements[focusableElements.length - 1];
+  if (event.shiftKey && document.activeElement === firstElement) {
+    event.preventDefault();
+    lastElement.focus();
+  } else if (!event.shiftKey && document.activeElement === lastElement) {
+    event.preventDefault();
+    firstElement.focus();
+  }
+}
+
 // --------------------------------------------------------------------------
 // 2. SITE CONTENT CMS (Full Text Management for Nata)
 // --------------------------------------------------------------------------
@@ -174,6 +219,8 @@ const DEFAULT_CMS_CONTENT = {
 };
 
 let siteCMSContent = loadSiteCMSContent();
+window.getCmsText = key => siteCMSContent[key];
+window.isCmsDefault = key => siteCMSContent[key] === DEFAULT_CMS_CONTENT[key];
 
 function loadSiteCMSContent() {
   try {
@@ -204,6 +251,7 @@ function applyCMSContentToDOM() {
       }
     }
   });
+  if (typeof window.applyCmsTranslations === 'function') window.applyCmsTranslations();
 }
 
 // Optional Cloud Sync to Firebase/Supabase REST endpoint
@@ -264,10 +312,22 @@ const ENGLISH_MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
+const RUSSIAN_MONTHS = [
+  'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
+  'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'
+];
+const RUSSIAN_MONTHS_GENITIVE = [
+  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+];
+
 const GEORGIAN_WEEKDAYS = ['ორშ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი'];
 const ENGLISH_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const RUSSIAN_WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
 const GEORGIAN_FULL_DAYS = ['კვირა', 'ორშაბათი', 'სამშაბათი', 'ოთხშაბათი', 'ხუთშაბათი', 'პარასკევი', 'შაბათი'];
+const ENGLISH_FULL_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const RUSSIAN_FULL_DAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
 
 function generateDefaultSlotsForDate(dateStr) {
   const d = new Date(dateStr + 'T00:00:00');
@@ -378,8 +438,16 @@ function renderCalendar() {
   const currentLang = window.currentLang || 'ka';
   const monthName = currentLang === 'ka'
     ? GEORGIAN_MONTHS[bookingState.viewMonth]
-    : ENGLISH_MONTHS[bookingState.viewMonth];
-  const weekdays = currentLang === 'ka' ? GEORGIAN_WEEKDAYS : ENGLISH_WEEKDAYS;
+    : currentLang === 'ru'
+      ? RUSSIAN_MONTHS[bookingState.viewMonth]
+      : ENGLISH_MONTHS[bookingState.viewMonth];
+  const weekdays = currentLang === 'ka'
+    ? GEORGIAN_WEEKDAYS
+    : currentLang === 'ru'
+      ? RUSSIAN_WEEKDAYS
+      : ENGLISH_WEEKDAYS;
+  const previousMonth = window.translateText('calendar_prev', currentLang);
+  const nextMonth = window.translateText('calendar_next', currentLang);
 
   const firstDayObj = new Date(bookingState.viewYear, bookingState.viewMonth, 1);
   const daysInMonth = new Date(bookingState.viewYear, bookingState.viewMonth + 1, 0).getDate();
@@ -390,12 +458,12 @@ function renderCalendar() {
   let html = `
     <div class="calendar-widget">
       <div class="calendar-month-bar">
-        <button type="button" class="calendar-nav-btn" id="calendarPrevMonthBtn" title="წინა თვე" aria-label="Previous Month">◀</button>
+        <button type="button" class="calendar-nav-btn" id="calendarPrevMonthBtn" title="${previousMonth}" aria-label="${previousMonth}">◀</button>
         <div class="calendar-month-title">
           <span>📅</span>
           <span>${monthName} ${bookingState.viewYear}</span>
         </div>
-        <button type="button" class="calendar-nav-btn" id="calendarNextMonthBtn" title="შემდეგი თვე" aria-label="Next Month">▶</button>
+        <button type="button" class="calendar-nav-btn" id="calendarNextMonthBtn" title="${nextMonth}" aria-label="${nextMonth}">▶</button>
       </div>
 
       <div class="calendar-weekdays">
@@ -420,7 +488,14 @@ function renderCalendar() {
     const isSelected = dayIso === bookingState.selectedDate;
 
     const daySlots = activeSlots.filter(s => s.date === dayIso);
-    const hasAvailableSlots = daySlots.some(s => !s.booked);
+    const hasAvailableSlots = daySlots.length
+      ? daySlots.some(s => !s.booked)
+      : generateDefaultSlotsForDate(dayIso).length > 0;
+    const accessibleDate = formatHumanDate(dayIso);
+    const accessibilityDetails = [
+      isToday ? window.translateText('calendar_today', currentLang) : '',
+      hasAvailableSlots ? window.translateText('calendar_day_available', currentLang) : ''
+    ].filter(Boolean).join(', ');
 
     let cellClasses = ['calendar-day-cell'];
     if (isPast) cellClasses.push('is-disabled');
@@ -429,7 +504,7 @@ function renderCalendar() {
     if (hasAvailableSlots) cellClasses.push('has-slots');
 
     html += `
-      <button type="button" class="${cellClasses.join(' ')}" data-calendar-day="${dayIso}" ${isPast ? 'disabled' : ''}>
+      <button type="button" class="${cellClasses.join(' ')}" data-calendar-day="${dayIso}" aria-label="${accessibleDate}${accessibilityDetails ? `, ${accessibilityDetails}` : ''}" aria-pressed="${isSelected}" ${isToday ? 'aria-current="date"' : ''} ${isPast ? 'disabled' : ''}>
         <span>${day}</span>
       </button>
     `;
@@ -452,25 +527,13 @@ function renderCalendar() {
 
   if (prevBtn) {
     prevBtn.addEventListener('click', () => {
-      bookingState.viewMonth--;
-      if (bookingState.viewMonth < 0) {
-        bookingState.viewMonth = 11;
-        bookingState.viewYear--;
-      }
-      renderCalendar();
-      renderSlotsForSelectedDate();
+      changeCalendarMonth(-1);
     });
   }
 
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
-      bookingState.viewMonth++;
-      if (bookingState.viewMonth > 11) {
-        bookingState.viewMonth = 0;
-        bookingState.viewYear++;
-      }
-      renderCalendar();
-      renderSlotsForSelectedDate();
+      changeCalendarMonth(1);
     });
   }
 
@@ -481,17 +544,77 @@ function renderCalendar() {
       bookingState.selectedSlot = null;
       renderCalendar();
       renderSlotsForSelectedDate();
+      renderSelectedSlotNotice();
+      updateBookingProgress();
     });
   });
+}
+
+function changeCalendarMonth(offset) {
+  bookingState.viewMonth += offset;
+  if (bookingState.viewMonth < 0) {
+    bookingState.viewMonth = 11;
+    bookingState.viewYear--;
+  } else if (bookingState.viewMonth > 11) {
+    bookingState.viewMonth = 0;
+    bookingState.viewYear++;
+  }
+
+  const todayIso = formatDateIso(new Date());
+  const selectedDate = new Date(`${bookingState.selectedDate}T00:00:00`);
+  const selectedDateIsVisible = selectedDate.getFullYear() === bookingState.viewYear &&
+    selectedDate.getMonth() === bookingState.viewMonth &&
+    bookingState.selectedDate >= todayIso;
+
+  if (!selectedDateIsVisible) {
+    bookingState.selectedDate = getFirstAvailableDateInView() ||
+      formatDateIso(new Date(bookingState.viewYear, bookingState.viewMonth, 1));
+  }
+  bookingState.selectedSlot = null;
+  renderCalendar();
+  renderSlotsForSelectedDate();
+  renderSelectedSlotNotice();
+  updateBookingProgress();
+}
+
+function getFirstAvailableDateInView() {
+  const todayIso = formatDateIso(new Date());
+  const daysInMonth = new Date(bookingState.viewYear, bookingState.viewMonth + 1, 0).getDate();
+  let firstFutureDate = null;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateIso = formatDateIso(new Date(bookingState.viewYear, bookingState.viewMonth, day));
+    if (dateIso < todayIso) continue;
+    if (!firstFutureDate) firstFutureDate = dateIso;
+
+    const dateSlots = activeSlots.filter(slot => slot.date === dateIso);
+    const hasAvailability = dateSlots.length
+      ? dateSlots.some(slot => !slot.booked)
+      : generateDefaultSlotsForDate(dateIso).length > 0;
+    if (hasAvailability) return dateIso;
+  }
+
+  return firstFutureDate;
 }
 
 function formatHumanDate(dateIsoStr) {
   if (!dateIsoStr) return '';
   const d = new Date(dateIsoStr + 'T00:00:00');
   const day = d.getDate();
-  const monthName = GEORGIAN_MONTHS[d.getMonth()];
-  const weekdayName = GEORGIAN_FULL_DAYS[d.getDay()];
+  const currentLang = window.currentLang || 'ka';
+  const monthName = currentLang === 'ka'
+    ? GEORGIAN_MONTHS[d.getMonth()]
+    : currentLang === 'ru'
+      ? RUSSIAN_MONTHS_GENITIVE[d.getMonth()]
+      : ENGLISH_MONTHS[d.getMonth()];
+  const weekdayName = currentLang === 'ka'
+    ? GEORGIAN_FULL_DAYS[d.getDay()]
+    : currentLang === 'ru'
+      ? RUSSIAN_FULL_DAYS[d.getDay()]
+      : ENGLISH_FULL_DAYS[d.getDay()];
   const year = d.getFullYear();
+  if (currentLang === 'en') return `${weekdayName}, ${monthName} ${day}, ${year}`;
+  if (currentLang === 'ru') return `${day} ${monthName} ${year} (${weekdayName})`;
   return `${day} ${monthName}, ${year} (${weekdayName})`;
 }
 
@@ -519,16 +642,14 @@ function renderSlotsForSelectedDate() {
   const availableCount = daySlots.filter(s => !s.booked).length;
   header.innerHTML = `
     <span class="selected-date-slots-title">📅 ${humanDate}</span>
-    <span class="selected-date-slots-count">${availableCount} თავისუფალი სლოტი</span>
+    <span class="selected-date-slots-count">${window.translateText('slots_available_count', currentLang).replace('{count}', availableCount)}</span>
   `;
   container.appendChild(header);
 
   if (daySlots.length === 0) {
     const emptyMsg = document.createElement('div');
     emptyMsg.style.cssText = 'text-align:center; padding: 26px 16px; color: var(--color-text-muted); font-size: 0.92rem;';
-    emptyMsg.textContent = currentLang === 'ka'
-      ? 'ამ თარიღისთვის თავისუფალი სლოტები არ არის დამატებული. აირჩიეთ სხვა თარიღი.'
-      : 'No available slots for this date. Please pick another date.';
+    emptyMsg.textContent = window.translateText('slots_empty', currentLang);
     container.appendChild(emptyMsg);
     updateConfirmButton();
     return;
@@ -542,8 +663,10 @@ function renderSlotsForSelectedDate() {
     btn.disabled = slot.booked;
 
     const statusText = slot.booked
-      ? (currentLang === 'ka' ? 'დაკავებულია' : 'Booked')
-      : (isSelected ? (currentLang === 'ka' ? 'არჩეულია ✓' : 'Selected ✓') : (currentLang === 'ka' ? 'თავისუფალია' : 'Available'));
+      ? window.translateText('slot_booked', currentLang)
+      : (isSelected
+        ? `${window.translateText('slot_selected', currentLang)} ✓`
+        : window.translateText('slot_available', currentLang));
 
     btn.innerHTML = `
       <span class="slot-time-text">⏰ ${slot.time}</span>
@@ -566,17 +689,39 @@ function selectDateSlot(slot) {
   bookingState.selectedSlot = slot;
   playCalmChime();
   renderSlotsForSelectedDate();
-
-  const notice = document.getElementById('selectedSlotNotice');
-  if (notice) {
-    const humanDate = formatHumanDate(slot.date);
-    const formatName = bookingState.format === 'online' ? 'ონლაინ' : 'ოფლაინ (თბილისი)';
-    notice.innerHTML = `
-      <strong style="color: var(--color-espresso);">${humanDate} — ${slot.time}</strong><br>
-      <span style="font-size: 0.85rem; color: var(--color-sage-active);">🌿 ფორმატი: ${formatName} • ერთჯერადი სესია (დაჯავშნა ერთხელ)</span>
-    `;
-  }
+  renderSelectedSlotNotice();
+  updateBookingProgress();
 }
+
+function renderSelectedSlotNotice() {
+  const notice = document.getElementById('selectedSlotNotice');
+  const lang = window.currentLang || 'ka';
+  if (!notice) return;
+  if (!bookingState.selectedSlot) {
+    notice.innerHTML = `<strong>${window.translateText('booking_select_date', lang)}</strong>`;
+    return;
+  }
+
+  const slot = bookingState.selectedSlot;
+  const humanDate = formatHumanDate(slot.date);
+  const formatName = window.translateText(
+    bookingState.format === 'online' ? 'format_online' : 'format_offline',
+    lang
+  );
+  const formatLabel = window.translateText('location_format_label', lang);
+  const singleSession = window.translateText('single_session_note', lang);
+  notice.innerHTML = `
+    <strong style="color: var(--color-espresso);">${humanDate} — ${slot.time}</strong><br>
+    <span style="font-size: 0.85rem; color: var(--color-sage-active);">🌿 ${formatLabel} ${formatName} • ${singleSession.replace(/^✓\s*/, '')}</span>
+  `;
+}
+
+window.refreshBookingLanguage = () => {
+  renderCalendar();
+  renderSlotsForSelectedDate();
+  renderSelectedSlotNotice();
+  updateBookingProgress();
+};
 
 function updateConfirmButton() {
   const confirmBtn = document.getElementById('scheduleConfirmBtn');
@@ -595,29 +740,31 @@ function updateConfirmButton() {
 // 4. BOOKING SUBMISSION & WHATSAPP TO 599 011 009 ("დაჯავშნა ერთხელ")
 // --------------------------------------------------------------------------
 function generateWhatsAppBookingUrl(slot, clientName, clientPhone, clientEmail, notes) {
+  const lang = window.currentLang || 'ka';
+  const t = key => window.translateText(key, lang);
   const formatText = bookingState.format === 'online'
-    ? 'ონლაინ (Zoom)'
-    : `კაბინეტში (${siteConfig.address2} / ${siteConfig.address1})`;
+    ? t('format_online')
+    : t('format_offline_details').replace('{address}', `${siteConfig.address2} / ${siteConfig.address1}`);
 
-  let modalityText = 'ინდივიდუალური თერაპია';
-  if (bookingState.modality === 'couples') modalityText = 'წყვილთა თერაპია';
-  if (bookingState.modality === 'group') modalityText = 'ჯგუფური თერაპია';
+  let modalityText = t('session_type_individual');
+  if (bookingState.modality === 'couples') modalityText = t('session_type_couples');
+  if (bookingState.modality === 'group') modalityText = t('session_type_group');
 
   const humanDate = formatHumanDate(slot.date);
 
   const message =
-    `გამარჯობა ნატა, მსურს ჩაწერა თერაპიაზე:
+    `${t('booking_greeting')}
 
-👤 სახელი: ${clientName || 'კლიენტი'}
-📞 ტელეფონი: ${clientPhone || 'მითითებული არ არის'}
-📧 ელფოსტა: ${clientEmail || '-'}
-🗓️ თარიღი: ${humanDate}
-⏰ დრო: ${slot.time}
-🌿 მიმართულება: ${modalityText}
-📍 ფორმატი: ${formatText}
-🔒 დაჯავშნა ერთხელ (ერთჯერადი სესია)` +
-    (notes ? `\n📝 კომენტარი: ${notes}` : '') +
-    `\n\nგთხოვთ დამიდასტუროთ ჩაწერა. მადლობა!`;
+👤 ${t('booking_name')}: ${clientName || t('booking_client_default')}
+📞 ${t('booking_phone')}: ${clientPhone || t('booking_phone_missing')}
+📧 ${t('booking_email')}: ${clientEmail || '-'}
+🗓️ ${t('booking_date')}: ${humanDate}
+⏰ ${t('booking_time')}: ${slot.time}
+🌿 ${t('booking_direction')}: ${modalityText}
+📍 ${t('booking_format_label')}: ${formatText}
+🔒 ${t('single_session_note').replace(/^✓\s*/, '')}` +
+    (notes ? `\n📝 ${t('booking_comment')}: ${notes}` : '') +
+    `\n\n${t('booking_confirmation_request')} ${t('booking_thanks')}`;
 
   return `https://wa.me/${siteConfig.whatsappRaw}?text=${encodeURIComponent(message)}`;
 }
@@ -627,19 +774,21 @@ function openBookingModal() {
   if (!modal || !bookingState.selectedSlot) return;
 
   const slot = bookingState.selectedSlot;
+  const lang = window.currentLang || 'ka';
+  const t = key => window.translateText(key, lang);
   const humanDate = formatHumanDate(slot.date);
 
   const formatText = bookingState.format === 'online'
-    ? 'ონლაინ სესია (Zoom)'
-    : `კაბინეტში (${siteConfig.address2} / ${siteConfig.address1})`;
+    ? t('format_online')
+    : t('format_offline_details').replace('{address}', `${siteConfig.address2} / ${siteConfig.address1}`);
 
-  let modalityText = 'ინდივიდუალური თერაპია';
+  let modalityText = t('session_type_individual');
   let priceText = `${siteConfig.prices.individual} ${siteConfig.prices.currency}`;
   if (bookingState.modality === 'couples') {
-    modalityText = 'წყვილთა თერაპია';
+    modalityText = t('session_type_couples');
     priceText = `${siteConfig.prices.couples} ${siteConfig.prices.currency}`;
   } else if (bookingState.modality === 'group') {
-    modalityText = 'ჯგუფური თერაპია';
+    modalityText = t('session_type_group');
     priceText = `${siteConfig.prices.group} ${siteConfig.prices.currency}`;
   }
 
@@ -652,19 +801,37 @@ function openBookingModal() {
           <span style="background: var(--color-sage-light); color: var(--color-sage-active); font-weight: 700; padding: 3px 10px; border-radius: var(--radius-pill); font-size: 0.85rem;">${priceText}</span>
         </div>
         <div style="font-size: 0.92rem; color: var(--color-espresso); margin-bottom: 4px;">
-          <strong>🗓️ ${humanDate}</strong> • <strong>${slot.time}</strong>
+          <strong>🗓️ ${t('success_date')} ${humanDate}</strong> • <strong>${t('success_time')} ${slot.time}</strong>
         </div>
         <div style="font-size: 0.84rem; color: var(--color-text-secondary); margin-bottom: 4px;">
-          📍 ფორმატი: ${formatText}
+          📍 ${t('location_format_label')} ${formatText}
         </div>
         <div style="font-size: 0.82rem; color: var(--color-sage-active); font-weight: 600;">
-          ✓ დაჯავშნა ერთხელ (ერთჯერადი ვიზიტი, სლოტი იჯავშნება მხოლოდ თქვენთვის)
+          ${t('single_session_note')}
         </div>
       </div>
     `;
   }
 
   modal.classList.add('open');
+  updateBookingProgress();
+  const nameInput = document.getElementById('bookNameInput');
+  if (nameInput) {
+    const focusNameInput = () => {
+      if (modal.classList.contains('open')) nameInput.focus();
+    };
+    const handleModalTransition = event => {
+      if (event.target !== modal || event.propertyName !== 'opacity') return;
+      modal.removeEventListener('transitionend', handleModalTransition);
+      focusNameInput();
+    };
+
+    modal.addEventListener('transitionend', handleModalTransition);
+    window.setTimeout(() => {
+      modal.removeEventListener('transitionend', handleModalTransition);
+      focusNameInput();
+    }, 350);
+  }
 }
 
 function handleBookingSubmission() {
@@ -673,7 +840,7 @@ function handleBookingSubmission() {
   const emailInput = document.getElementById('bookEmailInput');
   const notesInput = document.getElementById('bookNotesInput');
 
-  const clientName = nameInput ? nameInput.value.trim() : 'კლიენტი';
+  const clientName = nameInput ? nameInput.value.trim() : window.translateText('booking_client_default', window.currentLang || 'ka');
   const clientEmail = emailInput ? emailInput.value.trim() : '';
   const clientPhone = phoneInput ? phoneInput.value.trim() : '';
   const clientNotes = notesInput ? notesInput.value.trim() : '';
@@ -714,8 +881,10 @@ function handleBookingSubmission() {
   openSuccessModal(bookingRecord);
 
   bookingState.selectedSlot = null;
+  renderSelectedSlotNotice();
   renderCalendar();
   renderSlotsForSelectedDate();
+  updateBookingProgress();
 }
 
 function getBookingsList() {
@@ -747,19 +916,23 @@ function sendBookingEmailViaEmailJS(record) {
       return;
     }
 
-    let modalityText = 'ინდივიდუალური თერაპია';
-    if (record.modality === 'couples') modalityText = 'წყვილთა თერაპია';
-    if (record.modality === 'group') modalityText = 'ჯგუფური თერაპია';
-
+    const lang = window.currentLang || 'ka';
+    const modalityKey = record.modality === 'couples'
+      ? 'session_type_couples'
+      : record.modality === 'group'
+        ? 'session_type_group'
+        : 'session_type_individual';
+    const modalityText = window.translateText(modalityKey, lang);
     const formatText = record.format === 'online'
-      ? 'ონლაინ (Zoom)'
-      : `კაბინეტში (${siteConfig.address2} / ${siteConfig.address1})`;
+      ? window.translateText('format_online', lang)
+      : window.translateText('format_offline_details', lang)
+        .replace('{address}', `${siteConfig.address2} / ${siteConfig.address1}`);
 
     const templateParams = {
       to_email: siteConfig.email,
       to_name: 'ნატა',
       client_name: record.name,
-      client_phone: record.phone || 'მითითებული არ არის',
+      client_phone: record.phone || window.translateText('booking_phone_missing', lang),
       client_email: record.email || '-',
       booking_date: record.humanDate,
       booking_time: record.time,
@@ -777,6 +950,8 @@ function sendBookingEmailViaEmailJS(record) {
 }
 
 function openSuccessModal(record) {
+  const lang = window.currentLang || 'ka';
+  const t = key => window.translateText(key, lang);
   let modal = document.getElementById('successConfirmationModal');
   if (!modal) {
     modal = document.createElement('div');
@@ -797,44 +972,44 @@ function openSuccessModal(record) {
 
   modal.innerHTML = `
     <div class="modal-card" style="max-width: 520px; text-align: center;">
-      <button class="modal-close-btn" onclick="document.getElementById('successConfirmationModal').classList.remove('open');" aria-label="Close">✕</button>
+      <button class="modal-close-btn" onclick="document.getElementById('successConfirmationModal').classList.remove('open');" aria-label="${t('success_close')}">✕</button>
 
       <div class="booking-success-box">
         <div class="success-icon-badge">✓</div>
         
         <h3 style="font-family: var(--font-serif); font-size: 1.85rem; color: var(--color-espresso); margin-bottom: 8px;">
-          სესია წარმატებით დაიჯავშნა!
+          ${t('success_title')}
         </h3>
         
         <p style="color: var(--color-text-secondary); font-size: 0.95rem; margin-bottom: 20px;">
-          მადლობა, ${record.name}! გთხოვთ გაუგზავნოთ დადასტურება ნატას.
+          ${t('success_message').replace('{name}', record.name)}
         </p>
 
         <div style="background: var(--color-bg-card-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px; text-align: left; margin-bottom: 24px; font-size: 0.92rem;">
-          <div style="margin-bottom: 6px;"><strong>🗓️ თარიღი:</strong> ${record.humanDate}</div>
-          <div style="margin-bottom: 6px;"><strong>⏰ დრო:</strong> ${record.time}</div>
-          <div style="margin-bottom: 6px;"><strong>📞 თქვენი ნომერი:</strong> ${record.phone}</div>
-          <div><strong>🆔 რეფერენსი:</strong> ${record.id}</div>
+          <div style="margin-bottom: 6px;"><strong>🗓️ ${t('success_date')}</strong> ${record.humanDate}</div>
+          <div style="margin-bottom: 6px;"><strong>⏰ ${t('success_time')}</strong> ${record.time}</div>
+          <div style="margin-bottom: 6px;"><strong>📞 ${t('success_phone')}</strong> ${record.phone}</div>
+          <div><strong>🆔 ${t('success_reference')}</strong> ${record.id}</div>
         </div>
 
         <p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
-          დადასტურების გაგზავნა:
+          ${t('success_send_confirmation')}
         </p>
 
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp" style="width: 100%; text-decoration: none; font-size: 1.02rem;">
-            💬 WhatsApp-ით გაგზავნა (${siteConfig.phoneDisplay})
+            ${t('success_send_whatsapp')} (${siteConfig.phoneDisplay})
           </a>
           <div id="emailjsStatusBox" role="status" aria-live="polite" style="padding: 12px 16px; border-radius: var(--radius-md); background: ${emailConfigured ? '#f0fdf4' : '#fef9c3'}; border: 1px solid ${emailConfigured ? '#bbf7d0' : '#fde047'}; font-size: 0.9rem; color: ${emailConfigured ? '#166534' : '#854d0e'};">
             ${emailConfigured
-              ? 'EmailJS მზად არის. დააჭირეთ ღილაკს წერილის გასაგზავნად.'
-              : 'EmailJS ჯერ არ არის გამართული. ადმინის პარამეტრებში შეავსეთ Public Key, Service ID და Template ID.'}
+              ? t('success_email_ready')
+              : t('success_email_unconfigured')}
           </div>
           <button type="button" class="btn-pill btn-sage" data-emailjs-send ${emailConfigured ? '' : 'disabled'} style="width: 100%; font-size: 1.02rem;">
-            ✉️ EmailJS-ით გაგზავნა
+            ${t('success_send_email')}
           </button>
           <button type="button" class="btn-pill btn-outline" style="width: 100%;" onclick="document.getElementById('successConfirmationModal').classList.remove('open');">
-            დახურვა
+            ${t('success_close')}
           </button>
         </div>
       </div>
@@ -849,19 +1024,19 @@ function openSuccessModal(record) {
     emailButton.addEventListener('click', () => {
       if (emailButton.disabled) return;
       emailButton.disabled = true;
-      emailButton.textContent = 'იგზავნება...';
-      statusBox.textContent = '📧 იგზავნება ნატასთვის...';
+      emailButton.textContent = t('sending');
+      statusBox.textContent = t('sending_to_nata');
 
       sendBookingEmailViaEmailJS(record)
         .then(() => {
-          statusBox.textContent = '✅ მეილი წარმატებით გაიგზავნა ნატასთვის!';
-          emailButton.textContent = '✅ გაგზავნილია';
+          statusBox.textContent = t('email_sent');
+          emailButton.textContent = t('email_sent');
         })
         .catch(error => {
           console.error('EmailJS booking email failed:', error);
-          statusBox.textContent = '⚠️ მეილი ვერ გაიგზავნა. გადაამოწმეთ EmailJS-ის სერვისი, შაბლონი და კავშირი.';
+          statusBox.textContent = t('email_send_failed');
           emailButton.disabled = false;
-          emailButton.textContent = 'ხელახლა ცდა';
+          emailButton.textContent = t('retry');
         });
     });
   }
@@ -897,6 +1072,49 @@ const DEFAULT_NEWS = [
   }
 ];
 
+const DEFAULT_NEWS_TRANSLATIONS = {
+  en: {
+    'news-1': {
+      title: 'A new Gestalt therapy group is starting',
+      date: 'November 3, 2026',
+      category: 'Group',
+      desc: 'Registration is open for a new closed Gestalt group. Meetings will be held every two weeks in a cozy setting (Vake, Tamarashvili / Plekhanovi).'
+    },
+    'news-2': {
+      title: 'How does body awareness help with anxiety?',
+      date: 'October 28, 2026',
+      category: 'Article & advice',
+      desc: 'The Gestalt approach teaches us that the body is often the first to respond to stress. Explore simple practices for returning to the here and now.'
+    },
+    'news-3': {
+      title: 'Appointments available in Vake and Plekhanovi',
+      date: 'October 15, 2026',
+      category: 'News',
+      desc: 'Appointments are now available at two convenient locations: Tamarashvili Street (Vake) and Aghmashenebeli Avenue (Plekhanovi).'
+    }
+  },
+  ru: {
+    'news-1': {
+      title: 'Начинается новая гештальт-терапевтическая группа',
+      date: '3 ноября 2026 г.',
+      category: 'Группа',
+      desc: 'Открыта запись в новую закрытую гештальт-группу. Встречи будут проходить раз в две недели в уютной обстановке (Ваке, Тамарашвили / Плеханови).'
+    },
+    'news-2': {
+      title: 'Как осознанность тела помогает при тревоге?',
+      date: '28 октября 2026 г.',
+      category: 'Статья и советы',
+      desc: 'Гештальт-подход учит нас, что тело первым реагирует на стресс. Узнайте о простых практиках, которые помогают вернуться в состояние «здесь и сейчас».'
+    },
+    'news-3': {
+      title: 'Приём ведётся в Ваке и Плеханови',
+      date: '15 октября 2026 г.',
+      category: 'Новости',
+      desc: 'Теперь можно записаться на консультацию в двух удобных местах: улица Тамарашвили (Ваке) и проспект Агмашенебели (Плеханови).'
+    }
+  }
+};
+
 let newsArticles = loadNewsArticles();
 
 function loadNewsArticles() {
@@ -923,24 +1141,34 @@ function renderNewsGrid() {
   if (!container) return;
 
   container.innerHTML = '';
+  const lang = window.currentLang || 'ka';
+  const newsLink = window.translateText('nav_cta', lang);
 
   newsArticles.forEach(item => {
     const card = document.createElement('article');
     card.className = 'news-card';
 
+    const defaultArticle = DEFAULT_NEWS.find(article =>
+      article.id === item.id &&
+      ['title', 'date', 'category', 'desc'].every(key => article[key] === item[key])
+    );
+    const localizedArticle = defaultArticle && lang !== 'ka'
+      ? DEFAULT_NEWS_TRANSLATIONS[lang][item.id]
+      : item;
+
     let badgeClass = item.badgeClass || '';
-    if (item.category && item.category.includes('ჯგუფი')) badgeClass = 'announcement';
-    if (item.category && (item.category.includes('სტატია') || item.category.includes('რჩევა'))) badgeClass = 'article';
+    if (item.category && (item.category.includes('ჯგუფი') || item.category.includes('Group'))) badgeClass = 'announcement';
+    if (item.category && (item.category.includes('სტატია') || item.category.includes('რჩევა') || item.category.includes('Article') || item.category.includes('Статья'))) badgeClass = 'article';
 
     card.innerHTML = `
       <div class="news-card-meta">
-        <span class="news-badge ${badgeClass}">${item.category || 'სიახლე'}</span>
-        <span class="news-date">${item.date}</span>
+        <span class="news-badge ${badgeClass}">${localizedArticle.category || item.category || 'სიახლე'}</span>
+        <span class="news-date">${localizedArticle.date}</span>
       </div>
-      <h3 class="news-title">${item.title}</h3>
-      <p class="news-desc">${item.desc}</p>
+      <h3 class="news-title">${localizedArticle.title}</h3>
+      <p class="news-desc">${localizedArticle.desc}</p>
       <a href="booking.html" class="news-footer-link">
-        კონსულტაციის დაჯავშნა →
+        ${newsLink} →
       </a>
     `;
 
@@ -1508,8 +1736,10 @@ function initBooking() {
       bookingState.format = format;
 
       document.querySelectorAll('[data-booking-format]').forEach(btn => {
-        btn.classList.toggle('selected', btn.getAttribute('data-booking-format') === format);
-        btn.classList.toggle('active', btn.getAttribute('data-booking-format') === format);
+        const isSelected = btn.getAttribute('data-booking-format') === format;
+        btn.classList.toggle('selected', isSelected);
+        btn.classList.toggle('active', isSelected);
+        btn.setAttribute('aria-pressed', String(isSelected));
       });
       if (bookingState.selectedSlot) {
         selectDateSlot(bookingState.selectedSlot);
@@ -1523,8 +1753,10 @@ function initBooking() {
       bookingState.modality = modality;
 
       document.querySelectorAll('[data-booking-modality]').forEach(btn => {
-        btn.classList.toggle('selected', btn.getAttribute('data-booking-modality') === modality);
-        btn.classList.toggle('active', btn.getAttribute('data-booking-modality') === modality);
+        const isSelected = btn.getAttribute('data-booking-modality') === modality;
+        btn.classList.toggle('selected', isSelected);
+        btn.classList.toggle('active', isSelected);
+        btn.setAttribute('aria-pressed', String(isSelected));
       });
       if (bookingState.selectedSlot) {
         selectDateSlot(bookingState.selectedSlot);
@@ -1540,6 +1772,17 @@ function initBooking() {
     });
   }
 
+  const bookingModal = document.getElementById('bookingModal');
+  if (bookingModal) {
+    bookingModal.addEventListener('click', event => {
+      if (event.target === bookingModal) closeBookingModal();
+    });
+    bookingModal.querySelectorAll('[data-booking-modal-close]').forEach(button => {
+      button.addEventListener('click', closeBookingModal);
+    });
+    document.addEventListener('keydown', handleBookingModalKeydown);
+  }
+
   const bookingForm = document.getElementById('bookingDetailsForm');
   if (bookingForm) {
     bookingForm.addEventListener('submit', (e) => {
@@ -1550,6 +1793,7 @@ function initBooking() {
 
   renderCalendar();
   renderSlotsForSelectedDate();
+  updateBookingProgress();
 }
 
 document.addEventListener('DOMContentLoaded', () => {

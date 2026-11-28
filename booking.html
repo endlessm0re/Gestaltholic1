@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>განრიგი & დაჯავშნა — Gesthaltholik</title>
+  <title>Gestaltholic</title>
   <meta name="description" content="აირჩიეთ თარიღი და დრო თერაპიის სესიისთვის. დაჯავშნეთ ონლაინ ან მოგვწერეთ WhatsApp-ზე: +995 599 01 10 09.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%238EA589'/><circle cx='50' cy='50' r='20' fill='%23FAF6EF'/></svg>">
 
@@ -20,7 +20,7 @@
        ========================================================================== -->
   <header class="site-nav">
     <div class="container nav-inner">
-      <a href="index.html" class="brand-logo" aria-label="Gesthaltholik Home">
+      <a href="index.html" class="brand-logo" aria-label="Gesthaltholik Home" data-i18n-aria-label="logo_home">
         <span class="brand-icon"></span>
         <span>Gesthaltholik</span>
       </a>
@@ -32,7 +32,7 @@
               <span class="brand-icon" style="width: 26px; height: 26px;"></span>
               <span class="mobile-drawer-title" data-i18n="nav_menu">მენიუ</span>
             </div>
-            <button type="button" class="mobile-drawer-close-btn" id="mobileDrawerCloseBtn" aria-label="Close menu">
+            <button type="button" class="mobile-drawer-close-btn" id="mobileDrawerCloseBtn" aria-label="Close menu" data-i18n-aria-label="nav_close">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -41,41 +41,33 @@
             </button>
           </li>
 
-          <li><a href="index.html" class="nav-link"><span class="nav-icon">🌿</span> მთავარი</a></li>
-          <li><a href="services.html" class="nav-link"><span class="nav-icon">📋</span> სერვისები</a></li>
-          <li><a href="booking.html" class="nav-link active"><span class="nav-icon">📅</span> განრიგი & დაჯავშნა</a></li>
+          <li><a href="index.html" class="nav-link"><span class="nav-icon">🌿</span> <span data-i18n="nav_home">მთავარი</span></a></li>
+          <li><a href="services.html" class="nav-link"><span class="nav-icon">📋</span> <span data-i18n="nav_services_link">სერვისები</span></a></li>
+          <li><a href="booking.html" class="nav-link active"><span class="nav-icon">📅</span> <span data-i18n="nav_booking_link">განრიგი & დაჯავშნა</span></a></li>
           
-          <li class="mobile-menu-action">
-            <a href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მსურს%20განრიგის%20შეთანხმება" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp mobile-menu-btn">
-              💬 WhatsApp: 599 011 009
-            </a>
-          </li>
           <li class="mobile-drawer-call">
             <a href="tel:+995599011009" class="drawer-phone-link">
-              📞 დარეკვა: +995 599 01 10 09
+              <span data-i18n="call_button">📞 დარეკვა: +995 599 01 10 09</span>
             </a>
           </li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <button id="soundToggleBtn" class="sound-toggle-btn" title="დამამშვიდებელი ზარი" aria-label="Play soothing chime">
+        <button id="soundToggleBtn" class="sound-toggle-btn" title="დამამშვიდებელი ზარი" data-i18n-title="sound_title" aria-label="Play soothing chime" data-i18n-aria-label="sound_title">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
           </svg>
         </button>
 
-        <div class="lang-toggle" role="group" aria-label="Language selector">
+        <div class="lang-toggle" role="group" aria-label="Language selector" data-i18n-aria-label="language_selector">
           <button type="button" class="lang-btn active" data-lang="ka">ქარ</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
         </div>
 
-        <a href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მსურს%20განრიგის%20შეთანხმება" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp nav-desktop-btn" style="padding: 9px 18px; font-size: 0.88rem;">
-          💬 WhatsApp (599 011 009)
-        </a>
-
-        <button id="mobileNavToggleBtn" class="mobile-nav-toggle" aria-label="Toggle Navigation Menu">
+        <button id="mobileNavToggleBtn" class="mobile-nav-toggle" aria-label="Toggle Navigation Menu" data-i18n-aria-label="mobile_menu_toggle">
           <span class="hamburger-bars">
             <span></span>
             <span></span>
@@ -91,10 +83,10 @@
   <!-- Page Hero Header -->
   <section class="page-hero">
     <div class="container page-hero-inner">
-      <span class="page-badge">რეზერვაცია</span>
-      <h1 class="page-title">აირჩიეთ თარიღი და დრო</h1>
-      <p class="page-subtitle">
-        შეარჩიეთ თვე, თარიღი და თქვენთვის მოსახერხებელი საათი. დადასტურების შემდეგ შეძლებთ განრიგის მყისიერ გაგზავნას ნატასთან WhatsApp-ში (+995 599 01 10 09).
+      <span class="page-badge" data-i18n="booking_badge">რეზერვაცია</span>
+      <h1 class="page-title" data-i18n="booking_page_title">აირჩიეთ თარიღი და დრო</h1>
+      <p class="page-subtitle" data-i18n="booking_page_subtitle">
+        აირჩიეთ სესიის ფორმატი, თარიღი და დრო, შემდეგ შეავსეთ საკონტაქტო მონაცემები. დადასტურების შემდეგ შეძლებთ ჯავშნის დეტალების გაგზავნას.
       </p>
     </div>
   </section>
@@ -107,35 +99,50 @@
       
       <!-- Authentic Parchment Schedule Card -->
       <div class="parchment-schedule-card">
+        <ol class="booking-stepper" aria-label="Booking steps" data-i18n-aria-label="booking_steps_label">
+          <li class="booking-step" data-booking-step="1">
+            <span class="booking-step-number">1</span>
+            <span class="booking-step-label" data-i18n="booking_step_format">სესიის ფორმატი</span>
+          </li>
+          <li class="booking-step" data-booking-step="2">
+            <span class="booking-step-number">2</span>
+            <span class="booking-step-label" data-i18n="booking_step_datetime">თარიღი და დრო</span>
+          </li>
+          <li class="booking-step" data-booking-step="3">
+            <span class="booking-step-number">3</span>
+            <span class="booking-step-label" data-i18n="booking_step_details">კონტაქტი</span>
+          </li>
+        </ol>
+
         <div class="schedule-header">
           <div style="margin-bottom: 8px;">
-            <span class="hero-badge" style="background: var(--color-sage-light); color: var(--color-sage-active); font-size: 0.82rem;">
+            <span class="hero-badge" data-i18n="booking_once" style="background: var(--color-sage-light); color: var(--color-sage-active); font-size: 0.82rem;">
               🌿 დაჯავშნა ერთხელ (ერთჯერადი სესია)
             </span>
           </div>
-          <h2 class="schedule-title">დაჯავშნა თარიღით & თვეებით</h2>
-          <p class="schedule-subtitle">აირჩიეთ სასურველი თვე და დღე კალენდარში</p>
+          <h2 class="schedule-title" data-i18n="booking_calendar_title">დაჯავშნა თარიღით & თვეებით</h2>
+          <p class="schedule-subtitle" data-i18n="booking_calendar_subtitle">აირჩიეთ სასურველი თვე და დღე კალენდარში</p>
         </div>
 
         <!-- Filter Bar -->
         <div class="booking-options-bar">
-          <div>
-            <span class="option-group-label">ფორმატი:</span>
+          <div class="booking-choice-group" role="group" aria-label="ფორმატი" data-i18n-aria-label="booking_format">
+            <span class="option-group-label" data-i18n="booking_format">ფორმატი:</span>
             <div class="pill-selector-row" style="margin-top: 6px;">
-              <button type="button" class="filter-pill active" data-booking-format="online">ონლაინი (Zoom)</button>
-              <button type="button" class="filter-pill" data-booking-format="offline">ოფლაინი (კაბინეტში)</button>
+              <button type="button" class="filter-pill active" data-booking-format="online" aria-pressed="true" data-i18n="booking_online">ონლაინი (Zoom)</button>
+              <button type="button" class="filter-pill" data-booking-format="offline" aria-pressed="false" data-i18n="booking_offline">ოფლაინი (კაბინეტში)</button>
             </div>
-            <div style="font-size: 0.78rem; color: var(--color-text-muted); margin-top: 4px;">
+            <div class="booking-choice-help" data-i18n="booking_locations">
               📍 ოფლაინ ლოკაციები: ვაკე (მიხეილ თამარაშვილი) / პლეხანოვი (აღმაშენებელი)
             </div>
           </div>
 
-          <div style="margin-top: 12px;">
-            <span class="option-group-label">თერაპიის ტიპი:</span>
-            <div class="pill-selector-row" style="margin-top: 6px;">
-              <button type="button" class="filter-pill active" data-booking-modality="individual">ინდივიდუალური</button>
-              <button type="button" class="filter-pill" data-booking-modality="couples">წყვილთა</button>
-              <button type="button" class="filter-pill" data-booking-modality="group">ჯგუფური</button>
+          <div class="booking-choice-group" role="group" aria-label="თერაპიის ტიპი" data-i18n-aria-label="booking_modality">
+            <span class="option-group-label" data-i18n="booking_modality">თერაპიის ტიპი:</span>
+            <div class="pill-selector-row">
+              <button type="button" class="filter-pill active" data-booking-modality="individual" aria-pressed="true" data-i18n="booking_individual">ინდივიდუალური</button>
+              <button type="button" class="filter-pill" data-booking-modality="couples" aria-pressed="false" data-i18n="booking_couples">წყვილთა</button>
+              <button type="button" class="filter-pill" data-booking-modality="group" aria-pressed="false" data-i18n="booking_group">ჯგუფური</button>
             </div>
           </div>
         </div>
@@ -145,36 +152,28 @@
           <!-- Rendered dynamically by booking.js with Month Navigation & Days Grid -->
         </div>
 
+        <ul class="calendar-legend" aria-label="Calendar legend" data-i18n-aria-label="calendar_legend_label">
+          <li><span class="calendar-legend-dot has-availability"></span><span data-i18n="calendar_legend_available">თავისუფალი დრო აქვს</span></li>
+          <li><span class="calendar-legend-dot is-today"></span><span data-i18n="calendar_legend_today">დღეს</span></li>
+        </ul>
+
         <!-- Dynamic Slots List for Selected Date -->
-        <div id="scheduleSlotsList" class="schedule-slots-container">
+        <div id="scheduleSlotsList" class="schedule-slots-container" role="region" aria-live="polite" aria-atomic="false" aria-label="Available times" data-i18n-aria-label="calendar_slots_region">
           <!-- Populated by booking.js for the selected date -->
         </div>
 
         <!-- Selection Notice -->
-        <div style="text-align: center; margin: 18px 0 14px; font-size: 0.92rem; color: var(--color-espresso); background: rgba(255,255,255,0.6); padding: 10px; border-radius: var(--radius-sm); border: 1px dashed var(--color-border);">
-          <div style="color: var(--color-text-muted); font-size: 0.8rem; margin-bottom: 2px;">არჩეული ვიზიტი:</div>
-          <div id="selectedSlotNotice"><strong>გთხოვთ აირჩიოთ თარიღი და საათი</strong></div>
+        <div class="booking-selection-summary" role="status" aria-live="polite" aria-atomic="true">
+          <div class="booking-selection-label" data-i18n="booking_selected_visit">არჩეული ვიზიტი:</div>
+          <div id="selectedSlotNotice"><strong data-i18n="booking_select_date">გთხოვთ აირჩიოთ თარიღი და საათი</strong></div>
         </div>
 
         <!-- Confirm Button -->
         <div class="schedule-confirm-wrap">
           <button id="scheduleConfirmBtn" type="button" class="btn-pill btn-confirm-slot" disabled>
-            დადასტურება & მონაცემების შევსება
+            <span data-i18n="booking_confirm_details">დადასტურება & მონაცემების შევსება</span>
           </button>
         </div>
-      </div>
-
-      <!-- Quick WhatsApp Texting Option Card -->
-      <div class="whatsapp-direct-card">
-        <h3 style="font-size: 1.25rem; color: var(--color-espresso); margin-bottom: 6px;">
-          გირჩევნიათ პირდაპირ WhatsApp-ით შეთანხმება?
-        </h3>
-        <p style="font-size: 0.92rem; color: var(--color-text-secondary); margin-bottom: 16px;">
-          შეგიძლიათ პირდაპირ მოგვწეროთ თქვენთვის სასურველი დრო და მიიღოთ პასუხი მყისიერად.
-        </p>
-        <a href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მსურს%20განრიგის%20შეთანხმება" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp" style="font-size: 1rem; width: 100%; max-width: 340px;">
-          💬 WhatsApp: 599 011 009
-        </a>
       </div>
 
     </div>
@@ -183,16 +182,16 @@
   <!-- ==========================================================================
        BOOKING INTAKE MODAL
        ========================================================================== -->
-  <div id="bookingModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+  <div id="bookingModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle" aria-describedby="bookingModalDescription">
     <div class="modal-card">
-      <button class="modal-close-btn" onclick="document.getElementById('bookingModal').classList.remove('open');" aria-label="Close modal">✕</button>
+      <button type="button" class="modal-close-btn" data-booking-modal-close aria-label="Close modal" data-i18n-aria-label="modal_close">✕</button>
 
       <div style="text-align: center; margin-bottom: 18px;">
-        <h3 id="bookingModalTitle" style="font-size: 1.7rem; font-family: var(--font-serif); margin-bottom: 4px;">
+        <h3 id="bookingModalTitle" data-i18n="booking_modal_title" style="font-size: 1.7rem; font-family: var(--font-serif); margin-bottom: 4px;">
           ვიზიტის დადასტურება
         </h3>
         <p style="font-size: 0.88rem; color: var(--color-text-secondary);">
-          შეავსეთ საკონტაქტო მონაცემები რეზერვაციისთვის
+          <span id="bookingModalDescription" data-i18n="modal_subtitle">შეავსეთ საკონტაქტო მონაცემები რეზერვაციისთვის</span>
         </p>
       </div>
 
@@ -200,27 +199,27 @@
 
       <form id="bookingDetailsForm" class="auth-form">
         <div class="form-group">
-          <label for="bookNameInput" class="form-label">თქვენი სახელი და გვარი</label>
-          <input type="text" id="bookNameInput" class="form-input" placeholder="მაგ: ნინო ბერიძე" required>
+          <label for="bookNameInput" class="form-label" data-i18n="modal_name">თქვენი სახელი და გვარი</label>
+          <input type="text" id="bookNameInput" name="clientName" class="form-input" autocomplete="name" data-i18n="modal_name_placeholder" placeholder="მაგ: ნინო ბერიძე" required>
         </div>
 
         <div class="form-group">
-          <label for="bookPhoneInput" class="form-label">ტელეფონის ნომერი / WhatsApp</label>
-          <input type="tel" id="bookPhoneInput" class="form-input" placeholder="+995 599 00 00 00" required>
+          <label for="bookPhoneInput" class="form-label" data-i18n="modal_phone">ტელეფონის ნომერი / WhatsApp</label>
+          <input type="tel" id="bookPhoneInput" name="clientPhone" class="form-input" autocomplete="tel" inputmode="tel" placeholder="+995 599 00 00 00" required>
         </div>
 
         <div class="form-group">
-          <label for="bookEmailInput" class="form-label">ელფოსტის მისამართი (სურვილისამებრ)</label>
-          <input type="email" id="bookEmailInput" class="form-input" placeholder="nino@example.ge">
+          <label for="bookEmailInput" class="form-label" data-i18n="modal_email">ელფოსტის მისამართი (სურვილისამებრ)</label>
+          <input type="email" id="bookEmailInput" name="clientEmail" class="form-input" autocomplete="email" placeholder="nino@example.ge">
         </div>
 
         <div class="form-group">
-          <label for="bookNotesInput" class="form-label">მოკლე კომენტარი (სურვილისამებრ)</label>
-          <textarea id="bookNotesInput" class="form-input" style="border-radius: var(--radius-md); min-height: 70px; resize: vertical;" placeholder="რა თემაზე ისურვებდით მუშაობას?"></textarea>
+          <label for="bookNotesInput" class="form-label" data-i18n="modal_notes">მოკლე კომენტარი (სურვილისამებრ)</label>
+          <textarea id="bookNotesInput" name="clientNotes" class="form-input" data-i18n="modal_notes_placeholder" style="border-radius: var(--radius-md); min-height: 70px; resize: vertical;" placeholder="რა თემაზე ისურვებდით მუშაობას?"></textarea>
         </div>
 
         <button type="submit" class="btn-pill btn-sage" style="width: 100%; padding: 14px; font-size: 1.05rem; margin-top: 8px;">
-          სესიის დადასტურება & WhatsApp
+          <span data-i18n="modal_submit">სესიის დადასტურება</span>
         </button>
       </form>
     </div>
@@ -245,35 +244,35 @@
         </div>
 
         <div>
-          <h4 class="footer-heading">გვერდები</h4>
+          <h4 class="footer-heading" data-i18n="footer_pages">გვერდები</h4>
           <ul class="footer-links">
-            <li><a href="index.html">მთავარი</a></li>
-            <li><a href="services.html">თერაპიის სერვისები</a></li>
-            <li><a href="booking.html">განრიგი & დაჯავშნა</a></li>
+            <li><a href="index.html" data-i18n="nav_home">მთავარი</a></li>
+            <li><a href="services.html" data-i18n="nav_services_link">თერაპიის სერვისები</a></li>
+            <li><a href="booking.html" data-i18n="nav_booking_link">განრიგი & დაჯავშნა</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="footer-heading">სერვისები</h4>
+          <h4 class="footer-heading" data-i18n="footer_services">სერვისები</h4>
           <ul class="footer-links">
-            <li><a href="services.html#individual">ინდივიდუალური თერაპია</a></li>
-            <li><a href="services.html#couples">წყვილთა თერაპია</a></li>
-            <li><a href="services.html#group">ჯგუფური თერაპია</a></li>
-            <li><a href="booking.html">სლოტების კალენდარი</a></li>
+            <li><a href="services.html#individual" data-i18n="service_indiv_title">ინდივიდუალური თერაპია</a></li>
+            <li><a href="services.html#couples" data-i18n="service_couples_title">წყვილთა თერაპია</a></li>
+            <li><a href="services.html#group" data-i18n="service_group_title">ჯგუფური თერაპია</a></li>
+            <li><a href="booking.html" data-i18n="schedule_card_title">სლოტების კალენდარი</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="footer-heading">კონტაქტი</h4>
+          <h4 class="footer-heading" data-i18n="footer_contact">კონტაქტი</h4>
           <div class="footer-contact-item">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
               <circle cx="12" cy="10" r="3"></circle>
             </svg>
             <span>
-              <strong>თბილისის ლოკაციები:</strong><br>
-              • პლეხანოვი, აღმაშენებლის გამზირი<br>
-              • ვაკე, მიხეილ თამარაშვილის ქუჩა
+              <strong data-i18n="footer_locations">თბილისის ლოკაციები:</strong><br>
+              • <span data-i18n="footer_location_1">პლეხანოვი, აღმაშენებლის გამზირი</span><br>
+              • <span data-i18n="footer_location_2">ვაკე, მიხეილ თამარაშვილის ქუჩა</span>
             </span>
           </div>
           <div class="footer-contact-item">
@@ -305,12 +304,12 @@
       </div>
 
       <div class="footer-bottom">
-        <div class="footer-copyright-trigger" title="© Gestaltholic" style="cursor: default;">© 2026 Gesthaltholik. ყველა უფლება დაცულია.</div>
+        <div class="footer-copyright-trigger" title="© Gestaltholic" style="cursor: default;" data-i18n="footer_copyright">© 2026 Gesthaltholik. ყველა უფლება დაცულია.</div>
         <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-          <span>EAGT ეთიკის სტანდარტები.</span>
+          <span data-i18n="footer_ethics">EAGT ეთიკის სტანდარტები.</span>
           <!-- Developer Settings Button (Hidden from regular visitors, visible only in admin mode) -->
           <button type="button" class="admin-trigger-btn" data-open-developer title="Developer Settings">
-            ⚙️ Developer / მართვა
+            <span data-i18n="footer_admin">⚙️ Developer / მართვა</span>
           </button>
         </div>
       </div>
@@ -698,9 +697,6 @@
   <div class="floating-book-bar">
     <a href="#scheduleSlotsList" class="btn-pill btn-sage">
       📅 დროის არჩევა
-    </a>
-    <a href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მსურს%20განრიგის%20შეთანხმება" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp">
-      💬 WhatsApp
     </a>
   </div>
 

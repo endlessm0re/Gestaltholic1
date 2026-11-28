@@ -66,6 +66,21 @@
   --transition-spring: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+.soft-transition-section {
+  border: 0;
+  box-shadow:
+    inset 0 16px 24px -24px rgba(52, 38, 33, 0.18),
+    inset 0 -16px 24px -24px rgba(52, 38, 33, 0.18);
+}
+
+#newsSection {
+  padding: 44px 0 40px;
+}
+
+#testimonialsSection {
+  padding: 32px 0 40px;
+}
+
 /* Base Reset */
 *,
 *::before,
@@ -628,53 +643,6 @@ button {
   filter: drop-shadow(0 10px 20px rgba(52, 38, 33, 0.08));
 }
 
-/* Floating Interactive Pills inside the Circle (Image 1 reference) */
-.circle-pills-overlay {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 170px;
-}
-
-.interactive-pill {
-  width: 100%;
-  padding: 10px 18px;
-  border-radius: var(--radius-pill);
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: #FFFFFF;
-  text-align: center;
-  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.16);
-  transition: var(--transition-spring);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  border: none;
-}
-
-.interactive-pill.online {
-  background-color: var(--color-sage);
-}
-
-.interactive-pill.offline {
-  background-color: var(--color-terracotta);
-}
-
-.interactive-pill:hover {
-  transform: scale(1.05);
-}
-
-.interactive-pill.selected {
-  outline: 3px solid #FFFFFF;
-  outline-offset: 2px;
-}
-
 /* Modality Chips below circle (Image 2 reference) */
 .visual-card-modalities {
   width: 100%;
@@ -899,6 +867,67 @@ button {
   border-radius: 4px 0 0 4px;
 }
 
+.booking-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid rgba(220, 210, 195, 0.6);
+}
+
+.booking-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 8px;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.booking-step:not(:last-child) {
+  border-right: 1px solid var(--color-border);
+}
+
+.booking-step-number {
+  display: inline-flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.booking-step.is-complete {
+  color: var(--color-sage-active);
+}
+
+.booking-step.is-complete .booking-step-number {
+  border-color: var(--color-sage);
+  background: var(--color-sage);
+  color: #FFFFFF;
+}
+
+.booking-step.is-current {
+  color: var(--color-espresso);
+}
+
+.booking-step.is-current .booking-step-number {
+  border-color: var(--color-espresso);
+  background: var(--color-espresso);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(52, 38, 33, 0.1);
+}
+
 .schedule-header {
   text-align: center;
   margin-bottom: 22px;
@@ -919,13 +948,22 @@ button {
 }
 
 .booking-options-bar {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 20px;
 }
 
+.booking-choice-group {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(220, 210, 195, 0.75);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.52);
+}
+
 .option-group-label {
+  display: block;
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -937,10 +975,19 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 8px;
+}
+
+.booking-choice-help {
+  margin-top: 9px;
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
 }
 
 .filter-pill {
-  padding: 8px 16px;
+  min-height: 42px;
+  padding: 8px 13px;
   border-radius: var(--radius-pill);
   font-size: 0.85rem;
   font-weight: 600;
@@ -948,6 +995,7 @@ button {
   background: #FFFFFF;
   color: var(--color-text-secondary);
   transition: var(--transition-smooth);
+  cursor: pointer;
 }
 
 .filter-pill:hover {
@@ -996,22 +1044,66 @@ button {
 }
 
 .schedule-slots-container {
-  max-height: 420px;
-  overflow-y: auto;
-  padding-right: 6px;
+  max-height: none;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-bottom: 22px;
 }
 
-.schedule-slots-container::-webkit-scrollbar {
-  width: 5px;
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  list-style: none;
+  margin: -8px 2px 12px;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
 }
 
-.schedule-slots-container::-webkit-scrollbar-thumb {
+.calendar-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.calendar-legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
   background: var(--color-border);
-  border-radius: 10px;
+}
+
+.calendar-legend-dot.has-availability {
+  background: var(--color-sage-active);
+}
+
+.calendar-legend-dot.is-today {
+  border: 2px solid var(--color-terracotta);
+  background: transparent;
+}
+
+.booking-selection-summary {
+  margin: 18px 0 14px;
+  padding: 13px 15px;
+  border: 1px solid rgba(142, 165, 137, 0.38);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.68);
+  color: var(--color-espresso);
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+.booking-selection-label {
+  margin-bottom: 5px;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .slot-pill-btn {
@@ -1084,7 +1176,7 @@ button {
 
 .btn-confirm-slot {
   width: 100%;
-  max-width: 280px;
+  max-width: 360px;
   background-color: var(--color-sage);
   color: #FFFFFF;
   font-size: 1.05rem;
@@ -1099,15 +1191,13 @@ button {
   box-shadow: none;
 }
 
-/* Direct WhatsApp Box in Booking Page */
-.whatsapp-direct-card {
-  background: #FFFFFF;
-  border: 1.5px solid rgba(37, 211, 102, 0.3);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  text-align: center;
-  box-shadow: var(--shadow-card);
-  margin-top: 30px;
+.filter-pill:focus-visible,
+.calendar-nav-btn:focus-visible,
+.calendar-day-cell:focus-visible,
+.slot-pill-btn:focus-visible,
+.btn-confirm-slot:focus-visible {
+  outline: 3px solid rgba(142, 165, 137, 0.62);
+  outline-offset: 3px;
 }
 
 /* ==========================================================================
@@ -1697,18 +1787,22 @@ button {
   display: none;
   align-items: center;
   gap: 8px;
-  width: calc(100% - 28px);
-  max-width: 380px;
-  justify-content: space-between;
+  width: auto;
+  max-width: calc(100% - 28px);
+  justify-content: center;
 }
 
 .floating-book-bar .btn-pill {
-  flex: 1;
+  flex: 0 1 auto;
   padding: 11px 14px;
   font-size: 0.92rem;
   border-radius: var(--radius-pill);
   white-space: nowrap;
   justify-content: center;
+}
+
+.floating-book-bar a[href*="wa.me"] {
+  display: none !important;
 }
 
 /* Simple 3-Step Guide (Super clear for elderly and non-tech users) */
@@ -2070,16 +2164,6 @@ button {
     margin-bottom: 12px;
   }
 
-  .circle-pills-overlay {
-    width: 125px;
-    gap: 6px;
-  }
-
-  .interactive-pill {
-    padding: 7px 10px;
-    font-size: 0.84rem;
-  }
-
   .visual-card-modalities {
     gap: 6px;
   }
@@ -2152,7 +2236,54 @@ button {
   }
 
   .booking-options-bar {
+    grid-template-columns: 1fr;
     gap: 12px;
+  }
+
+  .booking-stepper {
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+  }
+
+  .booking-step {
+    flex-direction: column;
+    gap: 5px;
+    padding: 0 3px;
+    font-size: 0.68rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .booking-step:not(:last-child) {
+    border-right: 0;
+  }
+
+  .booking-step-number {
+    flex-basis: 27px;
+    width: 27px;
+    height: 27px;
+  }
+
+  .booking-choice-group {
+    padding: 12px;
+  }
+
+  .calendar-widget {
+    padding: 12px 8px;
+  }
+
+  .calendar-days-grid {
+    gap: 2px;
+  }
+
+  .calendar-day-cell {
+    min-height: 36px;
+    font-size: 0.84rem;
+  }
+
+  .calendar-legend {
+    gap: 8px 14px;
+    font-size: 0.72rem;
   }
 
   .days-filter-row {
@@ -2231,10 +2362,6 @@ button {
 
   .circle-illustration-container {
     max-width: 230px;
-  }
-
-  .circle-pills-overlay {
-    width: 115px;
   }
 
   .modality-chip {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>თერაპიის ფორმატები — Gesthaltholik</title>
+  <title>Gestaltholic</title>
   <meta name="description" content="ინდივიდუალური, წყვილთა და ჯგუფური გეშტალტთერაპია ონლაინ და თბილისში. შეარჩიეთ თქვენთვის კომფორტული მიმართულება.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%238EA589'/><circle cx='50' cy='50' r='20' fill='%23FAF6EF'/></svg>">
 
@@ -20,7 +20,7 @@
        ========================================================================== -->
   <header class="site-nav">
     <div class="container nav-inner">
-      <a href="index.html" class="brand-logo" aria-label="Gesthaltholik Home">
+      <a href="index.html" class="brand-logo" aria-label="Gesthaltholik Home" data-i18n-aria-label="logo_home">
         <span class="brand-icon"></span>
         <span>Gesthaltholik</span>
       </a>
@@ -32,7 +32,7 @@
               <span class="brand-icon" style="width: 26px; height: 26px;"></span>
               <span class="mobile-drawer-title" data-i18n="nav_menu">მენიუ</span>
             </div>
-            <button type="button" class="mobile-drawer-close-btn" id="mobileDrawerCloseBtn" aria-label="Close menu">
+            <button type="button" class="mobile-drawer-close-btn" id="mobileDrawerCloseBtn" aria-label="Close menu" data-i18n-aria-label="nav_close">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -41,23 +41,18 @@
             </button>
           </li>
 
-          <li><a href="index.html" class="nav-link"><span class="nav-icon">🌿</span> მთავარი</a></li>
-          <li><a href="services.html" class="nav-link active"><span class="nav-icon">📋</span> სერვისები</a></li>
-          <li><a href="booking.html" class="nav-link"><span class="nav-icon">📅</span> განრიგი & დაჯავშნა</a></li>
+          <li><a href="index.html" class="nav-link"><span class="nav-icon">🌿</span> <span data-i18n="nav_home">მთავარი</span></a></li>
+          <li><a href="services.html" class="nav-link active"><span class="nav-icon">📋</span> <span data-i18n="nav_services_link">სერვისები</span></a></li>
+          <li><a href="booking.html" class="nav-link"><span class="nav-icon">📅</span> <span data-i18n="nav_booking_link">განრიგი & დაჯავშნა</span></a></li>
           
           <li class="mobile-menu-action">
             <a href="booking.html" class="btn-pill btn-sage mobile-menu-btn">
-              📅 კონსულტაციის დაჯავშნა
-            </a>
-          </li>
-          <li class="mobile-menu-action">
-            <a href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მაინტერესებს%20თერაპიის%20სერვისები" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp mobile-menu-btn">
-              💬 WhatsApp: 599 011 009
+              📅 <span data-i18n="nav_cta">კონსულტაციის დაჯავშნა</span>
             </a>
           </li>
           <li class="mobile-drawer-call">
             <a href="tel:+995599011009" class="drawer-phone-link">
-              📞 დარეკვა: +995 599 01 10 09
+              <span data-i18n="call_button">📞 დარეკვა: +995 599 01 10 09</span>
             </a>
           </li>
         </ul>
@@ -65,7 +60,7 @@
 
       <div class="nav-actions">
         <!-- Calming sound chime trigger -->
-        <button id="soundToggleBtn" class="sound-toggle-btn" title="დამამშვიდებელი ზარი" aria-label="Play soothing chime">
+        <button id="soundToggleBtn" class="sound-toggle-btn" title="დამამშვიდებელი ზარი" data-i18n-title="sound_title" aria-label="Play soothing chime" data-i18n-aria-label="sound_title">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
@@ -73,9 +68,10 @@
         </button>
 
         <!-- Language toggle -->
-        <div class="lang-toggle" role="group" aria-label="Language selector">
+        <div class="lang-toggle" role="group" aria-label="Language selector" data-i18n-aria-label="language_selector">
           <button type="button" class="lang-btn active" data-lang="ka">ქარ</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
         </div>
 
         <a href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მაინტერესებს%20თერაპიის%20სერვისები" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp nav-desktop-btn" style="padding: 9px 18px; font-size: 0.88rem;">
@@ -83,10 +79,10 @@
         </a>
 
         <a href="booking.html" class="btn-pill btn-sage nav-desktop-btn" style="padding: 10px 22px; font-size: 0.92rem;">
-          დაჯავშნა
+          <span data-i18n="booking_button">დაჯავშნა</span>
         </a>
 
-        <button id="mobileNavToggleBtn" class="mobile-nav-toggle" aria-label="Toggle Navigation Menu">
+        <button id="mobileNavToggleBtn" class="mobile-nav-toggle" aria-label="Toggle Navigation Menu" data-i18n-aria-label="mobile_menu_toggle">
           <span class="hamburger-bars">
             <span></span>
             <span></span>
@@ -102,9 +98,9 @@
   <!-- Page Hero Header -->
   <section class="page-hero">
     <div class="container page-hero-inner">
-      <span class="page-badge">თერაპიის მიმართულებები</span>
-      <h1 class="page-title">აირჩიეთ თქვენთვის კომფორტული ფორმატი</h1>
-      <p class="page-subtitle">
+      <span class="page-badge" data-i18n="page_services_badge">თერაპიის მიმართულებები</span>
+      <h1 class="page-title" data-i18n="page_services_title">აირჩიეთ თქვენთვის კომფორტული ფორმატი</h1>
+      <p class="page-subtitle" data-i18n="page_services_subtitle">
         გეშტალტ-თერაპია ეფუძნება თქვენს უნიკალურ გამოცდილებას. გაეცანით თითოეულ მიმართულებას და შეარჩიეთ თქვენთვის სასურველი გარემო.
       </p>
     </div>
@@ -118,7 +114,7 @@
       <div class="modalities-grid">
         <!-- 1. Individual Therapy -->
         <div id="individual" class="modality-card individual">
-          <span class="card-badge">პირადი ზრდა & სიმშვიდე</span>
+          <span class="card-badge" data-i18n="service_badge_individual">პირადი ზრდა & სიმშვიდე</span>
           <h2 class="card-title" data-cms="service_indiv_title">ინდივიდუალური თერაპია</h2>
           <p class="card-desc" data-cms="service_indiv_desc">
             კონფიდენციალური, უსაფრთხო სივრცე შფოთვის, დეპრესიის, თვითშეფასების, პირადი საზღვრების დაძლევისა და ემოციური რესურსების გააქტიურებისთვის.
@@ -131,32 +127,32 @@
             </li>
             <li class="card-meta-item">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>ონლაინ (Zoom) ან კაბინეტში (ვაკე / პლეხანოვი)</span>
+              <span data-i18n="service_format_online">ონლაინ (Zoom) ან კაბინეტში (ვაკე / პლეხანოვი)</span>
             </li>
             <li class="card-meta-item">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-              <span>100% კონფიდენციალურობა</span>
+              <span data-i18n="service_confidentiality">100% კონფიდენციალურობა</span>
             </li>
           </ul>
 
           <div class="card-pricing">
             <span id="priceIndividual" class="price-amount">120 ₾</span>
-            <span class="price-duration">/ სესია</span>
+            <span class="price-duration" data-i18n="price_session">/ სესია</span>
           </div>
 
           <div class="modality-card-actions">
             <a href="booking.html?modality=individual" class="btn-pill btn-sage">
-              📅 განრიგის ნახვა & დაჯავშნა
+              <span data-i18n="service_book">📅 განრიგის ნახვა & დაჯავშნა</span>
             </a>
             <a href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მაინტერესებს%20ინდივიდუალური%20თერაპია" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp">
-              💬 WhatsApp-ით კითხვა
+              <span data-i18n="whatsapp_question">💬 WhatsApp-ით კითხვა</span>
             </a>
           </div>
         </div>
 
         <!-- 2. Couples Therapy -->
         <div id="couples" class="modality-card couples">
-          <span class="card-badge">კავშირი & ურთიერთგაგება</span>
+          <span class="card-badge" data-i18n="service_badge_couples">კავშირი & ურთიერთგაგება</span>
           <h2 class="card-title" data-cms="service_couples_title">წყვილთა თერაპია</h2>
           <p class="card-desc" data-cms="service_couples_desc">
             კომუნიკაციის კრიზისების გადალახვა, გაუცხოების შემცირება, ნდობის აღდგენა და სიყვარულის ჯანსაღი ენერგიის დაბრუნება ურთიერთობაში.
@@ -169,32 +165,32 @@
             </li>
             <li class="card-meta-item">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>ონლაინ ან პირისპირ შეხვედრა (ვაკე / პლეხანოვი)</span>
+              <span data-i18n="service_format_couples">ონლაინ ან პირისპირ შეხვედრა (ვაკე / პლეხანოვი)</span>
             </li>
             <li class="card-meta-item">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-              <span>უსაფრთხო, ნეიტრალური მედიაცია</span>
+              <span data-i18n="service_mediation">უსაფრთხო, ნეიტრალური მედიაცია</span>
             </li>
           </ul>
 
           <div class="card-pricing">
             <span id="priceCouples" class="price-amount">180 ₾</span>
-            <span class="price-duration">/ სესია</span>
+            <span class="price-duration" data-i18n="price_session">/ სესია</span>
           </div>
 
           <div class="modality-card-actions">
             <a href="booking.html?modality=couples" class="btn-pill btn-terracotta">
-              📅 განრიგის ნახვა & დაჯავშნა
+              <span data-i18n="service_book">📅 განრიგის ნახვა & დაჯავშნა</span>
             </a>
             <a href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მაინტერესებს%20წყვილთა%20თერაპია" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp">
-              💬 WhatsApp-ით კითხვა
+              <span data-i18n="whatsapp_question">💬 WhatsApp-ით კითხვა</span>
             </a>
           </div>
         </div>
 
         <!-- 3. Group Therapy -->
         <div id="group" class="modality-card group">
-          <span class="card-badge">საზოგადოება & გაზიარება</span>
+          <span class="card-badge" data-i18n="service_badge_group">საზოგადოება & გაზიარება</span>
           <h2 class="card-title" data-cms="service_group_title">ჯგუფური თერაპია</h2>
           <p class="card-desc" data-cms="service_group_desc">
             გეშტალტ-წრე თანამოაზრეებთან. სოციალური ურთიერთობების კვლევა, მიკუთვნებულობის განცდა და ჯგუფური მხარდაჭერის გამათავისუფლებელი ძალა.
@@ -207,25 +203,25 @@
             </li>
             <li class="card-meta-item">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
-              <span>დახურული ჯგუფი (6-8 ადამიანი)</span>
+              <span data-i18n="service_group_size">დახურული ჯგუფი (6-8 ადამიანი)</span>
             </li>
             <li class="card-meta-item">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-              <span>მკაცრი ჯგუფური ეთიკური წესები</span>
+              <span data-i18n="service_group_ethics">მკაცრი ჯგუფური ეთიკური წესები</span>
             </li>
           </ul>
 
           <div class="card-pricing">
             <span id="priceGroup" class="price-amount">60 ₾</span>
-            <span class="price-duration">/ სესია</span>
+            <span class="price-duration" data-i18n="price_session">/ სესია</span>
           </div>
 
           <div class="modality-card-actions">
             <a href="booking.html?modality=group" class="btn-pill btn-amber">
-              📅 ჯგუფში რეგისტრაცია
+              <span data-i18n="service_register">📅 ჯგუფში რეგისტრაცია</span>
             </a>
             <a href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მაინტერესებს%20ჯგუფური%20თერაპია" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp">
-              💬 WhatsApp-ით კითხვა
+              <span data-i18n="whatsapp_question">💬 WhatsApp-ით კითხვა</span>
             </a>
           </div>
         </div>
@@ -239,9 +235,9 @@
   <section class="section" style="background-color: var(--color-bg-card-subtle);">
     <div class="container">
       <div class="section-header" style="text-align: center; max-width: 680px; margin: 0 auto 36px;">
-        <span class="section-tag" style="background: #FFFFFF;">თვითშემეცნება</span>
-        <h2 class="section-title">რომელი თერაპია მჭირდება?</h2>
-        <p class="section-subtitle">
+        <span class="section-tag" style="background: #FFFFFF;" data-i18n="quiz_tag">თვითშემეცნება</span>
+        <h2 class="section-title" data-i18n="quiz_title">რომელი თერაპია მჭირდება?</h2>
+        <p class="section-subtitle" data-i18n="quiz_subtitle">
           უპასუხეთ 3 მარტივ შეკითხვას და მიიღეთ მორგებული რეკომენდაცია.
         </p>
       </div>
@@ -252,18 +248,18 @@
         </div>
 
         <div id="quizQuestionBox" class="quiz-question-box">
-          <h3 id="quizQuestionText">იტვირთება შეკითხვა...</h3>
+          <h3 id="quizQuestionText" data-i18n="quiz_loading">იტვირთება შეკითხვა...</h3>
           <div id="quizOptionsContainer" class="quiz-options-grid"></div>
         </div>
 
         <div id="quizResultBox" class="quiz-result-box">
-          <span id="quizResultBadge" class="quiz-result-badge">რეკომენდაცია</span>
-          <h3 id="quizResultTitle" class="quiz-result-title">ინდივიდუალური თერაპია</h3>
-          <p id="quizResultDesc" class="quiz-result-desc">აღწერა...</p>
+          <span id="quizResultBadge" class="quiz-result-badge" data-i18n="quiz_recommendation">რეკომენდაცია</span>
+          <h3 id="quizResultTitle" class="quiz-result-title" data-i18n="service_indiv_title">ინდივიდუალური თერაპია</h3>
+          <p id="quizResultDesc" class="quiz-result-desc" data-i18n="quiz_description_placeholder">აღწერა...</p>
           
           <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-            <button id="quizBookRecBtn" class="btn-pill btn-sage">ამ ფორმატის დაჯავშნა</button>
-            <button id="quizRestartBtn" class="btn-pill btn-outline">თავიდან დაწყება</button>
+            <button id="quizBookRecBtn" class="btn-pill btn-sage" data-i18n="quiz_book">ამ ფორმატის დაჯავშნა</button>
+            <button id="quizRestartBtn" class="btn-pill btn-outline" data-i18n="quiz_restart">თავიდან დაწყება</button>
           </div>
         </div>
       </div>
@@ -287,35 +283,35 @@
         </div>
 
         <div>
-          <h4 class="footer-heading">გვერდები</h4>
+          <h4 class="footer-heading" data-i18n="footer_pages">გვერდები</h4>
           <ul class="footer-links">
-            <li><a href="index.html">მთავარი</a></li>
-            <li><a href="services.html">თერაპიის სერვისები</a></li>
-            <li><a href="booking.html">განრიგი & დაჯავშნა</a></li>
+            <li><a href="index.html" data-i18n="nav_home">მთავარი</a></li>
+            <li><a href="services.html" data-i18n="nav_services_link">თერაპიის სერვისები</a></li>
+            <li><a href="booking.html" data-i18n="nav_booking_link">განრიგი & დაჯავშნა</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="footer-heading">სერვისები</h4>
+          <h4 class="footer-heading" data-i18n="footer_services">სერვისები</h4>
           <ul class="footer-links">
-            <li><a href="services.html#individual">ინდივიდუალური თერაპია</a></li>
-            <li><a href="services.html#couples">წყვილთა თერაპია</a></li>
-            <li><a href="services.html#group">ჯგუფური თერაპია</a></li>
-            <li><a href="booking.html">სლოტების კალენდარი</a></li>
+            <li><a href="services.html#individual" data-i18n="service_indiv_title">ინდივიდუალური თერაპია</a></li>
+            <li><a href="services.html#couples" data-i18n="service_couples_title">წყვილთა თერაპია</a></li>
+            <li><a href="services.html#group" data-i18n="service_group_title">ჯგუფური თერაპია</a></li>
+            <li><a href="booking.html" data-i18n="schedule_card_title">სლოტების კალენდარი</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="footer-heading">კონტაქტი</h4>
+          <h4 class="footer-heading" data-i18n="footer_contact">კონტაქტი</h4>
           <div class="footer-contact-item">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
               <circle cx="12" cy="10" r="3"></circle>
             </svg>
             <span>
-              <strong>თბილისის ლოკაციები:</strong><br>
-              • პლეხანოვი, აღმაშენებლის გამზირი<br>
-              • ვაკე, მიხეილ თამარაშვილის ქუჩა
+              <strong data-i18n="footer_locations">თბილისის ლოკაციები:</strong><br>
+              • <span data-i18n="footer_location_1">პლეხანოვი, აღმაშენებლის გამზირი</span><br>
+              • <span data-i18n="footer_location_2">ვაკე, მიხეილ თამარაშვილის ქუჩა</span>
             </span>
           </div>
           <div class="footer-contact-item">
@@ -331,7 +327,7 @@
               <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
             </svg>
             <a href="https://instagram.com/gestaltholic" class="instagram-link" target="_blank" rel="noopener noreferrer" style="color: #E1306C; font-weight: 600;">
-              Instagram: @gestaltholic
+              <span data-i18n="instagram">Instagram: @gestaltholic</span>
             </a>
           </div>
           <div class="footer-contact-item">
@@ -739,9 +735,6 @@
   <div class="floating-book-bar">
     <a href="booking.html" class="btn-pill btn-sage">
       📅 დაჯავშნა
-    </a>
-    <a href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მაინტერესებს%20თერაპიის%20სერვისები" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp">
-      💬 WhatsApp
     </a>
   </div>
 
