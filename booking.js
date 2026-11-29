@@ -405,6 +405,7 @@ const bookingState = {
   selectedDate: formatDateIso(nowObj),
   selectedSlot: null,
   format: 'online',
+  sessionLanguage: 'ka',
   modality: 'individual'
 };
 
@@ -432,122 +433,29 @@ function playCalmChime() {
 }
 
 function renderCalendar() {
-  const calendarContainer = document.getElementById('calendarWidgetContainer');
-  if (!calendarContainer) return;
-
-  const currentLang = window.currentLang || 'ka';
-  const monthName = currentLang === 'ka'
-    ? GEORGIAN_MONTHS[bookingState.viewMonth]
-    : currentLang === 'ru'
-      ? RUSSIAN_MONTHS[bookingState.viewMonth]
-      : ENGLISH_MONTHS[bookingState.viewMonth];
-  const weekdays = currentLang === 'ka'
-    ? GEORGIAN_WEEKDAYS
-    : currentLang === 'ru'
-      ? RUSSIAN_WEEKDAYS
-      : ENGLISH_WEEKDAYS;
-  const previousMonth = window.translateText('calendar_prev', currentLang);
-  const nextMonth = window.translateText('calendar_next', currentLang);
-
-  const firstDayObj = new Date(bookingState.viewYear, bookingState.viewMonth, 1);
-  const daysInMonth = new Date(bookingState.viewYear, bookingState.viewMonth + 1, 0).getDate();
-
-  let startDayOfWeek = firstDayObj.getDay() - 1;
-  if (startDayOfWeek === -1) startDayOfWeek = 6;
-
-  let html = `
-    <div class="calendar-widget">
-      <div class="calendar-month-bar">
-        <button type="button" class="calendar-nav-btn" id="calendarPrevMonthBtn" title="${previousMonth}" aria-label="${previousMonth}">◀</button>
-        <div class="calendar-month-title">
-          <span>📅</span>
-          <span>${monthName} ${bookingState.viewYear}</span>
-        </div>
-        <button type="button" class="calendar-nav-btn" id="calendarNextMonthBtn" title="${nextMonth}" aria-label="${nextMonth}">▶</button>
-      </div>
-
-      <div class="calendar-weekdays">
-        ${weekdays.map(w => `<div>${w}</div>`).join('')}
-      </div>
-
-      <div class="calendar-days-grid">
-  `;
-
-  for (let i = 0; i < startDayOfWeek; i++) {
-    html += `<div class="calendar-day-cell is-empty"></div>`;
+  const root = document.getElementById('calendarWidgetContainer');
+  if (!root) return;
+  const lang = window.currentLang || 'ka';
+  const t = (en,ka,ru) => lang === 'ka' ? ka : lang === 'ru' ? ru : en;
+  const dates = [...new Set(activeSlots.filter(isFutureAvailable).map(s => s.date))].sort();
+  if (!dates.includes(bookingState.selectedDate)) {
+    bookingState.selectedDate = dates[0] || '';
+    bookingState.selectedSlot = null;
   }
-
-  const todayIso = formatDateIso(new Date());
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    const dayDate = new Date(bookingState.viewYear, bookingState.viewMonth, day);
-    const dayIso = formatDateIso(dayDate);
-
-    const isPast = dayIso < todayIso;
-    const isToday = dayIso === todayIso;
-    const isSelected = dayIso === bookingState.selectedDate;
-
-    const daySlots = activeSlots.filter(s => s.date === dayIso);
-    const hasAvailableSlots = daySlots.length
-      ? daySlots.some(s => !s.booked)
-      : generateDefaultSlotsForDate(dayIso).length > 0;
-    const accessibleDate = formatHumanDate(dayIso);
-    const accessibilityDetails = [
-      isToday ? window.translateText('calendar_today', currentLang) : '',
-      hasAvailableSlots ? window.translateText('calendar_day_available', currentLang) : ''
-    ].filter(Boolean).join(', ');
-
-    let cellClasses = ['calendar-day-cell'];
-    if (isPast) cellClasses.push('is-disabled');
-    if (isToday) cellClasses.push('is-today');
-    if (isSelected) cellClasses.push('is-selected');
-    if (hasAvailableSlots) cellClasses.push('has-slots');
-
-    html += `
-      <button type="button" class="${cellClasses.join(' ')}" data-calendar-day="${dayIso}" aria-label="${accessibleDate}${accessibilityDetails ? `, ${accessibilityDetails}` : ''}" aria-pressed="${isSelected}" ${isToday ? 'aria-current="date"' : ''} ${isPast ? 'disabled' : ''}>
-        <span>${day}</span>
-      </button>
-    `;
-  }
-
-  html += `
-      </div>
-    </div>
-  `;
-
-  calendarContainer.innerHTML = html;
-
-  const prevBtn = document.getElementById('calendarPrevMonthBtn');
-  const nextBtn = document.getElementById('calendarNextMonthBtn');
-
-  const now = new Date();
-  if (bookingState.viewYear === now.getFullYear() && bookingState.viewMonth <= now.getMonth()) {
-    if (prevBtn) prevBtn.disabled = true;
-  }
-
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      changeCalendarMonth(-1);
-    });
-  }
-
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      changeCalendarMonth(1);
-    });
-  }
-
-  calendarContainer.querySelectorAll('[data-calendar-day]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const dayIso = btn.getAttribute('data-calendar-day');
-      bookingState.selectedDate = dayIso;
-      bookingState.selectedSlot = null;
-      renderCalendar();
-      renderSlotsForSelectedDate();
-      renderSelectedSlotNotice();
-      updateBookingProgress();
-    });
-  });
+  root.replaceChildren();
+  const label = document.createElement('label'); label.htmlFor = 'simpleBookingDate'; label.className = 'simple-label';
+  label.textContent = t('2. Choose a day','2. აირჩიეთ დღე','2. Выберите день');
+  const select = document.createElement('select'); select.id = 'simpleBookingDate'; select.className = 'form-input simple-date';
+  if (!dates.length) { const o = new Option(t('No available dates','თავისუფალი დღეები არ არის','Нет свободных дат'),''); select.add(o); select.disabled = true; }
+  dates.forEach(date => select.add(new Option(formatHumanDate(date),date)));
+  select.value = bookingState.selectedDate;
+  select.addEventListener('change', () => { bookingState.selectedDate = select.value; bookingState.selectedSlot = null; renderSlotsForSelectedDate(); renderSelectedSlotNotice(); updateBookingProgress(); });
+  root.append(label,select);
+}
+function isFutureAvailable(slot) {
+  if (slot.booked || slot.date < formatDateIso(new Date())) return false;
+  const start = slot.time.match(/^\s*(\d{2}:\d{2})/);
+  return !start || new Date(slot.date + 'T' + start[1] + ':00') > new Date();
 }
 
 function changeCalendarMonth(offset) {
@@ -626,17 +534,10 @@ function renderSlotsForSelectedDate() {
   const currentLang = window.currentLang || 'ka';
 
   const dateIso = bookingState.selectedDate;
-  const humanDate = formatHumanDate(dateIso);
+  const humanDate = dateIso ? formatHumanDate(dateIso) : "";
 
-  let daySlots = activeSlots.filter(s => s.date === dateIso);
-  if (daySlots.length === 0) {
-    daySlots = generateDefaultSlotsForDate(dateIso);
-    if (daySlots.length > 0) {
-      activeSlots.push(...daySlots);
-      saveDateSlotsToStorage();
-    }
-  }
-
+  const daySlots = activeSlots.filter(s => s.date === dateIso && isFutureAvailable(s)).sort((a,b)=>a.time.localeCompare(b.time));
+  if (bookingState.selectedSlot && !daySlots.some(s=>s.id===bookingState.selectedSlot.id)) bookingState.selectedSlot = null;
   const header = document.createElement('div');
   header.className = 'selected-date-slots-header';
   const availableCount = daySlots.filter(s => !s.booked).length;
@@ -712,7 +613,7 @@ function renderSelectedSlotNotice() {
   const singleSession = window.translateText('single_session_note', lang);
   notice.innerHTML = `
     <strong style="color: var(--color-espresso);">${humanDate} — ${slot.time}</strong><br>
-    <span style="font-size: 0.85rem; color: var(--color-sage-active);">🌿 ${formatLabel} ${formatName} • ${singleSession.replace(/^✓\s*/, '')}</span>
+    <span style="font-size: 0.85rem; color: var(--color-sage-active);">🌿 ${formatLabel} ${formatName} • ${sessionLanguageText(bookingState.sessionLanguage)} • ${singleSession.replace(/^✓\s*/, '')}</span>
   `;
 }
 
@@ -762,6 +663,7 @@ function generateWhatsAppBookingUrl(slot, clientName, clientPhone, clientEmail, 
 ⏰ ${t('booking_time')}: ${slot.time}
 🌿 ${t('booking_direction')}: ${modalityText}
 📍 ${t('booking_format_label')}: ${formatText}
+${ghT("Session language")}: ${sessionLanguageText(bookingState.sessionLanguage)}
 🔒 ${t('single_session_note').replace(/^✓\s*/, '')}` +
     (notes ? `\n📝 ${t('booking_comment')}: ${notes}` : '') +
     `\n\n${t('booking_confirmation_request')} ${t('booking_thanks')}`;
@@ -804,7 +706,7 @@ function openBookingModal() {
           <strong>🗓️ ${t('success_date')} ${humanDate}</strong> • <strong>${t('success_time')} ${slot.time}</strong>
         </div>
         <div style="font-size: 0.84rem; color: var(--color-text-secondary); margin-bottom: 4px;">
-          📍 ${t('location_format_label')} ${formatText}
+          📍 ${t('location_format_label')} ${formatText} • ${sessionLanguageText(bookingState.sessionLanguage)}
         </div>
         <div style="font-size: 0.82rem; color: var(--color-sage-active); font-weight: 600;">
           ${t('single_session_note')}
@@ -846,7 +748,7 @@ function handleBookingSubmission() {
   const clientNotes = notesInput ? notesInput.value.trim() : '';
 
   const slot = bookingState.selectedSlot;
-  if (!slot) return;
+  if (!slot || !activeSlots.some(s => s.id === slot.id && isFutureAvailable(s))) { renderCalendar(); renderSlotsForSelectedDate(); renderSelectedSlotNotice(); closeBookingModal(); return; }
 
   slot.booked = true;
   const targetSlotInArray = activeSlots.find(s => s.id === slot.id);
@@ -866,7 +768,8 @@ function handleBookingSubmission() {
     humanDate: formatHumanDate(slot.date),
     time: slot.time,
     modality: bookingState.modality,
-    format: bookingState.format
+    format: bookingState.format,
+    sessionLanguage: bookingState.sessionLanguage
   };
 
   const list = getBookingsList();
@@ -937,7 +840,8 @@ function sendBookingEmailViaEmailJS(record) {
       booking_date: record.humanDate,
       booking_time: record.time,
       modality: modalityText,
-      format: formatText,
+      format: formatText + " / " + sessionLanguageText(record.sessionLanguage),
+      session_language: sessionLanguageText(record.sessionLanguage),
       notes: record.notes || '-',
       booking_id: record.id,
       reply_to: record.email || siteConfig.email
@@ -989,7 +893,7 @@ function openSuccessModal(record) {
           <div style="margin-bottom: 6px;"><strong>🗓️ ${t('success_date')}</strong> ${record.humanDate}</div>
           <div style="margin-bottom: 6px;"><strong>⏰ ${t('success_time')}</strong> ${record.time}</div>
           <div style="margin-bottom: 6px;"><strong>📞 ${t('success_phone')}</strong> ${record.phone}</div>
-          <div><strong>🆔 ${t('success_reference')}</strong> ${record.id}</div>
+          <div><strong>${ghT("Session language")}:</strong> ${sessionLanguageText(record.sessionLanguage)}</div><div><strong>🆔 ${t('success_reference')}</strong> ${record.id}</div>
         </div>
 
         <p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
@@ -1224,7 +1128,7 @@ function promptAdminAccess() {
     openAdminModal();
     return;
   }
-  const enteredPin = prompt('🔒 Developer Access: შეიყვანეთ ადმინის PIN კოდი (საწყისი: 1234):');
+  const enteredPin = prompt(ghT('Enter admin PIN:'));
   if (enteredPin === null) return;
 
   if (enteredPin === siteConfig.adminPin || enteredPin === '1234') {
@@ -1232,7 +1136,7 @@ function promptAdminAccess() {
     openAdminModal();
     showToast('🔓 ადმინ რეჟიმი გააქტიურებულია!');
   } else {
-    alert('❌ არასწორი PIN კოდი');
+    alert(ghT('Incorrect PIN.'));
   }
 }
 
@@ -1329,10 +1233,10 @@ function initAdminManager() {
         if (el) el.style.display = (view === target) ? 'block' : 'none';
       });
 
-      const title = target === 'overview' ? 'Dashboard' : tab.textContent.trim();
+      const title = target === 'overview' ? ghT('Dashboard') : tab.textContent.trim();
       document.getElementById('adminModalTitle').textContent = title;
       document.getElementById('ghCurrent').textContent = tab.textContent.trim();
-      document.getElementById('ghSubtitle').textContent = target === 'overview' ? 'Manage your practice and website.' : 'Manage your ' + tab.textContent.trim().toLowerCase() + ' in one place.';
+      document.getElementById('ghSubtitle').textContent = target === 'overview' ? ghT('Manage your practice and website.') : ghT('Manage the selected section.');
       if (target === 'overview') refreshGHOverview();
       if (target === 'texts') {
         populateAdminCMSForm();
@@ -1340,6 +1244,9 @@ function initAdminManager() {
     });
   });
 
+  const dayInput = document.getElementById('adminSlotDateInput');
+  if(dayInput) { dayInput.value=formatDateIso(new Date()); dayInput.addEventListener('change',renderAdminSlots); }
+  document.querySelectorAll('[data-schedule-day]').forEach(btn=>btn.addEventListener('click',()=>{ const d=new Date(dayInput.value+'T00:00:00'); d.setDate(d.getDate()+Number(btn.dataset.scheduleDay)); dayInput.value=formatDateIso(d);renderAdminSlots(); }));
   // Tab: Add slot
   const addSlotForm = document.getElementById('adminAddSlotForm');
   if (addSlotForm) {
@@ -1348,12 +1255,16 @@ function initAdminManager() {
       const dateInput = document.getElementById('adminSlotDateInput');
       const timeInput = document.getElementById('adminSlotTimeInput');
 
-      if (!dateInput.value || !timeInput.value) return;
+      const endInput = document.getElementById('adminSlotEndInput');
+      if (!dateInput.value || !timeInput.value || !endInput.value) return;
+      const start = timeInput.value, end = endInput.value;
+      if (end <= start || new Date(dateInput.value+'T'+start) <= new Date()) { alert(ghT('Choose a future start time and a later end time.')); return; }
+      if (activeSlots.some(s => { if(s.date !== dateInput.value) return false; const [a,b] = s.time.split(/\s*-\s*/); return a < end && b > start; })) { alert(ghT('This time overlaps an existing appointment.')); return; }
 
       const newSlot = {
         id: `slot-${Date.now()}`,
         date: dateInput.value,
-        time: timeInput.value.trim(),
+        time: start + " - " + end,
         booked: false
       };
 
@@ -1362,8 +1273,8 @@ function initAdminManager() {
       renderAdminSlots();
       renderCalendar();
       renderSlotsForSelectedDate();
-      timeInput.value = '';
-      showToast('✅ ახალი სლოტი დაემატა!');
+      showToast(ghT('Time added.'));
+
     });
   }
 
@@ -1398,18 +1309,18 @@ function initAdminManager() {
         siteCMSContent[key] = input.value.trim();
       });
       saveSiteCMSContent();
-      showToast('🌿 საიტის ტექსტები წარმატებით განახლდა!');
+      showToast(ghT('Texts saved.'));
     });
   }
 
   const resetCMSBtn = document.getElementById('adminResetCMSBtn');
   if (resetCMSBtn) {
     resetCMSBtn.addEventListener('click', () => {
-      if (confirm('ნამდვილად გსურთ საწყის ტექსტებზე დაბრუნება?')) {
+      if (confirm(ghT('Restore default texts?'))) {
         siteCMSContent = JSON.parse(JSON.stringify(DEFAULT_CMS_CONTENT));
         saveSiteCMSContent();
         populateAdminCMSForm();
-        showToast('🔄 ტექსტები აღდგა საწყის მდგომარეობაზე');
+        showToast(ghT('Default texts restored.'));
       }
     });
   }
@@ -1424,7 +1335,7 @@ function initAdminManager() {
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      showToast('📥 ტექსტების ბექაპი გადმოწერილია');
+      showToast(ghT('Text backup downloaded.'));
     });
   }
 
@@ -1452,7 +1363,7 @@ function initAdminManager() {
       saveNewsArticles();
       renderAdminNewsTable();
       addNewsForm.reset();
-      showToast('✅ სიახლე წარმატებით გამოქვეყნდა!');
+      showToast(ghT('News published.'));
     });
   }
 
@@ -1467,7 +1378,7 @@ function initAdminManager() {
       siteConfig.prices.currency = document.getElementById('adminPriceCurrency').value.trim() || '₾';
 
       saveSiteConfig();
-      showToast('✅ ფასები წარმატებით განახლდა!');
+      showToast(ghT('Prices saved.'));
     });
   }
 
@@ -1504,63 +1415,33 @@ function initAdminManager() {
       }
 
       saveSiteConfig();
-      showToast('✅ საკონტაქტო მონაცემები განახლდა!');
+      showToast(ghT('Settings saved.'));
     });
   }
 }
 
 function renderAdminSlots() {
-  const container = document.getElementById('adminSlotsList');
-  if (!container) return;
-
-  container.innerHTML = '';
-  const sorted = [...activeSlots].sort((a, b) => (a.date > b.date ? 1 : -1));
-
-  if (sorted.length === 0) {
-    container.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--color-text-muted);">სლოტები არ არის დამატებული.</div>';
-    return;
+  const root = document.getElementById('adminSlotsList');
+  const date = document.getElementById('adminSlotDateInput');
+  if (!root || !date) return;
+  if (!date.value) date.value = formatDateIso(new Date());
+  root.replaceChildren();
+  const slots = activeSlots.filter(s=>s.date===date.value).sort((a,b)=>a.time.localeCompare(b.time));
+  const heading = document.createElement('h3'); heading.textContent = formatHumanDate(date.value); root.append(heading);
+  if (!slots.length) { const p=document.createElement('p'); p.textContent=ghT('No appointments on this day. Add a time below.'); root.append(p); }
+  for (const slot of slots) {
+    const row=document.createElement('div'); row.className='simple-admin-row';
+    const time=document.createElement('strong'); time.textContent=slot.time;
+    const status=document.createElement('span'); status.textContent=slot.booked?ghT('Unavailable'):ghT('Available');
+    const toggle=document.createElement('button'); toggle.type='button'; toggle.textContent=slot.booked?ghT('Make available'):ghT('Block time');
+    const remove=document.createElement('button'); remove.type='button'; remove.textContent=ghT('Remove');
+    const hasBooking=getBookingsList().some(b=>b.date===slot.date && b.time===slot.time);
+    if(hasBooking){ status.textContent=ghT('Client booking'); toggle.disabled=true; remove.disabled=true; }
+    function refresh(){saveDateSlotsToStorage(); renderAdminSlots(); renderCalendar(); renderSlotsForSelectedDate(); renderSelectedSlotNotice(); updateBookingProgress();}
+    toggle.onclick=()=>{slot.booked=!slot.booked;refresh();};
+    remove.onclick=()=>{if(confirm(ghT('Remove this time?')+' '+slot.time)){activeSlots=activeSlots.filter(s=>s.id!==slot.id);refresh();}};
+    row.append(time,status,toggle,remove);root.append(row);
   }
-
-  sorted.slice(0, 100).forEach(slot => {
-    const row = document.createElement('div');
-    row.className = 'admin-item-row';
-    const humanDate = formatHumanDate(slot.date);
-
-    row.innerHTML = `
-      <div style="font-size: 0.88rem;">
-        <strong>${humanDate}</strong><br>
-        <span style="color: var(--color-text-secondary);">${slot.time}</span>
-      </div>
-      <div style="display: flex; gap: 8px; align-items: center;">
-        <button type="button" class="admin-toggle-status-btn ${slot.booked ? 'is-booked' : 'is-available'}" data-slot-id="${slot.id}">
-          ${slot.booked ? '🔴 დაკავებულია (გახსნა)' : '🟢 თავისუფალია (დაკავება)'}
-        </button>
-        <button type="button" class="admin-delete-slot-btn" data-delete-id="${slot.id}" title="წაშლა">
-          🗑️
-        </button>
-      </div>
-    `;
-
-    row.querySelector('[data-slot-id]').addEventListener('click', () => {
-      slot.booked = !slot.booked;
-      saveDateSlotsToStorage();
-      renderAdminSlots();
-      renderCalendar();
-      renderSlotsForSelectedDate();
-    });
-
-    row.querySelector('[data-delete-id]').addEventListener('click', () => {
-      if (confirm(`წავშალოთ ${slot.date} ${slot.time}?`)) {
-        activeSlots = activeSlots.filter(s => s.id !== slot.id);
-        saveDateSlotsToStorage();
-        renderAdminSlots();
-        renderCalendar();
-        renderSlotsForSelectedDate();
-      }
-    });
-
-    container.appendChild(row);
-  });
 }
 
 function renderBookingsTable() {
@@ -1569,7 +1450,7 @@ function renderBookingsTable() {
 
   const bookings = getBookingsList();
   if (bookings.length === 0) {
-    container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--color-text-muted);">ჯერჯერობით ჯავშნები არ არის.</div>';
+    container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--color-text-muted);">' + ghT('No bookings yet.') + '</div>';
     return;
   }
 
@@ -1577,11 +1458,11 @@ function renderBookingsTable() {
     <table class="bookings-table">
       <thead>
         <tr>
-          <th>თარიღი & დრო</th>
-          <th>კლიენტი</th>
-          <th>ტელეფონი</th>
-          <th>ფორმატი</th>
-          <th>WhatsApp</th>
+          <th>${ghT('Date & time')}</th>
+          <th>${ghT('Client')}</th>
+          <th>${ghT('Phone')}</th>
+          <th>${ghT('Format')}</th>
+          <th>${ghT("Session language")}</th><th>WhatsApp</th>
         </tr>
       </thead>
       <tbody>
@@ -1591,10 +1472,11 @@ function renderBookingsTable() {
     const rawDigits = b.phone ? b.phone.replace(/[^0-9]/g, '') : '';
     tableHtml += `
       <tr>
-        <td><strong>${b.humanDate || b.date}</strong><br><span style="font-size: 0.8rem; color: var(--color-text-muted);">${b.time}</span></td>
+        <td><strong>${formatHumanDate(b.date)}</strong><br><span style="font-size: 0.8rem; color: var(--color-text-muted);">${b.time}</span></td>
         <td><strong>${b.name}</strong><br><span style="font-size: 0.8rem; color: var(--color-text-muted);">${b.email}</span></td>
         <td><a href="tel:${b.phone}" style="color: var(--color-sage-active); font-weight: 600;">${b.phone}</a></td>
-        <td>${b.modality} (${b.format})</td>
+        <td>${window.translateText("session_type_"+b.modality)} (${window.translateText(b.format === "online" ? "format_online" : "format_offline")})</td>
+        <td>${sessionLanguageText(b.sessionLanguage)}</td>
         <td><a href="https://wa.me/${rawDigits}" target="_blank" style="color: #25D366; font-weight: 700;">WhatsApp 💬</a></td>
       </tr>
     `;
@@ -1620,14 +1502,14 @@ function renderAdminNewsTable() {
         <span style="font-size: 0.8rem; color: var(--color-text-muted);">${item.date}</span>
       </div>
       <div>
-        <button type="button" class="admin-delete-slot-btn" data-delete-news="${item.id}" title="წაშლა">
-          🗑️ წაშლა
+        <button type="button" class="admin-delete-slot-btn" data-delete-news="${item.id}" title="${ghT('Delete')}">
+          🗑️ ${ghT('Delete')}
         </button>
       </div>
     `;
 
     row.querySelector('[data-delete-news]').addEventListener('click', () => {
-      if (confirm(`წავშალოთ სიახლე: "${item.title}"?`)) {
+      if (confirm(`${ghT("Delete news?")} ${item.title}`)) {
         newsArticles = newsArticles.filter(n => n.id !== item.id);
         saveNewsArticles();
         renderAdminNewsTable();
@@ -1735,6 +1617,8 @@ function initSiteEngineOnce() {
 
 function initBooking() {
   initSiteEngineOnce();
+  const languageSelect = document.getElementById("sessionLanguage");
+  if(languageSelect) { bookingState.sessionLanguage=languageSelect.value; languageSelect.addEventListener("change",()=>{bookingState.sessionLanguage=languageSelect.value;renderSelectedSlotNotice();}); }
 
   document.querySelectorAll('[data-booking-format]').forEach(el => {
     el.addEventListener('click', () => {
@@ -1812,7 +1696,10 @@ function refreshGHOverview() {
  const values = {bookings:getBookingsList().length, slots:free.length, reserved:upcoming.filter(s=>s.booked).length, news:newsArticles.length};
  for (const [key,value] of Object.entries(values)) { const el=document.getElementById('gh-'+key); if(el) el.textContent=value; }
  const list=document.getElementById('ghUpcoming'); if(!list)return; list.replaceChildren();
- for(const slot of free.slice(0,5)){ const row=document.createElement('div'); row.className='gh-appointment'; const date=document.createElement('strong'); date.textContent=slot.date; const time=document.createElement('span'); time.textContent=slot.time; const badge=document.createElement('small'); badge.textContent='Available'; row.append(date,time,badge); list.append(row); }
- if(!free.length) list.textContent='No upcoming availability.';
+ for(const slot of free.slice(0,5)){ const row=document.createElement('div'); row.className='gh-appointment'; const date=document.createElement('strong'); date.textContent=formatHumanDate(slot.date); const time=document.createElement('span'); time.textContent=slot.time; const badge=document.createElement('small'); badge.textContent=ghT('Available'); row.append(date,time,badge); list.append(row); }
+ if(!free.length) list.textContent=ghT('No upcoming availability.');
 }
 document.addEventListener('click', e=>{ const button=e.target.closest('[data-gh-go]'); if(button) document.querySelector('[data-admin-view="'+button.dataset.ghGo+'"]')?.click(); });
+
+function sessionLanguageText(value){ return ghT(value === 'ru' ? 'Russian-speaking session' : value === 'ka' ? 'Georgian' : 'Not specified'); }
+function refreshAdminLanguage(){ const tab=document.querySelector('.admin-tab-btn.active'); if(tab){ const overview=tab.dataset.adminView==='overview'; document.getElementById('adminModalTitle').textContent=overview?ghT('Dashboard'):tab.textContent.trim(); document.getElementById('ghCurrent').textContent=tab.textContent.trim(); document.getElementById('ghSubtitle').textContent=ghT(overview?'Manage your practice and website.':'Manage the selected section.'); } renderAdminSlots(); renderBookingsTable(); renderAdminNewsTable(); refreshGHOverview(); }
