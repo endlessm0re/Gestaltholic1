@@ -18,6 +18,7 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin-design.css">
 </head>
 
 <body>
@@ -426,41 +427,10 @@
        ========================================================================== -->
   <div id="adminModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal-card admin-modal-card">
-      <button id="adminModalClose" class="modal-close-btn" aria-label="Close modal">✕</button>
-
-      <div style="margin-bottom: 16px;">
-        <h3 id="adminModalTitle"
-          style="font-size: 1.6rem; font-family: var(--font-serif); color: var(--color-espresso); margin-bottom: 4px;">
-          ⚙️ ადმინ პანელი & მართვა
-        </h3>
-        <p style="font-size: 0.88rem; color: var(--color-text-secondary);">
-          მართეთ სამუშაო გრაფიკი, სიახლეები და ფასები კოდში ქექვის გარეშე.
-        </p>
-      </div>
-
-      <div class="admin-tabs">
-        <button type="button" class="admin-tab-btn active" data-admin-view="slots">
-          📅 სლოტები & კალენდარი
-        </button>
-        <button type="button" class="admin-tab-btn" data-admin-view="bookings">
-          📋 ჯავშნები
-        </button>
-        <button type="button" class="admin-tab-btn" data-admin-view="texts">
-          📝 საიტის ტექსტები
-        </button>
-        <button type="button" class="admin-tab-btn" data-admin-view="news">
-          📰 სიახლეების მართვა
-        </button>
-        <button type="button" class="admin-tab-btn" data-admin-view="prices">
-          💰 ფასების მართვა
-        </button>
-        <button type="button" class="admin-tab-btn" data-admin-view="contacts">
-          ⚙️ კონტაქტი & PIN
-        </button>
-      </div>
+      <aside class="gh-sidebar"><div class="gh-brand"><span class="gh-mark">G</span><div>Gestaltholic<small>ADMINISTRATION</small></div></div><p class="gh-nav-label">WORKSPACE</p><div class="admin-tabs"><button type="button" class="admin-tab-btn active" data-admin-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button><button type="button" class="admin-tab-btn" data-admin-view="slots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v14H3z M7 3v8 M17 3v8 M3 12h18"/></svg>Schedule</button><button type="button" class="admin-tab-btn" data-admin-view="bookings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v17H5z M8 9h8 M8 13h8 M8 17h5"/></svg>Bookings</button><button type="button" class="admin-tab-btn" data-admin-view="texts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h8"/></svg>Content</button><button type="button" class="admin-tab-btn" data-admin-view="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v15H3z M7 9h4v5H7z M14 9h4 M14 13h4 M7 17h11"/></svg>News</button><button type="button" class="admin-tab-btn" data-admin-view="prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9z M7 7h.01"/></svg>Pricing</button><button type="button" class="admin-tab-btn" data-admin-view="contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M4 12h16 M4 17h16 M8 4v6 M16 9v6 M10 14v6"/></svg>Settings</button></div><div class="gh-sidebar-foot">Local workspace<br><small>Design preview · browser storage</small></div></aside><main class="gh-main"><header class="gh-top"><span>Workspace / <strong id="ghCurrent">Overview</strong></span><button id="adminModalClose" type="button" class="gh-exit">← Back to website</button></header><div class="gh-body"><div class="gh-heading"><p>GESTALTHOLIC / MANAGEMENT</p><h2 id="adminModalTitle">Dashboard</h2><span id="ghSubtitle">Manage your practice and website.</span></div><div id="adminView_overview"><div class="gh-stats"><article><span>Saved bookings</span><strong id="gh-bookings">—</strong><small>Local workspace</small></article><article><span>Available slots</span><strong id="gh-slots">—</strong><small>Local workspace</small></article><article><span>Reserved slots</span><strong id="gh-reserved">—</strong><small>Local workspace</small></article><article><span>News articles</span><strong id="gh-news">—</strong><small>Local workspace</small></article></div><section class="gh-panel"><h3>Upcoming availability</h3><p>Your next available appointment slots.</p><div id="ghUpcoming"></div></section><section class="gh-panel"><h3>Quick actions</h3><div class="gh-actions"><button type="button" data-gh-go="slots">Manage schedule →</button><button type="button" data-gh-go="bookings">View bookings →</button><button type="button" data-gh-go="news">Manage news →</button></div></section><p class="gh-notice">Design preview: existing browser-local data only. Do not store real client information until secure backend authentication and storage are implemented.</p></div>
 
       <!-- VIEW: SLOTS -->
-      <div id="adminView_slots">
+      <div id="adminView_slots" style="display:none">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
           <span style="font-size: 0.85rem; color: var(--color-text-muted);">
             სტატუსის შეცვლა (თავისუფალი / დაკავებული):
@@ -803,6 +773,7 @@
           </button>
         </form>
       </div>
+    </div></main>
     </div>
   </div>
 

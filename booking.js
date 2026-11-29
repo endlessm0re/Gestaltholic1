@@ -1287,6 +1287,7 @@ function openAdminModal() {
     renderAdminNewsTable();
     populateAdminSettingsForm();
     populateAdminCMSForm();
+    refreshGHOverview();
     modal.classList.add('open');
   }
 }
@@ -1323,11 +1324,16 @@ function initAdminManager() {
       tab.classList.add('active');
 
       const target = tab.getAttribute('data-admin-view');
-      ['slots', 'bookings', 'texts', 'news', 'prices', 'contacts'].forEach(view => {
+      ['overview', 'slots', 'bookings', 'texts', 'news', 'prices', 'contacts'].forEach(view => {
         const el = document.getElementById(`adminView_${view}`);
         if (el) el.style.display = (view === target) ? 'block' : 'none';
       });
 
+      const title = target === 'overview' ? 'Dashboard' : tab.textContent.trim();
+      document.getElementById('adminModalTitle').textContent = title;
+      document.getElementById('ghCurrent').textContent = tab.textContent.trim();
+      document.getElementById('ghSubtitle').textContent = target === 'overview' ? 'Manage your practice and website.' : 'Manage your ' + tab.textContent.trim().toLowerCase() + ' in one place.';
+      if (target === 'overview') refreshGHOverview();
       if (target === 'texts') {
         populateAdminCMSForm();
       }
@@ -1799,3 +1805,14 @@ function initBooking() {
 document.addEventListener('DOMContentLoaded', () => {
   initSiteEngineOnce();
 });
+
+function refreshGHOverview() {
+ const upcoming = activeSlots.filter(s => s.date >= formatDateIso(new Date()));
+ const free = upcoming.filter(s => !s.booked).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+ const values = {bookings:getBookingsList().length, slots:free.length, reserved:upcoming.filter(s=>s.booked).length, news:newsArticles.length};
+ for (const [key,value] of Object.entries(values)) { const el=document.getElementById('gh-'+key); if(el) el.textContent=value; }
+ const list=document.getElementById('ghUpcoming'); if(!list)return; list.replaceChildren();
+ for(const slot of free.slice(0,5)){ const row=document.createElement('div'); row.className='gh-appointment'; const date=document.createElement('strong'); date.textContent=slot.date; const time=document.createElement('span'); time.textContent=slot.time; const badge=document.createElement('small'); badge.textContent='Available'; row.append(date,time,badge); list.append(row); }
+ if(!free.length) list.textContent='No upcoming availability.';
+}
+document.addEventListener('click', e=>{ const button=e.target.closest('[data-gh-go]'); if(button) document.querySelector('[data-admin-view="'+button.dataset.ghGo+'"]')?.click(); });
