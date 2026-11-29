@@ -13,7 +13,7 @@
 <link href="style.css" rel="stylesheet"/>
 <link href="admin-design.css" rel="stylesheet"/>
 <link href="simple-schedule.css" rel="stylesheet"/>
-</head>
+<link href="policy-update.css" rel="stylesheet"/></head>
 <body>
 <!-- ==========================================================================
        SITE NAVIGATION
@@ -68,9 +68,7 @@
 <button class="lang-btn" data-lang="en" type="button">EN</button>
 <button class="lang-btn" data-lang="ru" type="button">RU</button>
 </div>
-<a class="btn-pill btn-whatsapp nav-desktop-btn" href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მაინტერესებს%20თერაპიის%20სერვისები" rel="noopener noreferrer" style="padding: 9px 18px; font-size: 0.88rem;" target="_blank">
-          💬 WhatsApp
-        </a>
+
 <a class="btn-pill btn-sage nav-desktop-btn" href="booking.html" style="padding: 10px 22px; font-size: 0.92rem;">
 <span data-i18n="booking_button">დაჯავშნა</span>
 </a>
@@ -131,9 +129,7 @@
 <a class="btn-pill btn-sage" href="booking.html?modality=individual">
 <span data-i18n="service_book">📅 განრიგის ნახვა &amp; დაჯავშნა</span>
 </a>
-<a class="btn-pill btn-whatsapp" href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მაინტერესებს%20ინდივიდუალური%20თერაპია" rel="noopener noreferrer" target="_blank">
-<span data-i18n="whatsapp_question">💬 WhatsApp-ით კითხვა</span>
-</a>
+
 </div>
 </div>
 <!-- 2. Couples Therapy -->
@@ -165,9 +161,7 @@
 <a class="btn-pill btn-terracotta" href="booking.html?modality=couples">
 <span data-i18n="service_book">📅 განრიგის ნახვა &amp; დაჯავშნა</span>
 </a>
-<a class="btn-pill btn-whatsapp" href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მაინტერესებს%20წყვილთა%20თერაპია" rel="noopener noreferrer" target="_blank">
-<span data-i18n="whatsapp_question">💬 WhatsApp-ით კითხვა</span>
-</a>
+
 </div>
 </div>
 <!-- 3. Group Therapy -->
@@ -199,9 +193,7 @@
 <a class="btn-pill btn-amber" href="booking.html?modality=group">
 <span data-i18n="service_register">📅 ჯგუფში რეგისტრაცია</span>
 </a>
-<a class="btn-pill btn-whatsapp" href="https://wa.me/995599011009?text=გამარჯობა%20ნატა,%20მაინტერესებს%20ჯგუფური%20თერაპია" rel="noopener noreferrer" target="_blank">
-<span data-i18n="whatsapp_question">💬 WhatsApp-ით კითხვა</span>
-</a>
+
 </div>
 </div>
 </div>
@@ -210,35 +202,7 @@
 <!-- ==========================================================================
        SELF-ASSESSMENT QUIZ
        ========================================================================== -->
-<section class="section" style="background-color: var(--color-bg-card-subtle);">
-<div class="container">
-<div class="section-header" style="text-align: center; max-width: 680px; margin: 0 auto 36px;">
-<span class="section-tag" data-i18n="quiz_tag" style="background: #FFFFFF;">თვითშემეცნება</span>
-<h2 class="section-title" data-i18n="quiz_title">რომელი თერაპია მჭირდება?</h2>
-<p class="section-subtitle" data-i18n="quiz_subtitle">
-          უპასუხეთ 3 მარტივ შეკითხვას და მიიღეთ მორგებული რეკომენდაცია.
-        </p>
-</div>
-<div class="quiz-card">
-<div class="quiz-progress-bar">
-<div class="quiz-progress-fill" id="quizProgressFill"></div>
-</div>
-<div class="quiz-question-box" id="quizQuestionBox">
-<h3 data-i18n="quiz_loading" id="quizQuestionText">იტვირთება შეკითხვა...</h3>
-<div class="quiz-options-grid" id="quizOptionsContainer"></div>
-</div>
-<div class="quiz-result-box" id="quizResultBox">
-<span class="quiz-result-badge" data-i18n="quiz_recommendation" id="quizResultBadge">რეკომენდაცია</span>
-<h3 class="quiz-result-title" data-i18n="service_indiv_title" id="quizResultTitle">ინდივიდუალური თერაპია</h3>
-<p class="quiz-result-desc" data-i18n="quiz_description_placeholder" id="quizResultDesc">აღწერა...</p>
-<div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-<button class="btn-pill btn-sage" data-i18n="quiz_book" id="quizBookRecBtn">ამ ფორმატის დაჯავშნა</button>
-<button class="btn-pill btn-outline" data-i18n="quiz_restart" id="quizRestartBtn">თავიდან დაწყება</button>
-</div>
-</div>
-</div>
-</div>
-</section>
+
 <!-- ==========================================================================
        SITE FOOTER
        ========================================================================== -->
@@ -284,12 +248,7 @@
               • <span data-i18n="footer_location_2">ვაკე, მიხეილ თამარაშვილის ქუჩა</span>
 </span>
 </div>
-<div class="footer-contact-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
-<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-</svg>
-<a href="https://wa.me/995599011009" style="color: #25D366; font-weight: 700;" target="_blank">+995 599 01 10 09 (WhatsApp)</a>
-</div>
+
 <div class="footer-contact-item">
 <svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
 <rect height="20" rx="5" ry="5" width="20" x="2" y="2"></rect>
@@ -311,7 +270,7 @@
 </div>
 </div>
 </div>
-<div class="footer-bottom">
+<nav class="gh-policy-links gh-footer-policies"><a href="policies.html#privacy"><span data-gh-text="Privacy Policy">კონფიდენციალურობის პოლიტიკა</span></a><a href="policies.html#terms"><span data-gh-text="Terms and Conditions">წესები და პირობები</span></a><a href="policies.html#cancellation"><span data-gh-text="Booking and Cancellation Policy">დაჯავშნისა და გაუქმების წესები</span></a></nav><div class="footer-bottom">
 <div class="footer-copyright-trigger" style="cursor: default;" title="© Gestaltholic">© 2026 Gesthaltholik. ყველა უფლება დაცულია.</div>
 <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
 <span>EAGT ეთიკის სტანდარტები.</span>
@@ -342,7 +301,7 @@
 </div>
 <!-- VIEW: BOOKINGS -->
 <div id="adminView_bookings" style="display: none;">
-<div id="adminBookingsTableContainer" style="max-height: 360px; overflow-y: auto;"></div>
+<p class="gh-cancellation-note"><span data-gh-text="Cancellation saved locally; the client is not notified automatically.">გაუქმება ინახება ამ ბრაუზერში; კლიენტს ავტომატურად შეტყობინება არ ეგზავნება.</span></p><div id="adminBookingsTableContainer" style="max-height: 360px; overflow-y: auto;"></div>
 </div>
 <!-- VIEW: SITE TEXTS CMS (ნატასთვის ტექსტების რედაქტირება კოდში ქექვის გარეშე) -->
 <div id="adminView_texts" style="display: none; max-height: 480px; overflow-y: auto; padding-right: 6px;">
@@ -460,18 +419,8 @@
 </div>
 </div>
 </div>
-<!-- Group 4: WhatsApp Callout -->
-<div class="admin-cms-group">
-<div class="admin-cms-group-title"><span data-gh-text="💬 WhatsApp message block">💬 WhatsApp შეტყობინების ბლოკი</span></div>
-<div class="admin-cms-field">
-<label class="admin-cms-label"><span data-gh-text="Block heading">ბლოკის სათაური</span></label>
-<input class="form-input" data-cms-input="callout_title" type="text"/>
-</div>
-<div class="admin-cms-field">
-<label class="admin-cms-label"><span data-gh-text="Block description">ბლოკის აღწერა</span></label>
-<textarea class="admin-cms-textarea" data-cms-input="callout_desc" rows="2"></textarea>
-</div>
-</div>
+
+
 <!-- Group 5: Footer About -->
 <div class="admin-cms-group">
 <div class="admin-cms-group-title"><span data-gh-text="ℹ️ Footer description">ℹ️ Footer-ის მოკლე აღწერა</span></div>
@@ -517,7 +466,7 @@
 <label for="adminNewsDesc" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="Short text">მოკლე ტექსტი</span></label>
 <textarea class="form-input" id="adminNewsDesc" placeholder="სიახლის მოკლე აღწერა..." required="" rows="3"></textarea>
 </div>
-<button class="btn-pill btn-sage" style="padding: 9px 20px; font-size: 0.9rem;" type="submit"><span data-gh-text="+ Publish news">+ სიახლის გამოქვეყნება</span></button>
+<div class="gh-news-upload"><label for="adminNewsImage"><span data-gh-text="Photo (optional)">ფოტო (არასავალდებულო)</span></label><input accept="image/jpeg,image/png,image/webp" class="form-input" id="adminNewsImage" type="file"/><small><span data-gh-text="Choose a JPG, PNG or WebP image. Large images are resized automatically.">აირჩიეთ JPG, PNG ან WebP ფორმატის ფოტო. დიდი ფოტოები ავტომატურად დაპატარავდება.</span></small><img alt="" hidden="" id="adminNewsPreview"/><button hidden="" id="adminNewsRemoveImage" type="button"><span data-gh-text="Remove photo">ფოტოს წაშლა</span></button></div><button class="btn-pill btn-sage" style="padding: 9px 20px; font-size: 0.9rem;" type="submit"><span data-gh-text="+ Publish news">+ სიახლის გამოქვეყნება</span></button>
 </form>
 <div style="font-weight: 700; font-size: 0.92rem; margin-bottom: 8px;"><span data-gh-text="Published news:">გამოქვეყნებული სიახლეები:</span></div>
 <div id="adminNewsList" style="max-height: 240px; overflow-y: auto;"></div>
@@ -564,10 +513,7 @@
 <label for="adminPhoneRaw" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="Phone (tel:)">ტელეფონი (tel:)</span></label>
 <input class="form-input" id="adminPhoneRaw" placeholder="+995599011009" required="" type="text"/>
 </div>
-<div>
-<label for="adminWhatsappRaw" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="WhatsApp (digits)">WhatsApp (ციფრები)</span></label>
-<input class="form-input" id="adminWhatsappRaw" placeholder="995599011009" required="" type="text"/>
-</div>
+
 <div>
 <label for="adminAddress1" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="Location 1">ლოკაცია 1</span></label>
 <input class="form-input" id="adminAddress1" placeholder="პლეხანოვი, აღმაშენებლის გამზირი" required="" type="text"/>

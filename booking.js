@@ -66,10 +66,7 @@ function saveSiteConfig() {
 }
 
 function applySiteConfigToDOM() {
-  // Update WhatsApp links
-  document.querySelectorAll('a[href*="wa.me"]').forEach(link => {
-    link.href = `https://wa.me/${siteConfig.whatsappRaw}` + (link.href.includes('?text=') ? link.href.substring(link.href.indexOf('?text=')) : '');
-  });
+  // Update contact links
 
   // Update telephone links
   document.querySelectorAll('a[href^="tel:"]').forEach(link => {
@@ -180,7 +177,7 @@ const DEFAULT_CMS_CONTENT = {
   step1_title: 'აირჩიეთ მიმართულება',
   step1_desc: 'ინდივიდუალური, წყვილთა ან ჯგუფური შეხვედრა თქვენი საჭიროების მიხედვით.',
   step2_title: 'შეარჩიეთ თქვენი დრო',
-  step2_desc: 'აირჩიეთ მოსახერხებელი საათი კალენდარში ან პირდაპირ მოგვწერეთ WhatsApp-ში.',
+  step2_desc: 'აირჩიეთ მოსახერხებელი თარიღი და დრო.',
   step3_title: 'შეხვდით ნატას',
   step3_desc: 'კონფიდენციალური შეხვედრა ონლაინ (Zoom) ან პირისპირ კაბინეტში (ვაკე: თამარაშვილის ქ. / პლეხანოვი: აღმაშენებლის გამზ.).',
 
@@ -226,7 +223,7 @@ function loadSiteCMSContent() {
   try {
     const saved = localStorage.getItem('gestaltholik_cms_content');
     if (saved) {
-      return Object.assign({}, DEFAULT_CMS_CONTENT, JSON.parse(saved));
+      const merged=Object.assign({}, DEFAULT_CMS_CONTENT, JSON.parse(saved)); if(/WhatsApp/.test(merged.step2_desc||''))merged.step2_desc=DEFAULT_CMS_CONTENT.step2_desc; return merged;
     }
   } catch (e) {
     console.error('Error loading CMS content:', e);
@@ -245,7 +242,7 @@ function applyCMSContentToDOM() {
     const key = el.getAttribute('data-cms');
     if (siteCMSContent[key] !== undefined) {
       if (key.includes('title') || key.includes('badge') || key.includes('desc') || key.includes('subtitle') || key.includes('about')) {
-        el.innerHTML = siteCMSContent[key];
+        el.innerHTML = key === 'step2_desc' && /WhatsApp/.test(siteCMSContent[key]) ? DEFAULT_CMS_CONTENT.step2_desc : siteCMSContent[key];
       } else {
         el.textContent = siteCMSContent[key];
       }
@@ -640,37 +637,6 @@ function updateConfirmButton() {
 // --------------------------------------------------------------------------
 // 4. BOOKING SUBMISSION & WHATSAPP TO 599 011 009 ("დაჯავშნა ერთხელ")
 // --------------------------------------------------------------------------
-function generateWhatsAppBookingUrl(slot, clientName, clientPhone, clientEmail, notes) {
-  const lang = window.currentLang || 'ka';
-  const t = key => window.translateText(key, lang);
-  const formatText = bookingState.format === 'online'
-    ? t('format_online')
-    : t('format_offline_details').replace('{address}', `${siteConfig.address2} / ${siteConfig.address1}`);
-
-  let modalityText = t('session_type_individual');
-  if (bookingState.modality === 'couples') modalityText = t('session_type_couples');
-  if (bookingState.modality === 'group') modalityText = t('session_type_group');
-
-  const humanDate = formatHumanDate(slot.date);
-
-  const message =
-    `${t('booking_greeting')}
-
-👤 ${t('booking_name')}: ${clientName || t('booking_client_default')}
-📞 ${t('booking_phone')}: ${clientPhone || t('booking_phone_missing')}
-📧 ${t('booking_email')}: ${clientEmail || '-'}
-🗓️ ${t('booking_date')}: ${humanDate}
-⏰ ${t('booking_time')}: ${slot.time}
-🌿 ${t('booking_direction')}: ${modalityText}
-📍 ${t('booking_format_label')}: ${formatText}
-${ghT("Session language")}: ${sessionLanguageText(bookingState.sessionLanguage)}
-🔒 ${t('single_session_note').replace(/^✓\s*/, '')}` +
-    (notes ? `\n📝 ${t('booking_comment')}: ${notes}` : '') +
-    `\n\n${t('booking_confirmation_request')} ${t('booking_thanks')}`;
-
-  return `https://wa.me/${siteConfig.whatsappRaw}?text=${encodeURIComponent(message)}`;
-}
-
 function openBookingModal() {
   const modal = document.getElementById('bookingModal');
   if (!modal || !bookingState.selectedSlot) return;
@@ -747,18 +713,15 @@ function handleBookingSubmission() {
   const clientPhone = phoneInput ? phoneInput.value.trim() : '';
   const clientNotes = notesInput ? notesInput.value.trim() : '';
 
+  if (!document.getElementById('bookingPrivacyRead')?.checked || !document.getElementById('bookingTermsAccepted')?.checked) { alert(ghT('Read the policies and accept the booking terms before continuing.')); return; }
   const slot = bookingState.selectedSlot;
   if (!slot || !activeSlots.some(s => s.id === slot.id && isFutureAvailable(s))) { renderCalendar(); renderSlotsForSelectedDate(); renderSelectedSlotNotice(); closeBookingModal(); return; }
 
-  slot.booked = true;
-  const targetSlotInArray = activeSlots.find(s => s.id === slot.id);
-  if (targetSlotInArray) {
-    targetSlotInArray.booked = true;
-    saveDateSlotsToStorage();
-  }
-
   const bookingRecord = {
-    id: 'BK-' + Date.now().toString().slice(-6),
+    id: 'BK-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random().toString(36).slice(2)),
+    slotId: slot.id,
+    status: 'booked',
+    policyAcknowledgement: { version: '2026-11-30-draft', privacyRead: true, termsAccepted: true, acceptedAt: new Date().toISOString(), language: window.currentLang || 'ka' },
     timestamp: new Date().toLocaleString(),
     name: clientName,
     email: clientEmail,
@@ -774,8 +737,18 @@ function handleBookingSubmission() {
 
   const list = getBookingsList();
   list.unshift(bookingRecord);
-  localStorage.setItem('gestaltholik_client_bookings', JSON.stringify(list));
-
+  const targetSlotInArray = activeSlots.find(s => s.id === slot.id);
+  const previous = localStorage.getItem('gestaltholik_client_bookings');
+  try {
+    localStorage.setItem('gestaltholik_client_bookings', JSON.stringify(list));
+    targetSlotInArray.booked = true;
+    saveDateSlotsToStorage();
+  } catch (error) {
+    targetSlotInArray.booked = false;
+    try { if(previous === null) localStorage.removeItem('gestaltholik_client_bookings'); else localStorage.setItem('gestaltholik_client_bookings', previous); } catch {}
+    alert(ghT('Unable to save. Check browser storage.')); return;
+  }
+  document.getElementById('bookingDetailsForm')?.reset();
   playCalmChime();
 
   const bookingModal = document.getElementById('bookingModal');
@@ -864,14 +837,6 @@ function openSuccessModal(record) {
     document.body.appendChild(modal);
   }
 
-  const whatsappUrl = generateWhatsAppBookingUrl(
-    { date: record.date, time: record.time },
-    record.name,
-    record.phone,
-    record.email,
-    record.notes
-  );
-
   const emailConfigured = !!(siteConfig.emailjsPublicKey && siteConfig.emailjsServiceId && siteConfig.emailjsTemplateId);
 
   modal.innerHTML = `
@@ -886,13 +851,13 @@ function openSuccessModal(record) {
         </h3>
         
         <p style="color: var(--color-text-secondary); font-size: 0.95rem; margin-bottom: 20px;">
-          ${t('success_message').replace('{name}', record.name)}
+          ${t('success_message').replace('{name}', escapeGH(record.name))}
         </p>
 
         <div style="background: var(--color-bg-card-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px; text-align: left; margin-bottom: 24px; font-size: 0.92rem;">
           <div style="margin-bottom: 6px;"><strong>🗓️ ${t('success_date')}</strong> ${record.humanDate}</div>
           <div style="margin-bottom: 6px;"><strong>⏰ ${t('success_time')}</strong> ${record.time}</div>
-          <div style="margin-bottom: 6px;"><strong>📞 ${t('success_phone')}</strong> ${record.phone}</div>
+          <div style="margin-bottom: 6px;"><strong>📞 ${t('success_phone')}</strong> ${escapeGH(record.phone)}</div>
           <div><strong>${ghT("Session language")}:</strong> ${sessionLanguageText(record.sessionLanguage)}</div><div><strong>🆔 ${t('success_reference')}</strong> ${record.id}</div>
         </div>
 
@@ -901,9 +866,6 @@ function openSuccessModal(record) {
         </p>
 
         <div style="display: flex; flex-direction: column; gap: 10px;">
-          <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-whatsapp" style="width: 100%; text-decoration: none; font-size: 1.02rem;">
-            ${t('success_send_whatsapp')} (${siteConfig.phoneDisplay})
-          </a>
           <div id="emailjsStatusBox" role="status" aria-live="polite" style="padding: 12px 16px; border-radius: var(--radius-md); background: ${emailConfigured ? '#f0fdf4' : '#fef9c3'}; border: 1px solid ${emailConfigured ? '#bbf7d0' : '#fde047'}; font-size: 0.9rem; color: ${emailConfigured ? '#166534' : '#854d0e'};">
             ${emailConfigured
               ? t('success_email_ready')
@@ -1064,18 +1026,13 @@ function renderNewsGrid() {
     if (item.category && (item.category.includes('ჯგუფი') || item.category.includes('Group'))) badgeClass = 'announcement';
     if (item.category && (item.category.includes('სტატია') || item.category.includes('რჩევა') || item.category.includes('Article') || item.category.includes('Статья'))) badgeClass = 'article';
 
-    card.innerHTML = `
-      <div class="news-card-meta">
-        <span class="news-badge ${badgeClass}">${localizedArticle.category || item.category || 'სიახლე'}</span>
-        <span class="news-date">${localizedArticle.date}</span>
-      </div>
-      <h3 class="news-title">${localizedArticle.title}</h3>
-      <p class="news-desc">${localizedArticle.desc}</p>
-      <a href="booking.html" class="news-footer-link">
-        ${newsLink} →
-      </a>
-    `;
-
+    const image = makeNewsImage(item.image); if (image) card.append(image);
+    const meta = document.createElement('div'); meta.className='news-card-meta';
+    const badge=document.createElement('span'); badge.className='news-badge '+( ['article','announcement'].includes(badgeClass) ? badgeClass : ''); badge.textContent=localizedArticle.category || item.category || 'სიახლე';
+    const date=document.createElement('span'); date.className='news-date'; date.textContent=localizedArticle.date; meta.append(badge,date);
+    const title=document.createElement('h3'); title.className='news-title'; title.textContent=localizedArticle.title;
+    const desc=document.createElement('p'); desc.className='news-desc'; desc.textContent=localizedArticle.desc;
+    const link=document.createElement('a'); link.href='booking.html'; link.className='news-footer-link'; link.textContent=newsLink+' →'; card.append(meta,title,desc,link);
     container.appendChild(card);
   });
 }
@@ -1342,28 +1299,25 @@ function initAdminManager() {
   // Tab: Add News Form
   const addNewsForm = document.getElementById('adminAddNewsForm');
   if (addNewsForm) {
-    addNewsForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const title = document.getElementById('adminNewsTitle').value.trim();
-      const category = document.getElementById('adminNewsCategory').value.trim() || 'სიახლე';
-      const date = document.getElementById('adminNewsDate').value.trim() || formatHumanDate(formatDateIso(new Date()));
-      const desc = document.getElementById('adminNewsDesc').value.trim();
-
-      if (!title || !desc) return;
-
-      const newArticle = {
-        id: 'news-' + Date.now(),
-        title: title,
-        date: date,
-        category: category,
-        desc: desc
-      };
-
-      newsArticles.unshift(newArticle);
-      saveNewsArticles();
-      renderAdminNewsTable();
-      addNewsForm.reset();
-      showToast(ghT('News published.'));
+    const imageInput = document.getElementById('adminNewsImage'), preview = document.getElementById('adminNewsPreview'), remove = document.getElementById('adminNewsRemoveImage');
+    let pendingImage = '', selection = 0, processing = false;
+    const clearImage = () => { ++selection; processing=false; pendingImage=''; imageInput.value=''; preview.removeAttribute('src'); preview.hidden=true; remove.hidden=true; };
+    remove.onclick=clearImage;
+    imageInput.onchange=async()=>{ const file=imageInput.files[0], current=++selection; pendingImage=''; preview.hidden=true; remove.hidden=!file; if(!file){processing=false;return;} processing=true;
+      try { const image=await compressNewsImage(file); if(current!==selection)return; pendingImage=image; preview.src=image; preview.hidden=false; }
+      catch { if(current===selection){clearImage();alert(ghT('Could not read this image. Choose a JPG, PNG or WebP file up to 10 MB.'));} }
+      finally { if(current===selection)processing=false; }
+    };
+    addNewsForm.addEventListener('submit', e => {
+      e.preventDefault(); if(!isAdminMode() || processing)return;
+      const title=document.getElementById('adminNewsTitle').value.trim(), desc=document.getElementById('adminNewsDesc').value.trim();
+      const category=document.getElementById('adminNewsCategory').value.trim() || 'სიახლე';
+      const date=document.getElementById('adminNewsDate').value.trim() || formatHumanDate(formatDateIso(new Date()));
+      if(!title || !desc)return;
+      const newArticle={id:'news-'+Date.now(), title, date, category, desc, ...(pendingImage?{image:pendingImage}:{})};
+      const previous=newsArticles; newsArticles=[newArticle,...newsArticles];
+      try { saveNewsArticles(); } catch { newsArticles=previous; alert(ghT('Not enough browser storage. Try a smaller image or remove an old article.')); return; }
+      renderAdminNewsTable(); refreshGHOverview(); addNewsForm.reset(); clearImage(); document.getElementById('adminNewsDate').value=formatHumanDate(formatDateIso(new Date())); showToast(ghT('News published.'));
     });
   }
 
@@ -1390,7 +1344,7 @@ function initAdminManager() {
       siteConfig.phoneDisplay = document.getElementById('adminPhoneDisplay').value.trim();
       siteConfig.phoneFull = document.getElementById('adminPhoneFull').value.trim();
       siteConfig.phoneRaw = document.getElementById('adminPhoneRaw').value.trim();
-      siteConfig.whatsappRaw = document.getElementById('adminWhatsappRaw').value.trim();
+      
       siteConfig.address1 = document.getElementById('adminAddress1').value.trim();
       siteConfig.address2 = document.getElementById('adminAddress2').value.trim();
       siteConfig.instagram = document.getElementById('adminInstagram').value.trim();
@@ -1435,7 +1389,7 @@ function renderAdminSlots() {
     const status=document.createElement('span'); status.textContent=slot.booked?ghT('Unavailable'):ghT('Available');
     const toggle=document.createElement('button'); toggle.type='button'; toggle.textContent=slot.booked?ghT('Make available'):ghT('Block time');
     const remove=document.createElement('button'); remove.type='button'; remove.textContent=ghT('Remove');
-    const hasBooking=getBookingsList().some(b=>b.date===slot.date && b.time===slot.time);
+    const hasBooking=getBookingsList().some(b=>b.status!=='canceled' && (b.slotId ? b.slotId===slot.id : b.date===slot.date && b.time===slot.time));
     if(hasBooking){ status.textContent=ghT('Client booking'); toggle.disabled=true; remove.disabled=true; }
     function refresh(){saveDateSlotsToStorage(); renderAdminSlots(); renderCalendar(); renderSlotsForSelectedDate(); renderSelectedSlotNotice(); updateBookingProgress();}
     toggle.onclick=()=>{slot.booked=!slot.booked;refresh();};
@@ -1445,79 +1399,40 @@ function renderAdminSlots() {
 }
 
 function renderBookingsTable() {
-  const container = document.getElementById('adminBookingsTableContainer');
-  if (!container) return;
-
-  const bookings = getBookingsList();
-  if (bookings.length === 0) {
-    container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--color-text-muted);">' + ghT('No bookings yet.') + '</div>';
-    return;
-  }
-
-  let tableHtml = `
-    <table class="bookings-table">
-      <thead>
-        <tr>
-          <th>${ghT('Date & time')}</th>
-          <th>${ghT('Client')}</th>
-          <th>${ghT('Phone')}</th>
-          <th>${ghT('Format')}</th>
-          <th>${ghT("Session language")}</th><th>WhatsApp</th>
-        </tr>
-      </thead>
-      <tbody>
-  `;
-
-  bookings.forEach(b => {
-    const rawDigits = b.phone ? b.phone.replace(/[^0-9]/g, '') : '';
-    tableHtml += `
-      <tr>
-        <td><strong>${formatHumanDate(b.date)}</strong><br><span style="font-size: 0.8rem; color: var(--color-text-muted);">${b.time}</span></td>
-        <td><strong>${b.name}</strong><br><span style="font-size: 0.8rem; color: var(--color-text-muted);">${b.email}</span></td>
-        <td><a href="tel:${b.phone}" style="color: var(--color-sage-active); font-weight: 600;">${b.phone}</a></td>
-        <td>${window.translateText("session_type_"+b.modality)} (${window.translateText(b.format === "online" ? "format_online" : "format_offline")})</td>
-        <td>${sessionLanguageText(b.sessionLanguage)}</td>
-        <td><a href="https://wa.me/${rawDigits}" target="_blank" style="color: #25D366; font-weight: 700;">WhatsApp 💬</a></td>
-      </tr>
-    `;
-  });
-
-  tableHtml += '</tbody></table>';
-  container.innerHTML = tableHtml;
+  const container=document.getElementById('adminBookingsTableContainer'); if(!container)return; container.replaceChildren();
+  const bookings=getBookingsList(); if(!bookings.length){container.textContent=ghT('No bookings yet.');return;}
+  const table=document.createElement('table'); table.className='bookings-table';
+  const header=table.createTHead().insertRow(); for(const key of ['Date & time','Client','Phone','Format','Session language','Status','Action']){const th=document.createElement('th');th.textContent=ghT(key);header.append(th);}
+  const body=table.createTBody();
+  for(const b of bookings){
+    const tr=body.insertRow(); const canceled=b.status==='canceled'; if(canceled)tr.className='gh-canceled-row';
+    const values=[formatHumanDate(b.date)+' · '+b.time, [b.name,b.email].filter(Boolean).join(' / '), b.phone||'—', window.translateText('session_type_'+b.modality)+' ('+window.translateText(b.format==='online'?'format_online':'format_offline')+')', sessionLanguageText(b.sessionLanguage)];
+    values.forEach(v=>{tr.insertCell().textContent=v;}); const status=tr.insertCell();status.textContent=ghT(canceled?'Canceled':'Booked');status.className=canceled?'gh-status-canceled':'gh-status-booked';
+    const action=tr.insertCell(); if(!canceled){const btn=document.createElement('button');btn.type='button';btn.className='gh-cancel-session';btn.textContent=ghT('Cancel session');btn.onclick=()=>cancelLocalBooking(b.id);action.append(btn);}else action.textContent='—';
+  } container.append(table);
 }
-
-function renderAdminNewsTable() {
-  const container = document.getElementById('adminNewsList');
-  if (!container) return;
-
-  container.innerHTML = '';
-
-  newsArticles.forEach(item => {
-    const row = document.createElement('div');
-    row.className = 'admin-item-row';
-    row.innerHTML = `
-      <div style="font-size: 0.88rem; flex-grow: 1;">
-        <span class="news-badge" style="font-size: 0.72rem; padding: 2px 8px;">${item.category}</span>
-        <strong style="margin-left: 8px;">${item.title}</strong><br>
-        <span style="font-size: 0.8rem; color: var(--color-text-muted);">${item.date}</span>
-      </div>
-      <div>
-        <button type="button" class="admin-delete-slot-btn" data-delete-news="${item.id}" title="${ghT('Delete')}">
-          🗑️ ${ghT('Delete')}
-        </button>
-      </div>
-    `;
-
-    row.querySelector('[data-delete-news]').addEventListener('click', () => {
-      if (confirm(`${ghT("Delete news?")} ${item.title}`)) {
-        newsArticles = newsArticles.filter(n => n.id !== item.id);
-        saveNewsArticles();
-        renderAdminNewsTable();
-      }
-    });
-
-    container.appendChild(row);
-  });
+function cancelLocalBooking(id){
+  if(!isAdminMode())return; const list=getBookingsList(), booking=list.find(b=>b.id===id); if(!booking || booking.status==='canceled')return;
+  if(!confirm(ghT('Cancel this session? The time will remain blocked until you reopen it in Schedule. Contact the client separately.')))return;
+  booking.status='canceled'; booking.canceledAt=new Date().toISOString();
+  try {localStorage.setItem('gestaltholik_client_bookings',JSON.stringify(list));}catch{alert(ghT('Unable to save. Check browser storage.'));return;}
+  renderBookingsTable();renderAdminSlots();refreshGHOverview();renderCalendar();renderSlotsForSelectedDate();showToast(ghT('Session canceled. Contact the client separately.'));
+}
+function makeNewsImage(src){
+  if(typeof src!=='string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src))return null;
+  const img=document.createElement('img'); img.src=src; img.alt=''; img.loading='lazy';img.className='gh-news-image';return img;
+}
+async function compressNewsImage(file){
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error('Invalid image');
+  const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();if(!img.width||!img.height||img.width*img.height>50000000)throw Error('Invalid dimensions');
+    const scale=Math.min(1,1400/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);let data=canvas.toDataURL('image/jpeg',.82);if(data.length>650000)data=canvas.toDataURL('image/jpeg',.55);if(data.length>900000)throw Error('Image too large');return data;
+  }finally{URL.revokeObjectURL(url);}
+}
+function renderAdminNewsTable(){
+  const container=document.getElementById('adminNewsList');if(!container)return;container.replaceChildren();
+  for(const item of newsArticles){const row=document.createElement('div');row.className='admin-item-row';const image=makeNewsImage(item.image);if(image){image.classList.add('gh-news-thumb');row.append(image);}const info=document.createElement('div');info.style.flexGrow='1';const title=document.createElement('strong');title.textContent=item.title;const meta=document.createElement('div');meta.textContent=item.category+' · '+item.date;info.append(title,meta);row.append(info);
+    const btn=document.createElement('button');btn.type='button';btn.className='admin-delete-slot-btn';btn.textContent='🗑️ '+ghT('Delete');btn.onclick=()=>{if(!isAdminMode()||!confirm(ghT('Delete news?')+' '+item.title))return;const previous=newsArticles;newsArticles=newsArticles.filter(n=>n.id!==item.id);try{saveNewsArticles();}catch{newsArticles=previous;alert(ghT('Unable to save. Check browser storage.'));return;}renderAdminNewsTable();refreshGHOverview();};row.append(btn);container.append(row);
+  }
 }
 
 function populateAdminCMSForm() {
@@ -1693,7 +1608,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function refreshGHOverview() {
  const upcoming = activeSlots.filter(s => s.date >= formatDateIso(new Date()));
  const free = upcoming.filter(s => !s.booked).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
- const values = {bookings:getBookingsList().length, slots:free.length, reserved:upcoming.filter(s=>s.booked).length, news:newsArticles.length};
+ const values = {bookings:getBookingsList().filter(b=>b.status!=='canceled').length, slots:free.length, reserved:upcoming.filter(s=>s.booked).length, news:newsArticles.length};
  for (const [key,value] of Object.entries(values)) { const el=document.getElementById('gh-'+key); if(el) el.textContent=value; }
  const list=document.getElementById('ghUpcoming'); if(!list)return; list.replaceChildren();
  for(const slot of free.slice(0,5)){ const row=document.createElement('div'); row.className='gh-appointment'; const date=document.createElement('strong'); date.textContent=formatHumanDate(slot.date); const time=document.createElement('span'); time.textContent=slot.time; const badge=document.createElement('small'); badge.textContent=ghT('Available'); row.append(date,time,badge); list.append(row); }
@@ -1703,3 +1618,5 @@ document.addEventListener('click', e=>{ const button=e.target.closest('[data-gh-
 
 function sessionLanguageText(value){ return ghT(value === 'ru' ? 'Russian-speaking session' : value === 'ka' ? 'Georgian' : 'Not specified'); }
 function refreshAdminLanguage(){ const tab=document.querySelector('.admin-tab-btn.active'); if(tab){ const overview=tab.dataset.adminView==='overview'; document.getElementById('adminModalTitle').textContent=overview?ghT('Dashboard'):tab.textContent.trim(); document.getElementById('ghCurrent').textContent=tab.textContent.trim(); document.getElementById('ghSubtitle').textContent=ghT(overview?'Manage your practice and website.':'Manage the selected section.'); } renderAdminSlots(); renderBookingsTable(); renderAdminNewsTable(); refreshGHOverview(); }
+
+function escapeGH(v){return String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}

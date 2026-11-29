@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Gestaltholic</title>
-<meta content="აირჩიეთ თარიღი და დრო თერაპიის სესიისთვის. დაჯავშნეთ ონლაინ ან მოგვწერეთ WhatsApp-ზე: +995 599 01 10 09." name="description"/>
+<meta content="აირჩიეთ თარიღი და დრო თერაპიის სესიისთვის." name="description"/>
 <link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='45' fill='%238EA589'/&gt;&lt;circle cx='50' cy='50' r='20' fill='%23FAF6EF'/&gt;&lt;/svg&gt;" rel="icon"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -13,7 +13,7 @@
 <link href="style.css" rel="stylesheet"/>
 <link href="admin-design.css" rel="stylesheet"/>
 <link href="simple-schedule.css" rel="stylesheet"/>
-</head>
+<link href="policy-update.css" rel="stylesheet"/></head>
 <body>
 <!-- ==========================================================================
        SITE NAVIGATION
@@ -157,24 +157,21 @@
 <input autocomplete="name" class="form-input" data-i18n="modal_name_placeholder" id="bookNameInput" name="clientName" placeholder="მაგ: ნინო ბერიძე" required="" type="text"/>
 </div>
 <div class="form-group">
-<label class="form-label" data-i18n="modal_phone" for="bookPhoneInput">ტელეფონის ნომერი / WhatsApp</label>
+<label class="form-label" data-i18n="modal_phone" for="bookPhoneInput">ტელეფონის ნომერი</label>
 <input autocomplete="tel" class="form-input" id="bookPhoneInput" inputmode="tel" name="clientPhone" placeholder="+995 599 00 00 00" required="" type="tel"/>
 </div>
 <div class="form-group">
 <label class="form-label" data-i18n="modal_email" for="bookEmailInput">ელფოსტის მისამართი (სურვილისამებრ)</label>
 <input autocomplete="email" class="form-input" id="bookEmailInput" name="clientEmail" placeholder="nino@example.ge" type="email"/>
 </div>
-<div class="form-group" hidden="">
-<label class="form-label" data-i18n="modal_notes" for="bookNotesInput">მოკლე კომენტარი (სურვილისამებრ)</label>
-<textarea class="form-input" data-i18n="modal_notes_placeholder" id="bookNotesInput" name="clientNotes" placeholder="რა თემაზე ისურვებდით მუშაობას?" style="border-radius: var(--radius-md); min-height: 70px; resize: vertical;"></textarea>
-</div>
-<button class="btn-pill btn-sage" style="width: 100%; padding: 14px; font-size: 1.05rem; margin-top: 8px;" type="submit">
+
+<div class="gh-policy-consent"><p class="gh-policy-warning"><span data-gh-text="Draft for local testing only. Do not enter real client information.">საცდელი ვერსია მხოლოდ ლოკალური ტესტირებისთვის. არ შეიყვანოთ კლიენტების რეალური მონაცემები.</span></p><nav aria-label="Policies" class="gh-policy-links"><a href="policies.html#privacy" rel="noopener" target="_blank"><span data-gh-text="Privacy Policy">კონფიდენციალურობის პოლიტიკა</span></a><a href="policies.html#terms" rel="noopener" target="_blank"><span data-gh-text="Terms and Conditions">წესები და პირობები</span></a><a href="policies.html#cancellation" rel="noopener" target="_blank"><span data-gh-text="Booking and Cancellation Policy">დაჯავშნისა და გაუქმების წესები</span></a></nav><label class="gh-consent-row"><input id="bookingPrivacyRead" required="" type="checkbox"/><span data-gh-text="I have read the Privacy Policy.">გავეცანი კონფიდენციალურობის პოლიტიკას.</span></label><label class="gh-consent-row"><input id="bookingTermsAccepted" required="" type="checkbox"/><span data-gh-text="I agree to the Terms and Conditions and Booking and Cancellation Policy.">ვეთანხმები წესებსა და პირობებს, ასევე დაჯავშნისა და გაუქმების წესებს.</span></label></div><button class="btn-pill btn-sage" style="width: 100%; padding: 14px; font-size: 1.05rem; margin-top: 8px;" type="submit">
 <span data-i18n="modal_submit">სესიის დადასტურება</span>
 </button>
 </form>
 </div>
 </div>
-<!-- Success Confirmation Modal with WhatsApp Button to 599 011 009 is handled by booking.js -->
+
 <!-- ==========================================================================
        SITE FOOTER
        ========================================================================== -->
@@ -220,12 +217,7 @@
               • <span data-i18n="footer_location_2">ვაკე, მიხეილ თამარაშვილის ქუჩა</span>
 </span>
 </div>
-<div class="footer-contact-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
-<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-</svg>
-<a href="https://wa.me/995599011009" style="color: #25D366; font-weight: 700;" target="_blank">+995 599 01 10 09 (WhatsApp)</a>
-</div>
+
 <div class="footer-contact-item">
 <svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
 <rect height="20" rx="5" ry="5" width="20" x="2" y="2"></rect>
@@ -247,7 +239,7 @@
 </div>
 </div>
 </div>
-<div class="footer-bottom">
+<nav class="gh-policy-links gh-footer-policies"><a href="policies.html#privacy"><span data-gh-text="Privacy Policy">კონფიდენციალურობის პოლიტიკა</span></a><a href="policies.html#terms"><span data-gh-text="Terms and Conditions">წესები და პირობები</span></a><a href="policies.html#cancellation"><span data-gh-text="Booking and Cancellation Policy">დაჯავშნისა და გაუქმების წესები</span></a></nav><div class="footer-bottom">
 <div class="footer-copyright-trigger" data-i18n="footer_copyright" style="cursor: default;" title="© Gestaltholic">© 2026 Gesthaltholik. ყველა უფლება დაცულია.</div>
 <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
 <span data-i18n="footer_ethics">EAGT ეთიკის სტანდარტები.</span>
@@ -278,7 +270,7 @@
 </div>
 <!-- VIEW: BOOKINGS -->
 <div id="adminView_bookings" style="display: none;">
-<div id="adminBookingsTableContainer" style="max-height: 360px; overflow-y: auto;"></div>
+<p class="gh-cancellation-note"><span data-gh-text="Cancellation saved locally; the client is not notified automatically.">გაუქმება ინახება ამ ბრაუზერში; კლიენტს ავტომატურად შეტყობინება არ ეგზავნება.</span></p><div id="adminBookingsTableContainer" style="max-height: 360px; overflow-y: auto;"></div>
 </div>
 <!-- VIEW: SITE TEXTS CMS (ნატასთვის ტექსტების რედაქტირება კოდში ქექვის გარეშე) -->
 <div id="adminView_texts" style="display: none; max-height: 480px; overflow-y: auto; padding-right: 6px;">
@@ -396,18 +388,8 @@
 </div>
 </div>
 </div>
-<!-- Group 4: WhatsApp Callout -->
-<div class="admin-cms-group">
-<div class="admin-cms-group-title"><span data-gh-text="💬 WhatsApp message block">💬 WhatsApp შეტყობინების ბლოკი</span></div>
-<div class="admin-cms-field">
-<label class="admin-cms-label"><span data-gh-text="Block heading">ბლოკის სათაური</span></label>
-<input class="form-input" data-cms-input="callout_title" type="text"/>
-</div>
-<div class="admin-cms-field">
-<label class="admin-cms-label"><span data-gh-text="Block description">ბლოკის აღწერა</span></label>
-<textarea class="admin-cms-textarea" data-cms-input="callout_desc" rows="2"></textarea>
-</div>
-</div>
+
+
 <!-- Group 5: Footer About -->
 <div class="admin-cms-group">
 <div class="admin-cms-group-title"><span data-gh-text="ℹ️ Footer description">ℹ️ Footer-ის მოკლე აღწერა</span></div>
@@ -453,7 +435,7 @@
 <label for="adminNewsDesc" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="Short text">მოკლე ტექსტი</span></label>
 <textarea class="form-input" id="adminNewsDesc" placeholder="სიახლის მოკლე აღწერა..." required="" rows="3"></textarea>
 </div>
-<button class="btn-pill btn-sage" style="padding: 9px 20px; font-size: 0.9rem;" type="submit"><span data-gh-text="+ Publish news">+ სიახლის გამოქვეყნება</span></button>
+<div class="gh-news-upload"><label for="adminNewsImage"><span data-gh-text="Photo (optional)">ფოტო (არასავალდებულო)</span></label><input accept="image/jpeg,image/png,image/webp" class="form-input" id="adminNewsImage" type="file"/><small><span data-gh-text="Choose a JPG, PNG or WebP image. Large images are resized automatically.">აირჩიეთ JPG, PNG ან WebP ფორმატის ფოტო. დიდი ფოტოები ავტომატურად დაპატარავდება.</span></small><img alt="" hidden="" id="adminNewsPreview"/><button hidden="" id="adminNewsRemoveImage" type="button"><span data-gh-text="Remove photo">ფოტოს წაშლა</span></button></div><button class="btn-pill btn-sage" style="padding: 9px 20px; font-size: 0.9rem;" type="submit"><span data-gh-text="+ Publish news">+ სიახლის გამოქვეყნება</span></button>
 </form>
 <div style="font-weight: 700; font-size: 0.92rem; margin-bottom: 8px;"><span data-gh-text="Published news:">გამოქვეყნებული სიახლეები:</span></div>
 <div id="adminNewsList" style="max-height: 240px; overflow-y: auto;"></div>
@@ -500,10 +482,7 @@
 <label for="adminPhoneRaw" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="Phone (tel:)">ტელეფონი (tel:)</span></label>
 <input class="form-input" id="adminPhoneRaw" placeholder="+995599011009" required="" type="text"/>
 </div>
-<div>
-<label for="adminWhatsappRaw" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="WhatsApp (digits)">WhatsApp (ციფრები)</span></label>
-<input class="form-input" id="adminWhatsappRaw" placeholder="995599011009" required="" type="text"/>
-</div>
+
 <div>
 <label for="adminAddress1" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="Location 1">ლოკაცია 1</span></label>
 <input class="form-input" id="adminAddress1" placeholder="პლეხანოვი, აღმაშენებლის გამზირი" required="" type="text"/>

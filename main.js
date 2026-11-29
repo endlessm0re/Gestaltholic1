@@ -17,10 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 4. Initialize page-specific features
   initCommunityFeatures();
-  initQuiz();
   initFAQ();
   initSoundToggle();
-  initWhatsAppButtons();
 });
 
 /* ==========================================================================
@@ -140,134 +138,6 @@ function initCommunityFeatures() {}
 /* ==========================================================================
    THERAPY QUIZ (services.html)
    ========================================================================== */
-const QUIZ_QUESTIONS = [
-  {
-    ka: 'რა გაწუხებთ ყველაზე მეტად ახლა?',
-    en: 'What is weighing on you most right now?',
-    ru: 'Что беспокоит вас больше всего сейчас?',
-    options: [
-      { ka: 'ჩემი შინაგანი განცდები, შფოთვა ან თვითშეფასება', en: 'My inner feelings, anxiety or self-esteem', ru: 'Мои переживания, тревога или самооценка', score: 'individual' },
-      { ka: 'ურთიერთობა პარტნიორთან', en: 'My relationship with my partner', ru: 'Отношения с партнёром', score: 'couples' },
-      { ka: 'მარტოობა და მხარდაჭერის ნაკლებობა', en: 'Loneliness and lack of support', ru: 'Одиночество и нехватка поддержки', score: 'group' }
-    ]
-  },
-  {
-    ka: 'როგორ გირჩევნიათ მუშაობა?',
-    en: 'How would you prefer to work?',
-    ru: 'Какой формат работы вам ближе?',
-    options: [
-      { ka: 'პირისპირ, მხოლოდ ჩემზე ფოკუსირებით', en: 'One-on-one, focused only on me', ru: 'Индивидуально, с вниманием только ко мне', score: 'individual' },
-      { ka: 'პარტნიორთან ერთად', en: 'Together with my partner', ru: 'Вместе с партнёром', score: 'couples' },
-      { ka: 'თანამოაზრეთა წრეში', en: 'In a circle of like-minded people', ru: 'В кругу единомышленников', score: 'group' }
-    ]
-  },
-  {
-    ka: 'რას ელოდებით თერაპიისგან?',
-    en: 'What do you hope to get from therapy?',
-    ru: 'Чего вы ожидаете от терапии?',
-    options: [
-      { ka: 'საკუთარი თავის უკეთ გაგებას', en: 'To understand myself better', ru: 'Лучше понять себя', score: 'individual' },
-      { ka: 'უკეთეს კომუნიკაციას და ნდობას', en: 'Better communication and trust', ru: 'Улучшить общение и укрепить доверие', score: 'couples' },
-      { ka: 'მიკუთვნებულობის განცდას', en: 'A sense of belonging', ru: 'Почувствовать себя частью группы', score: 'group' }
-    ]
-  }
-];
-
-const QUIZ_RESULTS = {
-  individual: {
-    ka: { title: 'ინდივიდუალური თერაპია', desc: 'კონფიდენციალური, უსაფრთხო სივრცე, სადაც მთელი ყურადღება თქვენს განცდებსა და საჭიროებებზეა მიმართული.' },
-    en: { title: 'Individual Therapy', desc: 'A confidential, safe space where all attention is on your own feelings and needs.' },
-    ru: { title: 'Индивидуальная терапия', desc: 'Конфиденциальное и безопасное пространство, где всё внимание уделено вашим переживаниям и потребностям.' }
-  },
-  couples: {
-    ka: { title: 'წყვილთა თერაპია', desc: 'სივრცე კომუნიკაციის გასაუმჯობესებლად, ნდობის აღსადგენად და ერთმანეთთან სიახლოვის დასაბრუნებლად.' },
-    en: { title: 'Couples Therapy', desc: 'A space to improve communication, rebuild trust and find closeness again.' },
-    ru: { title: 'Парная терапия', desc: 'Пространство, чтобы улучшить общение, восстановить доверие и вернуть близость в отношения.' }
-  },
-  group: {
-    ka: { title: 'ჯგუფური თერაპია', desc: 'გეშტალტ-წრე თანამოაზრეებთან: მხარდაჭერა, მიკუთვნებულობა და საკუთარი თავის კვლევა ჯგუფში.' },
-    en: { title: 'Group Therapy', desc: 'A Gestalt circle with like-minded people: support, belonging and self-exploration in a group.' },
-    ru: { title: 'Групповая терапия', desc: 'Гештальт-группа единомышленников: поддержка, чувство принадлежности и самопознание в группе.' }
-  }
-};
-
-function initQuiz() {
-  const questionBox = document.getElementById('quizQuestionBox');
-  if (!questionBox) return; // not on this page
-
-  const progressFill = document.getElementById('quizProgressFill');
-  const questionText = document.getElementById('quizQuestionText');
-  const optionsBox = document.getElementById('quizOptionsContainer');
-  const resultBox = document.getElementById('quizResultBox');
-  const resultTitle = document.getElementById('quizResultTitle');
-  const resultDesc = document.getElementById('quizResultDesc');
-  const bookBtn = document.getElementById('quizBookRecBtn');
-  const restartBtn = document.getElementById('quizRestartBtn');
-
-  let step = 0;
-  let scores = { individual: 0, couples: 0, group: 0 };
-  let resultWinner = null;
-
-  function lang() {
-    return window.currentLang || 'ka';
-  }
-
-  function renderQuestion() {
-    const q = QUIZ_QUESTIONS[step];
-    const l = lang();
-    questionBox.style.display = 'block';
-    resultBox.style.display = 'none';
-    progressFill.style.width = ((step / QUIZ_QUESTIONS.length) * 100) + '%';
-    questionText.textContent = q[l];
-    optionsBox.innerHTML = '';
-    q.options.forEach(opt => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'quiz-option-btn';
-      b.textContent = opt[l];
-      b.addEventListener('click', () => {
-        scores[opt.score]++;
-        step++;
-        if (step >= QUIZ_QUESTIONS.length) showResult();
-        else renderQuestion();
-      });
-      optionsBox.appendChild(b);
-    });
-  }
-
-  function showResult() {
-    const l = lang();
-    progressFill.style.width = '100%';
-    resultWinner = Object.keys(scores).sort((a, b) => scores[b] - scores[a])[0];
-    questionBox.style.display = 'none';
-    resultBox.style.display = 'block';
-    resultTitle.textContent = QUIZ_RESULTS[resultWinner][l].title;
-    resultDesc.textContent = QUIZ_RESULTS[resultWinner][l].desc;
-    bookBtn.setAttribute('data-modality', resultWinner);
-  }
-
-  window.refreshQuizLanguage = () => {
-    if (resultWinner) showResult();
-    else renderQuestion();
-  };
-
-  bookBtn.addEventListener('click', () => {
-    window.location.href = 'booking.html';
-  });
-
-  restartBtn.addEventListener('click', () => {
-    step = 0;
-    scores = { individual: 0, couples: 0, group: 0 };
-    resultWinner = null;
-    renderQuestion();
-  });
-
-  renderQuestion();
-}
-
-/* ==========================================================================
-   FAQ ACCORDION
-   ========================================================================== */
 function initFAQ() {
   document.querySelectorAll('.faq-item').forEach(item => {
     const q = item.querySelector('.faq-question');
@@ -290,6 +160,3 @@ function initSoundToggle() {
 /* ==========================================================================
    WHATSAPP BUTTONS (numbers/links are kept in sync by applySiteConfigToDOM)
    ========================================================================== */
-function initWhatsAppButtons() {
-  if (typeof applySiteConfigToDOM === 'function') applySiteConfigToDOM();
-}
