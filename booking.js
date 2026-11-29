@@ -164,12 +164,12 @@ const DEFAULT_CMS_CONTENT = {
   hero_title: 'იპოვე შინაგანი ჰარმონია და <span class="highlight">ემოციური თავისუფლება</span>',
   hero_subtitle: 'გეშტალტთერაპია — აქ და ამჟამად. სივრცე, სადაც არავინ განგსჯით. აღმოაჩინეთ საკუთარი რესურსები ინდივიდუალურ, წყვილთა და ჯგუფურ სესიებზე.',
   hero_cta: 'კონსულტაციის დაჯავშნა',
-  hero_stat1_num: '8+ წელი',
+  hero_stat1_num: '2 წელი',
   hero_stat1_lbl: 'პრაქტიკული გამოცდილება',
-  hero_stat2_num: '1,200+',
+  hero_stat2_num: '790 სესია',
   hero_stat2_lbl: 'ჩატარებული სესია',
-  hero_stat3_num: '100%',
-  hero_stat3_lbl: 'კონფიდენციალურობა და ეთიკა',
+  hero_stat3_num: '60+ კლიენტი',
+  hero_stat3_lbl: '',
 
   // Steps ("როგორ დავიწყოთ თერაპია")
   steps_title: 'როგორ დავიწყოთ თერაპია?',
@@ -223,7 +223,7 @@ function loadSiteCMSContent() {
   try {
     const saved = localStorage.getItem('gestaltholik_cms_content');
     if (saved) {
-      const merged=Object.assign({}, DEFAULT_CMS_CONTENT, JSON.parse(saved)); if(/WhatsApp/.test(merged.step2_desc||''))merged.step2_desc=DEFAULT_CMS_CONTENT.step2_desc; return merged;
+      const merged=Object.assign({}, DEFAULT_CMS_CONTENT, JSON.parse(saved)); if(merged['hero_stat1_num']==='8+ წელი') merged['hero_stat1_num']=DEFAULT_CMS_CONTENT['hero_stat1_num']; if(merged['hero_stat1_lbl']==='პრაქტიკული გამოცდილება') merged['hero_stat1_lbl']=DEFAULT_CMS_CONTENT['hero_stat1_lbl']; if(merged['hero_stat2_num']==='1,200+') merged['hero_stat2_num']=DEFAULT_CMS_CONTENT['hero_stat2_num']; if(merged['hero_stat2_lbl']==='ჩატარებული სესია') merged['hero_stat2_lbl']=DEFAULT_CMS_CONTENT['hero_stat2_lbl']; if(merged['hero_stat3_num']==='100%') merged['hero_stat3_num']=DEFAULT_CMS_CONTENT['hero_stat3_num']; if(merged['hero_stat3_lbl']==='კონფიდენციალურობა და ეთიკა') merged['hero_stat3_lbl']=DEFAULT_CMS_CONTENT['hero_stat3_lbl']; if(/WhatsApp/.test(merged.step2_desc||''))merged.step2_desc=DEFAULT_CMS_CONTENT.step2_desc; return merged;
     }
   } catch (e) {
     console.error('Error loading CMS content:', e);
