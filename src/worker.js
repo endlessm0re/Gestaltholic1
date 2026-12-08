@@ -1,3 +1,5 @@
+import { adminPage } from './admin-page.js';
+import { bookingRoutes } from './booking.js';
 import { authRoutes } from './auth.js';
 const localOrigins = new Set(['http://127.0.0.1:8787', 'http://localhost:8787']);
 const baseHeaders = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'X-Robots-Tag': 'noindex, nofollow', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
@@ -9,16 +11,17 @@ export default {async fetch(request,env) {
   const local=env.ENVIRONMENT==='local' && localOrigins.has(url.origin);
   if (!local) return reply(request.method==='HEAD'?null:maintenance,503,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
   const auth=await authRoutes(request,env); if(auth) return auth;
+  const booking=await bookingRoutes(request,env); if(booking) return booking;
   if (url.pathname==='/admin'||url.pathname==='/admin/'||url.pathname==='/admin.html') {
     if (!['GET','HEAD'].includes(request.method)) return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
     const check=await authRoutes(new Request(url.origin+'/api/admin/me',{headers:request.headers}),env);
     if(check.status===401) return reply(null,303,'text/plain',{'Location':'/account/'});
     if(check.status!==200) return reply('Administrator access required',403);
-    return reply(request.method==='HEAD'?null:'<!doctype html><html><meta charset="utf-8"><title>Gestaltholic admin</title><h1>Administrator preview</h1><p>Server-side administrator authorization confirmed. Management tools are not implemented yet.</p><a href="/account/">Account</a></html>',200,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"});
+    return reply(request.method==='HEAD'?null:adminPage,200,'text/html; charset=utf-8',{'Content-Security-Policy':csp});
   }
   if (!['GET','HEAD'].includes(request.method)) return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
   if (url.pathname==='/api/health') {
-    try { const row=await env.DB.prepare("SELECT value FROM app_metadata WHERE key = 'schema_version'").first(); if(row?.value!=='2') throw new Error('schema'); return reply(request.method==='HEAD'?null:JSON.stringify({ok:true,environment:'local',database:'ready'}),200,'application/json'); }
+    try { const row=await env.DB.prepare("SELECT value FROM app_metadata WHERE key = 'schema_version'").first(); if(row?.value!=='3') throw new Error('schema'); return reply(request.method==='HEAD'?null:JSON.stringify({ok:true,environment:'local',database:'ready'}),200,'application/json'); }
     catch { return reply(request.method==='HEAD'?null:JSON.stringify({ok:false,database:'not ready'}),503,'application/json'); }
   }
   if (url.pathname==='/api' || url.pathname.startsWith('/api/')) return reply('Not implemented',404);

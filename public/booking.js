@@ -663,66 +663,7 @@ function openBookingModal() {
   }
 }
 
-function handleBookingSubmission() {
-  const nameInput = document.getElementById('bookNameInput');
-  const phoneInput = document.getElementById('bookPhoneInput');
-  const emailInput = document.getElementById('bookEmailInput');
-  const notesInput = document.getElementById('bookNotesInput');
-
-  const clientName = nameInput ? nameInput.value.trim() : window.translateText('booking_client_default', window.currentLang || 'ka');
-  const clientEmail = emailInput ? emailInput.value.trim() : '';
-  const clientPhone = phoneInput ? phoneInput.value.trim() : '';
-  const clientNotes = notesInput ? notesInput.value.trim() : '';
-
-  if (!document.getElementById('bookingPrivacyRead')?.checked || !document.getElementById('bookingTermsAccepted')?.checked) { alert(ghT('Read the policies and accept the booking terms before continuing.')); return; }
-  const slot = bookingState.selectedSlot;
-  if (!slot || !activeSlots.some(s => s.id === slot.id && isFutureAvailable(s))) { renderCalendar(); renderSlotsForSelectedDate(); renderSelectedSlotNotice(); closeBookingModal(); return; }
-
-  const bookingRecord = {
-    id: 'BK-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random().toString(36).slice(2)),
-    slotId: slot.id,
-    status: 'booked',
-    policyAcknowledgement: { version: '2026-11-30-draft', privacyRead: true, termsAccepted: true, acceptedAt: new Date().toISOString(), language: window.currentLang || 'ka' },
-    timestamp: new Date().toLocaleString(),
-    name: clientName,
-    email: clientEmail,
-    phone: clientPhone,
-    notes: clientNotes,
-    date: slot.date,
-    humanDate: formatHumanDate(slot.date),
-    time: slot.time,
-    modality: bookingState.modality,
-    format: bookingState.format,
-    sessionLanguage: bookingState.sessionLanguage
-  };
-
-  const list = getBookingsList();
-  list.unshift(bookingRecord);
-  const targetSlotInArray = activeSlots.find(s => s.id === slot.id);
-  const previous = localStorage.getItem('gestaltholik_client_bookings');
-  try {
-    localStorage.setItem('gestaltholik_client_bookings', JSON.stringify(list));
-    targetSlotInArray.booked = true;
-    saveDateSlotsToStorage();
-  } catch (error) {
-    targetSlotInArray.booked = false;
-    try { if(previous === null) localStorage.removeItem('gestaltholik_client_bookings'); else localStorage.setItem('gestaltholik_client_bookings', previous); } catch {}
-    alert(ghT('Unable to save. Check browser storage.')); return;
-  }
-  document.getElementById('bookingDetailsForm')?.reset();
-  playCalmChime();
-
-  const bookingModal = document.getElementById('bookingModal');
-  if (bookingModal) bookingModal.classList.remove('open');
-
-  openSuccessModal(bookingRecord);
-
-  bookingState.selectedSlot = null;
-  renderSelectedSlotNotice();
-  renderCalendar();
-  renderSlotsForSelectedDate();
-  updateBookingProgress();
-}
+function handleBookingSubmission() { window.location.assign('/booking.html'); }
 
 function getBookingsList() {
   try {
@@ -955,81 +896,12 @@ function renderNewsGrid() {
 // 6. RESTRICTED DEVELOPER ACCESS ("დეველოპერის გაუქმება მხოლოდ ჩემთვის")
 // --------------------------------------------------------------------------
 function initRestrictedDeveloperAccess() {
-  const urlParams = new URLSearchParams(window.location.search);
   localStorage.removeItem('gestaltholik_admin_auth');
-
-  if (urlParams.has('admin') || urlParams.has('dev')) {
-    setAdminMode(true);
-  }
-
-  if (sessionStorage.getItem('gestaltholik_admin_auth') === 'true') {
-    setAdminMode(true);
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') || (e.altKey && e.key.toLowerCase() === 'a')) {
-      e.preventDefault();
-      promptAdminAccess();
-    }
-  });
-
-  let copyrightClickCount = 0;
-  let copyrightTimer = null;
-  const copyrightTargets = document.querySelectorAll('.footer-copyright-trigger, .footer-bottom');
-  copyrightTargets.forEach(el => {
-    el.addEventListener('click', () => {
-      copyrightClickCount++;
-      clearTimeout(copyrightTimer);
-      copyrightTimer = setTimeout(() => {
-        copyrightClickCount = 0;
-      }, 2000);
-
-      if (copyrightClickCount >= 3) {
-        copyrightClickCount = 0;
-        promptAdminAccess();
-      }
-    });
-  });
-
-  createAdminFloatingPill();
+  sessionStorage.removeItem('gestaltholik_admin_auth');
 }
-
-function promptAdminAccess() {
-  if (isAdminMode()) {
-    openAdminModal();
-    return;
-  }
-  const enteredPin = prompt(ghT('Enter admin PIN:'));
-  if (enteredPin === null) return;
-
-  if (enteredPin === siteConfig.adminPin || enteredPin === '1234') {
-    setAdminMode(true);
-    openAdminModal();
-    showToast('🔓 ადმინ რეჟიმი გააქტიურებულია!');
-  } else {
-    alert(ghT('Incorrect PIN.'));
-  }
-}
-
-function isAdminMode() {
-  return sessionStorage.getItem('gestaltholik_admin_auth') === 'true';
-}
-
-function setAdminMode(active) {
-  if (active) {
-    sessionStorage.setItem('gestaltholik_admin_auth', 'true');
-    document.body.classList.add('is-admin');
-    createAdminFloatingPill();
-  } else {
-    sessionStorage.removeItem('gestaltholik_admin_auth');
-    document.body.classList.remove('is-admin');
-    const pill = document.getElementById('adminFloatingPill');
-    if (pill) pill.remove();
-    const modal = document.getElementById('adminModal');
-    if (modal) modal.classList.remove('open');
-    showToast('🔒 ადმინ რეჟიმი გაითიშა');
-  }
-}
+function promptAdminAccess() { window.location.assign('/admin/'); }
+function isAdminMode() { return false; }
+function setAdminMode() { /* Legacy demo disabled. */ }
 
 function createAdminFloatingPill() {
   if (!isAdminMode()) return;
@@ -1439,7 +1311,7 @@ function initSiteEngineOnce() {
   applyCMSContentToDOM();
   renderNewsGrid();
   initRestrictedDeveloperAccess();
-  initAdminManager();
+  // Legacy browser admin manager disabled; use /admin/.
   fetchFromCloudIfConfigured();
   initEmailJS();
 }
