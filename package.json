@@ -1,0 +1,16 @@
+{
+  "name": "gestaltholic",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.js",
+    "dev": "wrangler d1 migrations apply DB --local --config wrangler.local.jsonc && wrangler dev --local --config wrangler.local.jsonc --ip 127.0.0.1 --port 8787",
+    "build": "npm run check && npm test",
+    "deploy": "npm run build && wrangler deploy --config wrangler.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.1"
+  }
+}

@@ -5,8 +5,9 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Gestaltholic</title>
-<meta content="ინდივიდუალური, წყვილთა და ჯგუფური გეშტალტთერაპია ონლაინ და თბილისში. შეარჩიეთ თქვენთვის კომფორტული მიმართულება." name="description"/>
+<meta content="გეშტალტთერაპია საქართველოში და ონლაინ. ინდივიდუალური, წყვილთა და ჯგუფური თერაპია. იპოვეთ შინაგანი ჰარმონია და ემოციური თავისუფლება." name="description"/>
 <link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='45' fill='%238EA589'/&gt;&lt;circle cx='50' cy='50' r='20' fill='%23FAF6EF'/&gt;&lt;/svg&gt;" rel="icon"/>
+<!-- Google Fonts: Georgian and Serif/Sans pairings -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&amp;family=Noto+Sans+Georgian:wght@300;400;500;600;700&amp;family=Noto+Serif+Georgian:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
@@ -14,15 +15,15 @@
 <link href="admin-design.css" rel="stylesheet"/>
 <link href="simple-schedule.css" rel="stylesheet"/>
 <link href="policy-update.css" rel="stylesheet"/></head>
-<body>
+<body><div role="status" style="padding:10px;text-align:center;background:#fff3cd;color:#513d14;font:14px/1.5 sans-serif;position:relative;z-index:1000">საცდელი ვერსია — არ შეიყვანოთ რეალური მონაცემები. | Local demo — fictional data only. | Тестовая версия — только вымышленные данные.</div>
 <!-- ==========================================================================
        SITE NAVIGATION
        ========================================================================== -->
 <header class="site-nav">
 <div class="container nav-inner">
-<a aria-label="Gesthaltholik Home" class="brand-logo" data-i18n-aria-label="logo_home" href="index.html">
+<a aria-label="Gestaltholic Home" class="brand-logo" data-i18n-aria-label="logo_home" href="index.html">
 <span class="brand-icon"></span>
-<span>Gesthaltholik</span>
+<span>Gestaltholic</span>
 </a>
 <nav>
 <ul class="nav-links" id="siteNavLinks">
@@ -39,8 +40,8 @@
 <span data-i18n="nav_close">დახურვა</span>
 </button>
 </li>
-<li><a class="nav-link" href="index.html"><span class="nav-icon">🌿</span> <span data-i18n="nav_home">მთავარი</span></a></li>
-<li><a class="nav-link active" href="services.html"><span class="nav-icon">📋</span> <span data-i18n="nav_services_link">სერვისები</span></a></li>
+<li><a class="nav-link active" href="index.html"><span class="nav-icon">🌿</span> <span data-i18n="nav_home">მთავარი</span></a></li>
+<li><a class="nav-link" href="services.html"><span class="nav-icon">📋</span> <span data-i18n="nav_services_link">სერვისები</span></a></li>
 <li><a class="nav-link" href="booking.html"><span class="nav-icon">📅</span> <span data-i18n="nav_booking_link">განრიგი &amp; დაჯავშნა</span></a></li>
 <li class="mobile-menu-action">
 <a class="btn-pill btn-sage mobile-menu-btn" href="booking.html">
@@ -61,7 +62,7 @@
 <button class="lang-btn" data-lang="en" type="button">EN</button>
 <button class="lang-btn" data-lang="ru" type="button">RU</button>
 </div>
-
+<!-- Main Booking CTA -->
 <a class="btn-pill btn-sage nav-desktop-btn" href="booking.html" style="padding: 10px 22px; font-size: 0.92rem;">
 <span data-i18n="booking_button">დაჯავშნა</span>
 </a>
@@ -77,125 +78,199 @@
 </div>
 </header>
 <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
-<!-- Page Hero Header -->
-<section class="page-hero">
-<div class="container page-hero-inner">
-<span class="page-badge" data-i18n="page_services_badge">თერაპიის მიმართულებები</span>
-<h1 class="page-title" data-i18n="page_services_title">აირჩიეთ თქვენთვის კომფორტული ფორმატი</h1>
-<p class="page-subtitle" data-i18n="page_services_subtitle">
-        გეშტალტ-თერაპია ეფუძნება თქვენს უნიკალურ გამოცდილებას. გაეცანით თითოეულ მიმართულებას და შეარჩიეთ თქვენთვის სასურველი გარემო.
-      </p>
+<!-- ==========================================================================
+       HERO SECTION (Featuring Images 1, 2, 4 References)
+       ========================================================================== -->
+<section class="hero-section">
+<div class="container hero-grid">
+<div class="hero-content">
+<div class="hero-badge-wrap">
+<span class="hero-badge" data-cms="hero_badge">
+            ✨ უსაფრთხო, ემპათიური სივრცე თქვენთვის
+          </span>
+</div>
+<h1 class="hero-title" data-cms="hero_title">
+          იპოვე შინაგანი ჰარმონია და <span class="highlight">ემოციური თავისუფლება</span>
+</h1>
+<p class="hero-subtitle" data-cms="hero_subtitle">
+          გეშტალტთერაპია — აქ და ამჟამად. სივრცე, სადაც არავინ განგსჯით. აღმოაჩინეთ საკუთარი რესურსები ინდივიდუალურ,
+          წყვილთა და ჯგუფურ სესიებზე.
+        </p>
+<div class="hero-cta-group">
+<a class="btn-pill btn-sage" href="booking.html">
+<span data-cms="hero_cta">კონსულტაციის დაჯავშნა</span>
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="18">
+<line x1="5" x2="19" y1="12" y2="12"></line>
+<polyline points="12 5 19 12 12 19"></polyline>
+</svg>
+</a>
+</div>
+<div class="hero-stats">
+<div class="stat-item">
+<span class="stat-number" data-cms="hero_stat1_num">2 წელი</span>
+<span class="stat-label" data-cms="hero_stat1_lbl">პრაქტიკული გამოცდილება</span>
+</div>
+<div class="stat-item">
+<span class="stat-number" data-cms="hero_stat2_num">790 სესია</span>
+<span class="stat-label" data-cms="hero_stat2_lbl">ჩატარებული სესია</span>
+</div>
+<div class="stat-item">
+<span class="stat-number" data-cms="hero_stat3_num">60+ კლიენტი</span>
+<span class="stat-label" data-cms="hero_stat3_lbl"></span>
+</div>
+</div>
+</div>
+<!-- Hero Visual Card -->
+<div class="hero-visual-card">
+<div class="circle-illustration-container">
+<div class="circle-backdrop"></div>
+<!-- Authentic user reference artwork -->
+<img alt="Gestalt Therapy Circle of Connection" class="circle-art" src="circle_people_transparent.png"/>
+</div>
+<!-- Reference Image 2: Three Modality Chips below the circle -->
+<div class="visual-card-modalities">
+<a class="modality-chip individual selected" href="services.html#individual">
+<span data-i18n="hero_chip_individual">ინდივიდუალური<br/>თერაპია</span>
+</a>
+<a class="modality-chip couples" href="services.html#couples">
+<span data-i18n="hero_chip_couples">წყვილთა<br/>თერაპია</span>
+</a>
+<a class="modality-chip group" href="services.html#group">
+<span data-i18n="hero_chip_group">ჯგუფური<br/>თერაპია</span>
+</a>
+</div>
+<!-- Reference Image 4: Sage Green Consultation Button -->
+<div class="visual-card-action">
+<a class="btn-pill btn-book-hero" href="booking.html">
+<span data-i18n="nav_cta">კონსულტაციის დაჯავშნა</span>
+</a>
+</div>
+</div>
 </div>
 </section>
 <!-- ==========================================================================
-       THREE THERAPY MODALITIES (IMAGE 2 REFERENCE)
+       HOW IT WORKS - 3 SIMPLE STEPS (Clear & Accessible for Everyone)
        ========================================================================== -->
-<section class="section" style="padding-top: 10px;">
+<section class="section soft-transition-section" style="padding: 38px 0; background-color: #8ea589;">
 <div class="container">
-<div class="modalities-grid">
-<!-- 1. Individual Therapy -->
-<div class="modality-card individual" id="individual">
-<span class="card-badge" data-i18n="service_badge_individual">პირადი ზრდა &amp; სიმშვიდე</span>
-<h2 class="card-title" data-cms="service_indiv_title">ინდივიდუალური თერაპია</h2>
-<p class="card-desc" data-cms="service_indiv_desc">
-            კონფიდენციალური, უსაფრთხო სივრცე შფოთვის, დეპრესიის, თვითშეფასების, პირადი საზღვრების დაძლევისა და ემოციური რესურსების გააქტიურებისთვის.
-          </p>
-<ul class="card-meta-list">
-<li class="card-meta-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-<span data-cms="service_indiv_time">50 წუთი სესიაზე</span>
-</li>
-<li class="card-meta-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-<span data-i18n="service_format_online">ონლაინ (Zoom) ან კაბინეტში (ვაკე / პლეხანოვი)</span>
-</li>
-<li class="card-meta-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-<span data-i18n="service_confidentiality">100% კონფიდენციალურობა</span>
-</li>
-</ul>
-<div class="card-pricing">
-<span class="price-amount" id="priceIndividual">120 ₾</span>
-<span class="price-duration" data-i18n="price_session">/ სესია</span>
+<div style="text-align: center; max-width: 600px; margin: 0 auto 24px;">
+<span class="section-tag" data-i18n="steps_tag" style="background: #F7F3EA; color: #000000;">მარტივი
+          დაწყება</span>
+<h2 data-cms="steps_title" style="font-size: 1.8rem; color: var(--color-espresso); margin-top: 8px; margin-bottom: 6px;">როგორ დავიწყოთ
+          თერაპია?</h2>
+<p data-cms="steps_subtitle" style="display: inline-block; max-width: 100%; padding: 4px 8px; border-radius: 6px; background: #F7F3EA; font-size: 0.96rem; color: #000000; margin: 0;">სულ 3 მარტივი ნაბიჯი თქვენი
+          სიმშვიდისა და ჰარმონიისთვის</p>
 </div>
-<div class="modality-card-actions">
-<a class="btn-pill btn-sage" href="booking.html?modality=individual">
-<span data-i18n="service_book">📅 განრიგის ნახვა &amp; დაჯავშნა</span>
-</a>
-
+<div class="simple-steps-grid">
+<div class="simple-step-card">
+<div class="simple-step-num">1</div>
+<div>
+<h3 class="simple-step-title" data-cms="step1_title">აირჩიეთ მიმართულება</h3>
+<p class="simple-step-desc" data-cms="step1_desc">ინდივიდუალური, წყვილთა ან ჯგუფური შეხვედრა თქვენი საჭიროების მიხედვით.</p>
 </div>
 </div>
-<!-- 2. Couples Therapy -->
-<div class="modality-card couples" id="couples">
-<span class="card-badge" data-i18n="service_badge_couples">კავშირი &amp; ურთიერთგაგება</span>
-<h2 class="card-title" data-cms="service_couples_title">წყვილთა თერაპია</h2>
-<p class="card-desc" data-cms="service_couples_desc">
-            კომუნიკაციის კრიზისების გადალახვა, გაუცხოების შემცირება, ნდობის აღდგენა და სიყვარულის ჯანსაღი ენერგიის დაბრუნება ურთიერთობაში.
-          </p>
-<ul class="card-meta-list">
-<li class="card-meta-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-<span data-cms="service_couples_time">80 წუთი სესიაზე</span>
-</li>
-<li class="card-meta-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-<span data-i18n="service_format_couples">ონლაინ ან პირისპირ შეხვედრა (ვაკე / პლეხანოვი)</span>
-</li>
-<li class="card-meta-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-<span data-i18n="service_mediation">უსაფრთხო, ნეიტრალური მედიაცია</span>
-</li>
-</ul>
-<div class="card-pricing">
-<span class="price-amount" id="priceCouples">180 ₾</span>
-<span class="price-duration" data-i18n="price_session">/ სესია</span>
-</div>
-<div class="modality-card-actions">
-<a class="btn-pill btn-terracotta" href="booking.html?modality=couples">
-<span data-i18n="service_book">📅 განრიგის ნახვა &amp; დაჯავშნა</span>
-</a>
-
+<div class="simple-step-card">
+<div class="simple-step-num">2</div>
+<div>
+<h3 class="simple-step-title" data-cms="step2_title">შეარჩიეთ თქვენი დრო</h3>
+<p class="simple-step-desc" data-cms="step2_desc">აირჩიეთ მოსახერხებელი თარიღი და დრო.</p>
 </div>
 </div>
-<!-- 3. Group Therapy -->
-<div class="modality-card group" id="group">
-<span class="card-badge" data-i18n="service_badge_group">საზოგადოება &amp; გაზიარება</span>
-<h2 class="card-title" data-cms="service_group_title">ჯგუფური თერაპია</h2>
-<p class="card-desc" data-cms="service_group_desc">
-            გეშტალტ-წრე თანამოაზრეებთან. სოციალური ურთიერთობების კვლევა, მიკუთვნებულობის განცდა და ჯგუფური მხარდაჭერის გამათავისუფლებელი ძალა.
-          </p>
-<ul class="card-meta-list">
-<li class="card-meta-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-<span data-cms="service_group_time">120 წუთი / 2 კვირაში ერთხელ</span>
-</li>
-<li class="card-meta-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
-<span data-i18n="service_group_size">დახურული ჯგუფი (6-8 ადამიანი)</span>
-</li>
-<li class="card-meta-item">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-<span data-i18n="service_group_ethics">მკაცრი ჯგუფური ეთიკური წესები</span>
-</li>
-</ul>
-<div class="card-pricing">
-<span class="price-amount" id="priceGroup">60 ₾</span>
-<span class="price-duration" data-i18n="price_session">/ სესია</span>
-</div>
-<div class="modality-card-actions">
-<a class="btn-pill btn-amber" href="booking.html?modality=group">
-<span data-i18n="service_register">📅 ჯგუფში რეგისტრაცია</span>
-</a>
-
+<div class="simple-step-card">
+<div class="simple-step-num">3</div>
+<div>
+<h3 class="simple-step-title" data-cms="step3_title">შეხვდით ნატას</h3>
+<p class="simple-step-desc" data-cms="step3_desc">კონფიდენციალური შეხვედრა ონლაინ (Zoom) ან პირისპირ კაბინეტში (ვაკე: თამარაშვილის ქ. / პლეხანოვი: აღმაშენებლის გამზ.).</p>
 </div>
 </div>
 </div>
 </div>
 </section>
 <!-- ==========================================================================
-       SELF-ASSESSMENT QUIZ
+       GESTALT PHILOSOPHY / PILLARS (Clean text cards, NO AI images)
        ========================================================================== -->
-
+<section class="section" style="background-color: var(--color-bg-card-subtle);">
+<div class="container">
+<div class="section-header" style="text-align: center; max-width: 680px; margin: 0 auto 36px;">
+<span class="section-tag" data-cms="pillars_tag" style="background: #FFFFFF;">გეშტალტ-მიდგომა</span>
+<h2 class="section-title" data-cms="pillars_title">როგორ გეხმარებათ თერაპია</h2>
+<p class="section-subtitle" data-cms="pillars_subtitle">
+          გეშტალტთერაპიაში ჩვენ არ ვეძებთ „დამნაშავეს“ — ჩვენ ვიკვლევთ, როგორ ცხოვრობთ აქ და ამჟამად, და როგორ
+          აღმოაჩინოთ შინაგანი სიმშვიდე.
+        </p>
+</div>
+<div class="philosophy-grid">
+<div class="philosophy-card">
+<span style="font-size: 1.8rem; display: block; margin-bottom: 10px;">🌱</span>
+<h4 data-cms="pillar1_title">აქ და ამჟამად</h4>
+<p data-cms="pillar1_desc">ფოკუსირება მიმდინარე გამოცდილებაზე, რეალურ განცდებსა და შეგრძნებებზე აწმყოში.</p>
+</div>
+<div class="philosophy-card">
+<span style="font-size: 1.8rem; display: block; margin-bottom: 10px;">🕊️</span>
+<h4 data-cms="pillar2_title">სხეულებრივი გაცნობიერება</h4>
+<p data-cms="pillar2_desc">სხეული ყოველთვის სიმართლეს ამბობს — ემოციების ამოცნობა ფიზიკური შეგრძნებებით.</p>
+</div>
+<div class="philosophy-card">
+<span style="font-size: 1.8rem; display: block; margin-bottom: 10px;">🤝</span>
+<h4 data-cms="pillar3_title">უსაფრთხო კონტაქტი</h4>
+<p data-cms="pillar3_desc">თანასწორი, მიმღები და უსაფრთხო ურთიერთობა განსჯისა და შეფასებების გარეშე.</p>
+</div>
+<div class="philosophy-card">
+<span style="font-size: 1.8rem; display: block; margin-bottom: 10px;">⭕</span>
+<h4 data-cms="pillar4_title">დაუსრულებელი გეშტალტი</h4>
+<p data-cms="pillar4_desc">წარსულის გადაუჭრელი სიტუაციების გაცნობიერება და მშვიდობიანი დასრულება.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ==========================================================================
+       NEWS & UPDATES / სიახლეები & რჩევები (CMS Managed via Admin)
+       ========================================================================== -->
+<section class="section soft-transition-section" id="newsSection" style="background-color: #c29b6d;">
+<div class="container">
+<div class="section-header" style="text-align: center; max-width: 680px; margin: 0 auto 36px;">
+<span class="section-tag" data-i18n="news_tag" style="background: var(--color-sage-light); color: #000000;">სიახლეები &amp; რჩევები</span>
+<h2 class="section-title" data-i18n="news_title" style="color: #000000;">ბოლო სიახლეები &amp; ანონსები</h2>
+<p class="section-subtitle" data-i18n="news_subtitle" style="color: #000000;">
+          გაეცანით გეშტალტთერაპიის სიახლეებს, მიმდინარე ჯგუფებსა და საინტერესო სტატიებს.
+        </p>
+</div>
+<div class="news-grid" id="newsGridContainer">
+<!-- Rendered dynamically by booking.js -->
+</div>
+</div>
+</section>
+<!-- ==========================================================================
+       TESTIMONIALS
+       ========================================================================== -->
+<section class="section" id="testimonialsSection" style="background-color: var(--color-bg-card-subtle);">
+<div class="container">
+<div class="section-header" style="text-align: center; max-width: 680px; margin: 0 auto 36px;">
+<span class="section-tag" data-i18n="testimonials_tag" style="background: #FFFFFF;">გამოცდილება</span>
+<h2 class="section-title" data-i18n="testimonials_title">რას ამბობენ კლიენტები</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+<div style="background: #FFFFFF; border-radius: var(--radius-md); padding: 26px 22px; border: 1px solid var(--color-border-subtle); box-shadow: var(--shadow-card);">
+<p style="font-family: var(--font-serif); font-style: italic; font-size: 1.02rem; margin-bottom: 16px; color: var(--color-espresso);">
+<span data-i18n="testimonial_1">„ნატასთან თერაპიამ დამანახა, რამდენად უგულებელვყოფდი საკუთარ საზღვრებს. რამდენიმე თვეში ჩემი შფოთვა საგრძნობლად შემცირდა.“</span>
+</p>
+<div data-i18n="testimonial_1_by" style="font-size: 0.85rem; font-weight: 700; color: var(--color-sage-active);">მარიამ კ. • ინდივიდუალური თერაპია</div>
+</div>
+<div style="background: #FFFFFF; border-radius: var(--radius-md); padding: 26px 22px; border: 1px solid var(--color-border-subtle); box-shadow: var(--shadow-card);">
+<p style="font-family: var(--font-serif); font-style: italic; font-size: 1.02rem; margin-bottom: 16px; color: var(--color-espresso);">
+<span data-i18n="testimonial_2">„ჩვენი ურთიერთობა ჩიხში იყო. ნატას ნეიტრალურმა და ემპათიურმა ხელმძღვანელობამ მოგვცა შესაძლებლობა, პირველად მოგვესმინა ერთმანეთისთვის.“</span>
+</p>
+<div data-i18n="testimonial_2_by" style="font-size: 0.85rem; font-weight: 700; color: var(--color-terracotta-active);">დავითი და გვანცა • წყვილთა თერაპია</div>
+</div>
+<div style="background: #FFFFFF; border-radius: var(--radius-md); padding: 26px 22px; border: 1px solid var(--color-border-subtle); box-shadow: var(--shadow-card);">
+<p style="font-family: var(--font-serif); font-style: italic; font-size: 1.02rem; margin-bottom: 16px; color: var(--color-espresso);">
+<span data-i18n="testimonial_3">„ჯგუფურ თერაპიაში მონაწილეობა ჩემი საუკეთესო გადაწყვეტილება იყო. გავაცნობიერე, რომ ჩემს განცდებში მარტო არ ვარ.“</span>
+</p>
+<div data-i18n="testimonial_3_by" style="font-size: 0.85rem; font-weight: 700; color: var(--color-amber-active);">ლევან ბ. • ჯგუფური გეშტალტი</div>
+</div>
+</div>
+</div>
+</section>
 <!-- ==========================================================================
        SITE FOOTER
        ========================================================================== -->
@@ -205,10 +280,11 @@
 <div class="footer-brand">
 <a class="brand-logo" href="index.html" style="color: #FFFFFF;">
 <span class="brand-icon"></span>
-<span>Gesthaltholik</span>
+<span>Gestaltholic</span>
 </a>
 <p data-cms="footer_about">
-            გეშტალტთერაპიის პროფესიული პრაქტიკა. ჰოლისტური მიდგომა ემოციური ჯანმრთელობის, თვითშემეცნებისა და ჯანსაღი ურთიერთობებისთვის.
+            გეშტალტთერაპიის პროფესიული პრაქტიკა. ჰოლისტური მიდგომა ემოციური ჯანმრთელობის, თვითშემეცნებისა და ჯანსაღი
+            ურთიერთობებისთვის.
           </p>
 </div>
 <div>
@@ -264,13 +340,13 @@
 </div>
 </div>
 <nav class="gh-policy-links gh-footer-policies"><a href="policies.html#privacy"><span data-gh-text="Privacy Policy">კონფიდენციალურობის პოლიტიკა</span></a><a href="policies.html#terms"><span data-gh-text="Terms and Conditions">წესები და პირობები</span></a><a href="policies.html#cancellation"><span data-gh-text="Booking and Cancellation Policy">დაჯავშნისა და გაუქმების წესები</span></a></nav><div class="footer-bottom">
-<div class="footer-copyright-trigger" style="cursor: default;" title="© Gestaltholic">© 2026 Gesthaltholik. ყველა უფლება დაცულია.</div>
+<div class="footer-copyright-trigger" data-i18n="footer_copyright" style="cursor: default;" title="© Gestaltholic">© 2026 Gestaltholic. ყველა უფლება დაცულია.</div>
 <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-<span>EAGT ეთიკის სტანდარტები.</span>
+<span data-i18n="footer_ethics">EAGT ეთიკის სტანდარტები.</span>
 <!-- Developer Settings Button (Hidden from regular visitors, visible only in admin mode) -->
 <button class="admin-trigger-btn" data-open-developer="" title="Developer Settings" type="button">
-            ⚙️ Developer / მართვა
-          </button>
+<span data-i18n="footer_admin">⚙️ Developer / მართვა</span>
+</button>
 </div>
 </div>
 </div>
@@ -549,8 +625,7 @@
 <input class="form-input" id="adminEmailjsTemplateId" placeholder="template_xxxxxxx" type="text"/>
 </div>
 </div>
-<div style="font-size: 0.74rem; color: #166534; margin-top: 8px;"><span data-gh-text="After setup, booking emails are sent to Nata.">გაწყობის შემდეგ, კლიენტის ჯავშნისას მეილი ავტომატურად მოვა ნატას inbox-ში.</span><a href="https://www.emailjs.com" style="color: #166534; font-weight: 700;" target="_blank">emailjs.com</a>
-</div>
+<div style="font-size: 0.74rem; color: #166534; margin-top: 8px;"><span data-gh-text="After setup, booking emails are sent to Nata.">გაწყობის შემდეგ, კლიენტის ჯავშნისას მეილი ავტომატურად მოვა ნატას inbox-ში.</span><a href="https://www.emailjs.com" style="color: #166534; font-weight: 700;" target="_blank">emailjs.com</a><span data-gh-text="(free, 200 emails/month)">(უფასო, 200 მეილი/თვეში)</span></div>
 </div>
 <button class="btn-pill btn-sage" style="padding: 10px 22px; font-size: 0.92rem;" type="submit"><span data-gh-text="💾 Save settings">💾 მონაცემების შენახვა</span></button>
 </form>
@@ -564,7 +639,7 @@
       📅 დაჯავშნა
     </a>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<!-- Scripts -->
 <script src="i18n.js"></script>
 <script src="booking.js"></script>
 <script src="main.js"></script>

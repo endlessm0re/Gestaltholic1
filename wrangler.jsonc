@@ -1,0 +1,32 @@
+
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gestaltholic",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "ENVIRONMENT": "production"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gestaltholic-db",
+      "database_id": "aae5f5e1-80aa-482f-9e78-6d64ba5b1ed3",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "gestaltholic-media",
+      "jurisdiction": "eu"
+    }
+  ]
+}

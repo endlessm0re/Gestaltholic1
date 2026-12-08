@@ -1,0 +1,20 @@
+const localOrigins = new Set(['http://127.0.0.1:8787', 'http://localhost:8787']);
+const baseHeaders = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'X-Robots-Tag': 'noindex, nofollow', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
+const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+function reply(body, status, type='text/plain; charset=utf-8', extra={}) { return new Response(body,{status,headers:{...baseHeaders,'Content-Type':type,...extra}}); }
+const maintenance = `<!doctype html><html lang="ka"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gestaltholic — Coming soon</title><style>body{background:#faf6ef;color:#354a3b;font:18px system-ui,sans-serif;margin:0;display:grid;min-height:100vh;place-items:center;text-align:center}main{padding:32px}h1{font:48px Georgia,serif;margin:0 0 24px}p{margin:12px}</style><main><h1>Gestaltholic</h1><p>ვებგვერდი მალე გაიხსნება.</p><p>Our website is coming soon.</p><p>Сайт скоро откроется.</p></main></html>`;
+export default {async fetch(request,env) {
+  const url=new URL(request.url);
+  const local=env.ENVIRONMENT==='local' && localOrigins.has(url.origin);
+  if (!local) return reply(request.method==='HEAD'?null:maintenance,503,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
+  if (!['GET','HEAD'].includes(request.method)) return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
+  if (url.pathname==='/api/health') {
+    try { const row=await env.DB.prepare("SELECT value FROM app_metadata WHERE key = 'schema_version'").first(); if(row?.value!=='1') throw new Error('schema'); return reply(request.method==='HEAD'?null:JSON.stringify({ok:true,environment:'local',database:'ready'}),200,'application/json'); }
+    catch { return reply(request.method==='HEAD'?null:JSON.stringify({ok:false,database:'not ready'}),503,'application/json'); }
+  }
+  if (url.pathname==='/api' || url.pathname.startsWith('/api/')) return reply('Not implemented',404);
+  const asset=await env.ASSETS.fetch(request); const headers=new Headers(asset.headers);
+  for(const [k,v] of Object.entries(baseHeaders)) headers.set(k,v);
+  headers.set('Content-Security-Policy',csp);
+  return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});
+}};

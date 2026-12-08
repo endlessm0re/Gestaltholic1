@@ -252,49 +252,10 @@ function applyCMSContentToDOM() {
 }
 
 // Optional Cloud Sync to Firebase/Supabase REST endpoint
-function syncToCloud() {
-  if (!siteConfig.cloudSyncUrl) return;
-  try {
-    const payload = {
-      config: siteConfig,
-      cms: siteCMSContent,
-      news: newsArticles,
-      updatedAt: new Date().toISOString()
-    };
-    fetch(siteConfig.cloudSyncUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(err => console.log('Cloud sync status:', err));
-  } catch (e) {
-    // Graceful offline fallback
-  }
-}
+function syncToCloud() { /* Disabled until secure server-side storage exists. */ }
 
 // Fetch from cloud if configured
-function fetchFromCloudIfConfigured() {
-  if (!siteConfig.cloudSyncUrl) return;
-  fetch(siteConfig.cloudSyncUrl)
-    .then(r => r.json())
-    .then(data => {
-      if (data && data.cms) {
-        siteCMSContent = Object.assign({}, DEFAULT_CMS_CONTENT, data.cms);
-        localStorage.setItem('gestaltholik_cms_content', JSON.stringify(siteCMSContent));
-        applyCMSContentToDOM();
-      }
-      if (data && data.config) {
-        siteConfig = Object.assign({}, DEFAULT_CONFIG, data.config);
-        localStorage.setItem('gestaltholik_config', JSON.stringify(siteConfig));
-        applySiteConfigToDOM();
-      }
-      if (data && data.news && Array.isArray(data.news)) {
-        newsArticles = data.news;
-        localStorage.setItem('gestaltholik_news', JSON.stringify(newsArticles));
-        renderNewsGrid();
-      }
-    })
-    .catch(() => { });
-}
+function fetchFromCloudIfConfigured() { /* Local demo only. */ }
 
 // --------------------------------------------------------------------------
 // 3. CALENDAR & DATE BOOKING ENGINE ("დაჯავშნა თარიღით, თვეებით" & "დაჯავშნა ერთხელ")
@@ -775,56 +736,9 @@ function getBookingsList() {
 // --------------------------------------------------------------------------
 // EmailJS booking email
 // --------------------------------------------------------------------------
-function initEmailJS() {
-  if (siteConfig.emailjsPublicKey && typeof emailjs !== 'undefined') {
-    emailjs.init({ publicKey: siteConfig.emailjsPublicKey });
-  }
-}
+function initEmailJS() { /* External email disabled. */ }
 
-function sendBookingEmailViaEmailJS(record) {
-  return new Promise((resolve, reject) => {
-    if (!siteConfig.emailjsPublicKey || !siteConfig.emailjsServiceId || !siteConfig.emailjsTemplateId) {
-      reject(new Error('EmailJS not configured'));
-      return;
-    }
-    if (typeof emailjs === 'undefined') {
-      reject(new Error('EmailJS SDK not loaded'));
-      return;
-    }
-
-    const lang = window.currentLang || 'ka';
-    const modalityKey = record.modality === 'couples'
-      ? 'session_type_couples'
-      : record.modality === 'group'
-        ? 'session_type_group'
-        : 'session_type_individual';
-    const modalityText = window.translateText(modalityKey, lang);
-    const formatText = record.format === 'online'
-      ? window.translateText('format_online', lang)
-      : window.translateText('format_offline_details', lang)
-        .replace('{address}', `${siteConfig.address2} / ${siteConfig.address1}`);
-
-    const templateParams = {
-      to_email: siteConfig.email,
-      to_name: 'ნატა',
-      client_name: record.name,
-      client_phone: record.phone || window.translateText('booking_phone_missing', lang),
-      client_email: record.email || '-',
-      booking_date: record.humanDate,
-      booking_time: record.time,
-      modality: modalityText,
-      format: formatText + " / " + sessionLanguageText(record.sessionLanguage),
-      session_language: sessionLanguageText(record.sessionLanguage),
-      notes: record.notes || '-',
-      booking_id: record.id,
-      reply_to: record.email || siteConfig.email
-    };
-
-    emailjs.send(siteConfig.emailjsServiceId, siteConfig.emailjsTemplateId, templateParams)
-      .then(() => resolve('sent'))
-      .catch(err => reject(err));
-  });
-}
+function sendBookingEmailViaEmailJS(record) { return Promise.reject(new Error('Email delivery disabled in local demo')); }
 
 function openSuccessModal(record) {
   const lang = window.currentLang || 'ka';
@@ -837,7 +751,7 @@ function openSuccessModal(record) {
     document.body.appendChild(modal);
   }
 
-  const emailConfigured = !!(siteConfig.emailjsPublicKey && siteConfig.emailjsServiceId && siteConfig.emailjsTemplateId);
+  const emailConfigured = false;
 
   modal.innerHTML = `
     <div class="modal-card" style="max-width: 520px; text-align: center;">

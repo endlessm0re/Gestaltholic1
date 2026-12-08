@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+!.env.example
+!.dev.vars.example
+*.sqlite
+*.sqlite3
+*.db
+*.sql.bak
+*.sql.backup
+*.log
