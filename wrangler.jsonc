@@ -1,7 +1,7 @@
 
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "gestaltholic",
+  "name": "gestaltholic1",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "assets": {
@@ -9,8 +9,18 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "gestaltholic.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.gestaltholic.com",
+      "custom_domain": true
+    }
+  ],
   "vars": {
     "ENVIRONMENT": "production"
   },
