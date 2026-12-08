@@ -1,3 +1,4 @@
+import { emailMode, sesReady, sendTestCode } from './ses.js';
 import { base64url, verifyGoogleToken } from './google.js';
 const enc=new TextEncoder();
 const now=()=>Math.floor(Date.now()/1000);
@@ -26,7 +27,7 @@ export async function authRoutes(r,env,fetcher=(...a)=>globalThis.fetch(...a)){
  if(env.ENVIRONMENT!=='local'||!origins.has(u.origin))return null;
  if(!p.startsWith('/api/auth/')&&p!=='/api/admin/me')return null;
  try{
-  if(p==='/api/auth/status'&&r.method==='GET')return json({google:enabled(env),emailMode:'local-preview',pending:!!await pending(r,env),user:await current(r,env)});
+  if(p==='/api/auth/status'&&r.method==='GET')return json({google:enabled(env),emailMode:emailMode(env),pending:!!await pending(r,env),user:await current(r,env)});
   if(p==='/api/admin/me'&&r.method==='GET'){const user=await current(r,env);return user?.role==='admin'?json({user}):fail(user?403:401);}
   if(p==='/api/auth/google/start'&&r.method==='GET'){
    if(!enabled(env))return fail(503);
@@ -56,17 +57,21 @@ export async function authRoutes(r,env,fetcher=(...a)=>globalThis.fetch(...a)){
    return json({ok:true},200,['session','pending','challenge','state'].map(k=>cookie(k,'',0)));
   }
   if(p==='/api/auth/email/start'){
-   const email=emailOf(b.email);if(!email)return fail();const link=await pending(r,env);if(link&&link.email!==email)return fail();
+   const email=emailOf(b.email);if(!email)return fail();const mode=emailMode(env);if(mode==='unavailable'||(mode==='ses-test'&&!sesReady(env)))return fail(503);if(mode==='ses-test'&&email!==env.SES_TEST_RECIPIENT)return fail(403);const link=await pending(r,env);if(link&&link.email!==email)return fail();
    if(!await limit(env,'email:all',30,600)||!await limit(env,'email:'+email,4,600))return fail(429);
    await prune(env);const t=random(),otp=code();const old=read(r,'challenge');if(old)await query(env,'DELETE FROM auth_email_challenges WHERE digest=?',await hash(old)).run();
-   await query(env,'INSERT INTO auth_email_challenges(digest,email,proof,expires_at) VALUES(?,?,?,?)',await hash(t),email,await hash(t+':'+otp),now()+600).run();
-   // Only available in the explicitly gated local environment. Never use with real client data.
+   await query(env,'INSERT INTO auth_email_challenges(digest,email,proof,expires_at) VALUES(?,?,?,?)',await hash(t),email,await hash(mode+':'+t+':'+otp),now()+600).run();
+   if(mode==='ses-test'){
+    try{await sendTestCode(env,email,otp,fetcher);}catch{await query(env,'DELETE FROM auth_email_challenges WHERE digest=?',await hash(t)).run();return fail(503);}
+    return json({ok:true},200,[cookie('challenge',t,600)]);
+   }
    return json({ok:true,localPreviewCode:otp},200,[cookie('challenge',t,600)]);
   }
   if(p==='/api/auth/email/verify'){
    const email=emailOf(b.email),t=read(r,'challenge');if(!email||!t||typeof b.code!=='string'||!/^\d{6}$/.test(b.code))return fail();
    if(!await limit(env,'verify:all',60,600)||!await limit(env,'verify:'+email,15,600))return fail(429);
-   const digest=await hash(t),proof=await hash(t+':'+b.code);
+   const mode=emailMode(env);if(mode==='unavailable'||(mode==='ses-test'&&(!sesReady(env)||email!==env.SES_TEST_RECIPIENT)))return fail(403);
+   const digest=await hash(t),proof=await hash(mode+':'+t+':'+b.code);
    const c=await query(env,'DELETE FROM auth_email_challenges WHERE digest=? AND email=? AND proof=? AND expires_at>? AND attempts<5 RETURNING email',digest,email,proof,now()).first();
    if(!c){await query(env,'UPDATE auth_email_challenges SET attempts=attempts+1 WHERE digest=? AND attempts<5',digest).run();return fail();}
    const link=await pending(r,env);if(link&&link.email!==email)return fail();
