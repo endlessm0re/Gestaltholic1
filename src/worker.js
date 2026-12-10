@@ -1,3 +1,4 @@
+import { prelaunchPaths, prelaunchPage } from './prelaunch.js';
 import { isAdminPath, isProductionOrigin, verifyAccess } from './access.js';
 import { processDueNotifications } from './notifications.js';
 import { adminPage } from './admin-page.js';
@@ -20,6 +21,12 @@ export async function handleRequest(request,env,accessFetcher) {
       if(!['GET','HEAD'].includes(request.method))return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
       return reply(request.method==='HEAD'?null:JSON.stringify({accessVerified:true,productionLocked:true}),200,'application/json; charset=utf-8');
     }
+  }
+  // Publish only explicitly reviewed, standalone prelaunch pages. No asset or API passthrough.
+  const prelaunch = local ? (url.pathname==='/prelaunch'?'home':url.pathname==='/'?null:prelaunchPaths.get(url.pathname)) : (env.ENVIRONMENT==='production'&&isProductionOrigin(url.origin)&&env.PUBLIC_LEGAL_APPROVED==='true'?prelaunchPaths.get(url.pathname):null);
+  if(prelaunch){
+    if(!['GET','HEAD'].includes(request.method))return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
+    return reply(request.method==='HEAD'?null:prelaunchPage(url,prelaunch,local),200,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
   }
   if (!local) return reply(request.method==='HEAD'?null:maintenance,503,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
   const auth=await authRoutes(request,env); if(auth) return auth;
