@@ -22,7 +22,10 @@
     }
   ],
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "ACCESS_ISSUER": "https://soft-breeze-038e.cloudflareaccess.com",
+    "ACCESS_AUDIENCE": "91fe36317a1b18583dac6b7d4e6cc0c61d1ff83358f18ef727e8d8edffaa2698",
+    "ACCESS_ADMIN_EMAILS": "gestaltholic@gmail.com"
   },
   "d1_databases": [
     {
