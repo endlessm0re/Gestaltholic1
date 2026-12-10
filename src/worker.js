@@ -1,3 +1,4 @@
+import { isAdminPath, isProductionOrigin, verifyAccess } from './access.js';
 import { processDueNotifications } from './notifications.js';
 import { adminPage } from './admin-page.js';
 import { bookingRoutes } from './booking.js';
@@ -7,12 +8,19 @@ const baseHeaders = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'no
 const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 function reply(body, status, type='text/plain; charset=utf-8', extra={}) { return new Response(body,{status,headers:{...baseHeaders,'Content-Type':type,...extra}}); }
 const maintenance = `<!doctype html><html lang="ka"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gestaltholic — Coming soon</title><style>body{background:#faf6ef;color:#354a3b;font:18px system-ui,sans-serif;margin:0;display:grid;min-height:100vh;place-items:center;text-align:center}main{padding:32px}h1{font:48px Georgia,serif;margin:0 0 24px}p{margin:12px}</style><main><h1>Gestaltholic</h1><p>ვებგვერდი მალე გაიხსნება.</p><p>Our website is coming soon.</p><p>Сайт скоро откроется.</p></main></html>`;
-export default {async scheduled(controller,env) {
-  if(env.ENVIRONMENT!=='local')return;
-  await processDueNotifications(env,Math.floor(controller.scheduledTime/1000));
-},async fetch(request,env) {
+export async function handleRequest(request,env,accessFetcher) {
   const url=new URL(request.url);
   const local=env.ENVIRONMENT==='local' && localOrigins.has(url.origin);
+  // Production remains locked. Only a harmless, authenticated Access diagnostic
+  // is available. Never route production requests to the local handlers.
+  if(env.ENVIRONMENT==='production'&&isProductionOrigin(url.origin)&&isAdminPath(url.pathname)) {
+    try { await verifyAccess(request,env,accessFetcher); }
+    catch { return reply('Administrator access required',403); }
+    if(url.pathname==='/api/admin/access-check') {
+      if(!['GET','HEAD'].includes(request.method))return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
+      return reply(request.method==='HEAD'?null:JSON.stringify({accessVerified:true,productionLocked:true}),200,'application/json; charset=utf-8');
+    }
+  }
   if (!local) return reply(request.method==='HEAD'?null:maintenance,503,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
   const auth=await authRoutes(request,env); if(auth) return auth;
   const booking=await bookingRoutes(request,env); if(booking) return booking;
@@ -33,4 +41,8 @@ export default {async scheduled(controller,env) {
   for(const [k,v] of Object.entries(baseHeaders)) headers.set(k,v);
   headers.set('Content-Security-Policy',csp);
   return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});
-}};
+}
+export default {async scheduled(controller,env) {
+  if(env.ENVIRONMENT!=='local')return;
+  await processDueNotifications(env,Math.floor(controller.scheduledTime/1000));
+},fetch(request,env){return handleRequest(request,env);}};
