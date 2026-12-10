@@ -110,3 +110,30 @@ test('migration preserves existing appointments without inventing historical not
  assert.equal(sql.prepare('SELECT COUNT(*) n FROM appointment_notifications').get().n,0);
  assert.equal(sql.prepare("SELECT value FROM app_metadata WHERE key='schema_version'").get().value,'4');sql.close();
 });
+
+test('admin bulk availability is bounded, authorized, and atomic on overlap',async()=>{
+ const {env,sql,admin,a,start}=await setup(), range={...payload(start),count:3};
+ assert.equal((await browser(env)('/api/booking/admin/create-range',range)).status,401);
+ assert.equal((await a('/api/booking/admin/create-range',range)).status,403);
+ assert.equal((await admin('/api/booking/admin/create-range',range,{origin:'https://other.test'})).status,403);
+ for(const count of [0,13,1.5,'3'])assert.equal((await admin('/api/booking/admin/create-range',{...range,count})).status,400);
+ assert.equal((await admin('/api/booking/admin/create-range',{...range,starts_at:start+90*86400})).status,400);
+ await add(admin,start+3600);
+ assert.equal((await admin('/api/booking/admin/create-range',range)).status,409);
+ assert.equal(sql.prepare('SELECT count(*) AS n FROM appointment_slots').get().n,1);
+ const result=await admin('/api/booking/admin/create-range',{...range,starts_at:start+86400});assert.equal(result.status,201);assert.equal((await result.json()).count,3);
+ const rows=sql.prepare('SELECT starts_at,ends_at FROM appointment_slots WHERE starts_at>=? ORDER BY starts_at').all(start+86400);
+ assert.deepEqual(rows.map(x=>x.starts_at),[start+86400,start+90000,start+93600]);assert.ok(rows.every(x=>x.ends_at-x.starts_at===3600));
+});
+
+test('admin reschedule preserves service and owner, generates notifications and rejects unauthorized moves',async()=>{
+ const {env,sql,admin,a,b,start}=await setup();const first=await add(admin,start),next=await add(admin,start+7200),wrong=await add(admin,start+14400,{format:'offline'});
+ const created=await a('/api/booking/create',{slot_id:first,accept_test_terms:true,notification_language:'ru'});assert.equal(created.status,201);const {id}=await created.json();
+ const move={appointment_id:id,slot_id:next};
+ assert.equal((await b('/api/booking/reschedule',move)).status,409);assert.equal((await a('/api/booking/admin/reschedule',move)).status,403);assert.equal((await browser(env)('/api/booking/admin/reschedule',move)).status,401);
+ assert.equal((await admin('/api/booking/admin/reschedule',move,{origin:'https://other.test'})).status,403);assert.equal((await admin('/api/booking/admin/reschedule',{...move,slot_id:wrong})).status,409);
+ assert.equal((await admin('/api/booking/admin/reschedule',move)).status,200);assert.equal((await admin('/api/booking/admin/reschedule',move)).status,409);
+ const mine=(await (await a('/api/booking/mine')).json()).appointments;assert.equal(mine[0].slot_id,next);assert.equal((await (await b('/api/booking/mine')).json()).appointments.length,0);
+ const rows=sql.prepare('SELECT kind,status,language,slot_id FROM appointment_notifications WHERE appointment_id=?').all(id);assert.ok(rows.some(n=>n.kind==='rescheduled'&&n.language==='ru'&&n.status==='simulated'));assert.ok(rows.filter(n=>n.slot_id===first&&n.kind.startsWith('reminder')).every(n=>n.status==='skipped'));
+ assert.ok(rows.some(n=>n.slot_id===next&&n.kind==='reminder1'&&n.status==='pending'));
+});

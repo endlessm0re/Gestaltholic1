@@ -37,6 +37,13 @@ export async function bookingRoutes(r,e){
    const asOf=b.as_of??t;if(!Number.isSafeInteger(asOf)||asOf<t||asOf>t+horizon)return fail('bad_request');
    await processDueNotifications(e,asOf);return response({ok:true});
   }
+  if(p==='/api/booking/admin/create-range'){
+   if(!exact(b,['starts_at','count','session_language','modality','format'])||!Number.isSafeInteger(b.starts_at)||!Number.isInteger(b.count)||b.count<1||b.count>12||b.starts_at<=t||b.starts_at+(b.count-1)*3600>t+horizon||b.starts_at%900!==0||!['ka','ru'].includes(b.session_language)||!['individual','couples'].includes(b.modality)||!['online','offline'].includes(b.format))return fail('invalid_slot');
+   // The entire range is one statement: any overlap aborts every insert. 72 parameters at most.
+   const args=[];for(let i=0;i<b.count;i++){const start=b.starts_at+i*3600;args.push(crypto.randomUUID(),start,start+3600,b.session_language,b.modality,b.format);}
+   await query(e,`INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,modality,format,is_open) VALUES ${Array(b.count).fill('(?,?,?,?,?,?,1)').join(',')}`, ...args).run();
+   return response({count:b.count},201);
+  }
   if(p==='/api/booking/admin/create-slot'){
    if(!exact(b,['starts_at','session_language','modality','format'])||!Number.isSafeInteger(b.starts_at)||b.starts_at<=t||b.starts_at>t+horizon||b.starts_at%900!==0||!['ka','ru'].includes(b.session_language)||!['individual','couples'].includes(b.modality)||!['online','offline'].includes(b.format))return fail('invalid_slot');
    // Atomic insert; overlap trigger is the database-level backstop.
@@ -55,9 +62,9 @@ export async function bookingRoutes(r,e){
    if(!exact(b,['appointment_id'])||!validId(b.appointment_id))return fail('invalid_booking');
    const row=await query(e,`UPDATE appointments SET status='cancelled',updated_at=? WHERE id=? AND status='booked' AND ${admin?'1=1':'user_id=?'} AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=appointments.slot_id AND s.starts_at>?) RETURNING id`,t,b.appointment_id,...(admin?[]:[user.id]),t).first();return row?response({ok:true}):fail('conflict',409);
   }
-  if(p==='/api/booking/reschedule'){
+  if(p==='/api/booking/reschedule'||p==='/api/booking/admin/reschedule'){
    if(!exact(b,['appointment_id','slot_id'])||!validId(b.appointment_id)||!validId(b.slot_id))return fail('invalid_booking');
-   const row=await query(e,`UPDATE appointments SET slot_id=?,updated_at=? WHERE id=? AND user_id=? AND status='booked' AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND old.starts_at>?) AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=? AND ${available} AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND old.modality=s.modality AND old.format=s.format AND old.session_language=s.session_language)) RETURNING id`,b.slot_id,t,b.appointment_id,user.id,t,b.slot_id,t,t+horizon).first();return row?response({ok:true}):fail('conflict',409);
+   const row=await query(e,`UPDATE appointments SET slot_id=?,updated_at=? WHERE id=? AND ${admin?"EXISTS(SELECT 1 FROM auth_users u WHERE u.id=appointments.user_id AND substr(u.email,-13)='@example.test' AND u.disabled=0)":'user_id=?'} AND status='booked' AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND old.starts_at>?) AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=? AND ${available} AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND old.modality=s.modality AND old.format=s.format AND old.session_language=s.session_language)) RETURNING id`,b.slot_id,t,b.appointment_id,...(admin?[]:[user.id]),t,b.slot_id,t,t+horizon).first();return row?response({ok:true}):fail('conflict',409);
   }
   return fail('not_found',404);
  }catch(err){if(/slot_overlap|appointment_overlap|UNIQUE constraint failed: appointments.slot_id/.test(String(err?.message)))return fail('conflict',409);console.warn('[Gestaltholic booking] local request failed');return fail('unavailable',503);}
