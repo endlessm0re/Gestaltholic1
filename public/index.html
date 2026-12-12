@@ -125,7 +125,7 @@
 <div class="circle-illustration-container">
 <div class="circle-backdrop"></div>
 <!-- Authentic user reference artwork -->
-<img alt="Gestalt Therapy Circle of Connection" class="circle-art" src="circle_people_transparent.png"/>
+<img alt="Gestalt Therapy Circle of Connection" class="circle-art" loading="eager" fetchpriority="high" decoding="async" src="circle_people_transparent.png"/>
 </div>
 <!-- Reference Image 2: Three Modality Chips below the circle -->
 <div class="visual-card-modalities">
@@ -535,7 +535,7 @@
 <label for="adminNewsDesc" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="Short text">მოკლე ტექსტი</span></label>
 <textarea class="form-input" id="adminNewsDesc" placeholder="სიახლის მოკლე აღწერა..." required="" rows="3"></textarea>
 </div>
-<div class="gh-news-upload"><label for="adminNewsImage"><span data-gh-text="Photo (optional)">ფოტო (არასავალდებულო)</span></label><input accept="image/jpeg,image/png,image/webp" class="form-input" id="adminNewsImage" type="file"/><small><span data-gh-text="Choose a JPG, PNG or WebP image. Large images are resized automatically.">აირჩიეთ JPG, PNG ან WebP ფორმატის ფოტო. დიდი ფოტოები ავტომატურად დაპატარავდება.</span></small><img alt="" hidden="" id="adminNewsPreview"/><button hidden="" id="adminNewsRemoveImage" type="button"><span data-gh-text="Remove photo">ფოტოს წაშლა</span></button></div><button class="btn-pill btn-sage" style="padding: 9px 20px; font-size: 0.9rem;" type="submit"><span data-gh-text="+ Publish news">+ სიახლის გამოქვეყნება</span></button>
+<div class="gh-news-upload"><label for="adminNewsImage"><span data-gh-text="Photo (optional)">ფოტო (არასავალდებულო)</span></label><input accept="image/jpeg,image/png,image/webp" class="form-input" id="adminNewsImage" type="file"/><small><span data-gh-text="Choose a JPG, PNG or WebP image. Large images are resized automatically.">აირჩიეთ JPG, PNG ან WebP ფორმატის ფოტო. დიდი ფოტოები ავტომატურად დაპატარავდება.</span></small><img alt="" hidden="" id="adminNewsPreview" decoding="async"/><button hidden="" id="adminNewsRemoveImage" type="button"><span data-gh-text="Remove photo">ფოტოს წაშლა</span></button></div><button class="btn-pill btn-sage" style="padding: 9px 20px; font-size: 0.9rem;" type="submit"><span data-gh-text="+ Publish news">+ სიახლის გამოქვეყნება</span></button>
 </form>
 <div style="font-weight: 700; font-size: 0.92rem; margin-bottom: 8px;"><span data-gh-text="Published news:">გამოქვეყნებული სიახლეები:</span></div>
 <div id="adminNewsList" style="max-height: 240px; overflow-y: auto;"></div>

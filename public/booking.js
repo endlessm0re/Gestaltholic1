@@ -1206,7 +1206,7 @@ function cancelLocalBooking(id){
 }
 function makeNewsImage(src){
   if(typeof src!=='string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src))return null;
-  const img=document.createElement('img'); img.src=src; img.alt=''; img.loading='lazy';img.className='gh-news-image';return img;
+  const img=document.createElement('img'); img.loading='lazy'; img.decoding='async'; img.alt=''; img.src=src;img.className='gh-news-image';return img;
 }
 async function compressNewsImage(file){
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error('Invalid image');

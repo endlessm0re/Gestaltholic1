@@ -3,3 +3,4 @@ body[data-mode=admin] .workspace{width:min(100%,1180px)}
 @media(max-width:700px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-day{padding:5px;min-height:68px;font-size:12px;border-radius:8px}.calendar-grid{gap:3px}.calendar-bar{justify-content:center}.calendar-bar strong{flex-basis:100%;order:-1}.calendar-bar button,.calendar-tools button,.calendar-selection button{padding:8px;font-size:13px}.calendar-selection strong{flex-basis:100%}.dashboard-nav{gap:5px}.dashboard-nav a{font-size:12px;padding:7px}.weekday{font-size:10px}.today-entry{display:grid}.stat{padding:12px}.stat strong{font-size:27px}}
 
 .calendar-legend{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0;color:var(--muted);font-size:13px}
+.calendar-day.blocked-day{border-color:#b36b59;background:#f7e9e4}.day-blocked{color:#8e4032;font-size:11px;overflow-wrap:anywhere}

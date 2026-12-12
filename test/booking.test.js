@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from '../src/worker.js';
 const origin='http://127.0.0.1:8787';
-function fixture(){const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications'])sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));const DB={prepare(q){return {bind(...args){return {first:async()=>sql.prepare(q).get(...args)||null,all:async()=>({results:sql.prepare(q).all(...args)}),run:async()=>sql.prepare(q).run(...args)}}}},async batch(items){sql.exec('BEGIN');try{const out=[];for(const i of items)out.push(await i.run());sql.exec('COMMIT');return out;}catch(e){sql.exec('ROLLBACK');throw e;}}};return {sql,env:{DB,ENVIRONMENT:'local',ASSETS:{fetch:async()=>new Response('asset')}}};}
+function fixture(){const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications'])sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));const DB={prepare(q){return {bind(...args){return {first:async()=>sql.prepare(q).get(...args)||null,all:async()=>({results:sql.prepare(q).all(...args)}),run:async()=>/^SELECT\b/i.test(q)?{results:sql.prepare(q).all(...args)}:sql.prepare(q).run(...args)}}}},async batch(items){sql.exec('BEGIN');try{const out=[];for(const i of items)out.push(await i.run());sql.exec('COMMIT');return out;}catch(e){sql.exec('ROLLBACK');throw e;}}};return {sql,env:{DB,ENVIRONMENT:'local',ASSETS:{fetch:async()=>new Response('asset')}}};}
 function browser(env){const cookies=new Map();return async(path,data,opts={})=>{const headers=new Headers({Cookie:[...cookies].map(([k,v])=>`${k}=${v}`).join('; ')});if(data!==undefined){headers.set('Content-Type','application/json');headers.set('Origin',opts.origin||origin);}const r=await worker.fetch(new Request(origin+path,{method:data===undefined?'GET':'POST',headers,body:data===undefined?undefined:JSON.stringify(data)}),env);for(const c of r.headers.getSetCookie()){const [k,v]=c.split(';')[0].split('=');if(v)cookies.set(k,v);else cookies.delete(k);}return r;};}
 async function login(b,email){const r=await b('/api/auth/email/start',{email});assert.equal(r.status,200);const {localPreviewCode:code}=await r.json();assert.equal((await b('/api/auth/email/verify',{email,code})).status,200);}
 const future=()=>Math.ceil(Date.now()/900000)*900+86400;
@@ -31,6 +31,18 @@ test('notification previews are atomic, restricted to fictional recipients and u
  assert.equal(customer.recipient,'a@example.test');assert.equal(customer.language,'ka');assert.match(customer.body,/დადასტურებულია/);
  const staff=rows.find(n=>n.audience==='admin');assert.equal(staff.recipient,'admin@example.test');assert.match(staff.body,/new appointment/);
  assert.doesNotMatch(staff.body,/a@example\.test|individual|online|therapy/i);
+});
+
+test('booking confirmations use Georgian, English and Russian without appointment details',async()=>{
+ const {admin,a,start}=await setup();
+ for(const [index,language] of ['ka','en','ru'].entries()){
+  const slot_id=await add(admin,start+86400+index*3600);
+  assert.equal((await a('/api/booking/create',{slot_id,accept_test_terms:true,notification_language:language})).status,201);
+  const rows=(await (await admin('/api/booking/admin/notifications')).json()).notifications;
+  const customer=rows.find(n=>n.kind==='booked'&&n.audience==='customer'&&n.language===language);
+  assert.ok(customer);assert.ok(customer.subject);assert.ok(customer.body);
+  assert.doesNotMatch(customer.body,/example\.test|individual|couples|online|offline|therapy|medical|diagnos/i);
+ }
 });
 
 test('notification log and simulation require fictional administrator and same-origin POST',async()=>{
@@ -136,4 +148,60 @@ test('admin reschedule preserves service and owner, generates notifications and 
  const mine=(await (await a('/api/booking/mine')).json()).appointments;assert.equal(mine[0].slot_id,next);assert.equal((await (await b('/api/booking/mine')).json()).appointments.length,0);
  const rows=sql.prepare('SELECT kind,status,language,slot_id FROM appointment_notifications WHERE appointment_id=?').all(id);assert.ok(rows.some(n=>n.kind==='rescheduled'&&n.language==='ru'&&n.status==='simulated'));assert.ok(rows.filter(n=>n.slot_id===first&&n.kind.startsWith('reminder')).every(n=>n.status==='skipped'));
  assert.ok(rows.some(n=>n.slot_id===next&&n.kind==='reminder1'&&n.status==='pending'));
+});
+
+test('screen snapshots preserve ownership, roles, private cache controls and row-independent D1 round trips',async()=>{
+ const {env,sql,admin,a,b,start}=await setup();const first=await add(admin,start);await add(admin,start+3600);await a('/api/booking/create',{slot_id:first,accept_test_terms:true});
+ const raw=env.DB;let prepares=0,batches=0;env.DB={prepare(...args){prepares++;return raw.prepare(...args);},batch(items){batches++;return raw.batch(items);}};
+ const customer=await a('/api/booking/snapshot');assert.equal(customer.headers.get('cache-control'),'no-store');const own=await customer.json();assert.equal(own.appointments.length,1);assert.equal(own.slots.length,1);assert.equal(own.user.email,'a@example.test');assert.deepEqual(own.notifications,[]);assert.equal(prepares,3);assert.equal(batches,1);
+ const other=await (await b('/api/booking/snapshot')).json();assert.deepEqual(other.appointments,[]);assert.deepEqual(other.notifications,[]);assert.equal((await a('/api/booking/admin/snapshot')).status,403);
+ const anon=await (await browser(env)('/api/booking/snapshot')).json();assert.equal(anon.user,null);assert.deepEqual(anon.appointments,[]);
+ prepares=0;batches=0;const ar=await admin('/api/booking/admin/snapshot');assert.equal(ar.headers.get('cache-control'),'no-store');const all=await ar.json();assert.equal(all.appointments.length,1);assert.equal(all.notifications.length,4);assert.deepEqual(all.blockedDates,[]);assert.equal(prepares,5);assert.equal(batches,1);
+ sql.prepare("UPDATE auth_users SET disabled=1 WHERE email='admin@example.test'").run();assert.equal((await admin('/api/booking/admin/snapshot')).status,401);
+});
+
+test('admin can block a date without deleting availability and reopen it later',async()=>{
+ const {env,sql,admin,a,start}=await setup(),anon=browser(env);
+ const dayStart=Math.floor((start+14400)/86400)*86400-14400;
+ const date=new Date((dayStart+14400)*1000).toISOString().slice(0,10);
+ const first=await add(admin,dayStart+9*3600),second=await add(admin,dayStart+10*3600);
+ const {id}=await (await a('/api/booking/create',{slot_id:first,accept_test_terms:true})).json();
+ assert.equal((await anon('/api/booking/admin/date-block',{date,blocked:true})).status,401);
+ assert.equal((await a('/api/booking/admin/date-block',{date,blocked:true})).status,403);
+ assert.equal((await admin('/api/booking/admin/date-block',{date,blocked:true},{origin:'https://outside.test'})).status,403);
+ assert.equal((await admin('/api/booking/admin/date-block',{date:'2026-02-30',blocked:true})).status,400);
+ assert.equal((await admin('/api/booking/admin/date-block',{date,blocked:true})).status,200);
+ assert.deepEqual((await (await a('/api/booking/slots')).json()).slots,[]);
+ const snapshot=await (await admin('/api/booking/admin/snapshot')).json();
+ assert.ok(snapshot.blockedDates.includes(date));
+ assert.ok(snapshot.slots.filter(s=>s.id===first||s.id===second).every(s=>s.is_blocked));
+ assert.equal(snapshot.appointments.find(x=>x.id===id).status,'booked');
+ assert.equal((await admin('/api/booking/admin/create-slot',payload(dayStart+11*3600))).status,409);
+ assert.equal((await admin('/api/booking/admin/create-range',{...payload(dayStart+11*3600),count:2})).status,409);
+ assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM appointment_slots WHERE date(starts_at,'unixepoch','+4 hours')=?").get(date).n,2);
+ assert.equal((await admin('/api/booking/admin/slot-status',{slot_id:second,is_open:true})).status,409);
+ assert.throws(()=>sql.prepare('INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,is_open) VALUES(?,?,?,?,?)').run('blocked-direct',dayStart+12*3600,dayStart+13*3600,'ka',1),/blocked_date/);
+ assert.equal((await admin('/api/booking/admin/date-block',{date,blocked:false})).status,200);
+ const available=(await (await a('/api/booking/slots')).json()).slots;
+ assert.deepEqual(available.map(s=>s.id),[second]);
+ assert.deepEqual((await (await admin('/api/booking/admin/snapshot')).json()).blockedDates,[]);
+});
+
+test('admin appointment history retains upcoming and past records separately within bounds',async()=>{
+ const {sql,admin,start}=await setup();
+ const owner=sql.prepare("SELECT id FROM auth_users WHERE email='a@example.test'").get().id;
+ const past= Math.floor(Date.now()/1000)-86400;
+ sql.prepare("INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,is_open) VALUES(?,?,?,?,0)").run('history-past',past,past+3600,'ka');
+ sql.prepare("INSERT INTO appointments(id,user_id,slot_id,status,created_at,updated_at,policy_version) VALUES(?,?,?,'cancelled',?,?,?)").run('appointment-past',owner,'history-past',past,past,'local-preview-v1');
+ const addFuture=sql.prepare("INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,is_open) VALUES(?,?,?,?,0)");
+ const addCancelled=sql.prepare("INSERT INTO appointments(id,user_id,slot_id,status,created_at,updated_at,policy_version) VALUES(?,?,?,'cancelled',?,?,?)");
+ for(let i=0;i<501;i++){
+  const starts=start+i*3600,slotId='history-future-'+i;
+  addFuture.run(slotId,starts,starts+3600,'ka');
+  addCancelled.run('appointment-future-'+i,owner,slotId,starts,starts,'local-preview-v1');
+ }
+ const response=await admin('/api/booking/admin/snapshot'),data=await response.json();
+ assert.equal(response.status,200);
+ assert.equal(data.appointments.filter(x=>x.starts_at>=start).length,500);
+ assert.ok(data.appointments.some(x=>x.id==='appointment-past'));
 });

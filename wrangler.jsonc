@@ -24,6 +24,12 @@
   "vars": {
     "ENVIRONMENT": "production",
     "PUBLIC_LEGAL_APPROVED": "false",
+    "PRODUCTION_AUTH_ENABLED": "false",
+    "PRODUCTION_ADMIN_ENABLED": "false",
+    "PRODUCTION_BOOKING_ENABLED": "false",
+    "PRODUCTION_EMAIL_ENABLED": "false",
+    "PRODUCTION_EMAIL_AUTH_ENABLED": "false",
+    "PRODUCTION_NOTIFICATIONS_ENABLED": "false",
     "ACCESS_ISSUER": "https://soft-breeze-038e.cloudflareaccess.com",
     "ACCESS_AUDIENCE": "91fe36317a1b18583dac6b7d4e6cc0c61d1ff83358f18ef727e8d8edffaa2698",
     "ACCESS_ADMIN_EMAILS": "gestaltholic@gmail.com"
@@ -36,6 +42,11 @@
       "migrations_dir": "migrations"
     }
   ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
   "r2_buckets": [
     {
       "binding": "MEDIA",
