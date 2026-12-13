@@ -104,7 +104,7 @@ export async function processProductionNotifications(e,t=Math.floor(Date.now()/1
     !Number.isSafeInteger(t)||typeof e.DB?.prepare!=='function')return {processed:0};
  if(!webhookSecretBytes(e.RESEND_WEBHOOK_SECRET))throw Error('Production notification webhook secret is not configured');
  const schema=await query(e,"SELECT value FROM app_metadata WHERE key='schema_version'").first();
- if(schema?.value!=='9')throw Error('Production notification schema is not ready');
+ if(schema?.value!=='10')throw Error('Production notification schema is not ready');
  await query(e,`UPDATE notification_outbox SET status='failed',claim_token=NULL,lease_until=NULL,
    last_error_code='attempt_limit',updated_at=?
    WHERE attempts>=5 AND ((status IN ('pending','retry')) OR (status='processing' AND lease_until<=?))`,

@@ -4,20 +4,21 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from '../src/worker.js';
 import {bookingRoutes} from '../src/booking.js';
+import {legalDocumentContent} from '../src/prelaunch.js';
 
 const origin='https://gestaltholic.com';
 const enc=new TextEncoder();
 const hash=async value=>Buffer.from(await crypto.subtle.digest('SHA-256',enc.encode(value))).toString('hex');
 function fixture(){
  const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
- for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates'])sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
+ for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls'])sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
  const DB={
   prepare(query){return {bind(...args){return {
    first:async()=>sql.prepare(query).get(...args)||null,
    all:async()=>({results:sql.prepare(query).all(...args)}),
-   run:async()=>/^\s*(SELECT|WITH)\b/i.test(query)?{results:sql.prepare(query).all(...args)}:{results:[],meta:sql.prepare(query).run(...args)}
+   run:()=>/^\s*(SELECT|WITH)\b/i.test(query)?{results:sql.prepare(query).all(...args)}:{results:[],meta:sql.prepare(query).run(...args)}
   };}}},
-  async batch(statements){sql.exec('BEGIN');try{const results=[];for(const statement of statements)results.push(await statement.run());sql.exec('COMMIT');return results;}catch(error){sql.exec('ROLLBACK');throw error;}}
+  async batch(statements){sql.exec('BEGIN');try{const results=statements.map(statement=>statement.run());sql.exec('COMMIT');return results;}catch(error){sql.exec('ROLLBACK');throw error;}}
  };
  const env={ENVIRONMENT:'production',PUBLIC_LEGAL_APPROVED:'true',PRODUCTION_AUTH_ENABLED:'true',PRODUCTION_ADMIN_ENABLED:'false',PRODUCTION_BOOKING_ENABLED:'true',GOOGLE_CLIENT_ID:'test-client',GOOGLE_CLIENT_SECRET:'test-secret',AUTH_RATE_LIMIT_SECRET:'phase-two-production-booking-test-secret',DB,ASSETS:{fetch:async request=>{if(new URL(request.url).pathname==='/booking.html')return new Response('<link rel="stylesheet" href="/booking-server.css"><script defer src="/booking-optimistic.js"></script><script defer src="/booking-server.js"></script><p data-t="notificationLanguage"></p><section class="panel"><h2 data-t="mine"></h2>');return new Response('asset '+new URL(request.url).pathname);}}};
  return {sql,env};
@@ -59,8 +60,8 @@ test('administrator booking surfaces remain gated even when Phase 1 admin auth i
  }
 });
 
-test('production booking APIs fail closed until schema version 9 is present',async()=>{
- const {env,sql}=fixture();sql.prepare("UPDATE app_metadata SET value='8' WHERE key='schema_version'").run();
+test('production booking APIs fail closed until schema version 10 is present',async()=>{
+ const {env,sql}=fixture();sql.prepare("UPDATE app_metadata SET value='9' WHERE key='schema_version'").run();
  assert.equal((await client(env)('/api/booking/slots')).status,503);
 });
 
@@ -88,14 +89,20 @@ test('production customer bookings confirm automatically and keep records privat
  assert.equal((await adminClient('/api/booking/mine')).status,403);
  assert.equal((await anonymous('/api/booking/mine')).status,401);
  assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:false})).status,400);
- assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,notes:'sensitive'})).status,400);
- assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true},{origin:'https://attacker.example'})).status,403);
- assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true},{contentType:'text/plain'})).status,403);
- const created=await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true});
+ assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en',notes:'sensitive'})).status,400);
+ assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en',terms_version:'customer-chosen'})).status,400);
+ assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en'},{origin:'https://attacker.example'})).status,403);
+ assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en'},{contentType:'text/plain'})).status,403);
+ const created=await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en'});
  assert.equal(created.status,201);const booking=await created.json();
  assert.equal(booking.status,'booked');assert.equal(booking.confirmed,true);
  const stored=sql.prepare('SELECT status,customer_terms_version FROM appointments WHERE id=?').get(booking.id);
  assert.equal(stored.status,'booked');assert.equal(stored.customer_terms_version,'production-v1');
+ const terms=sql.prepare('SELECT terms_version,privacy_version,language,terms_content_sha256,privacy_content_sha256,accepted_at FROM appointment_document_acceptances WHERE appointment_id=?').get(booking.id);
+ assert.equal(terms.terms_version,'booking-terms-draft-v1');assert.equal(terms.privacy_version,'privacy-draft-v1');assert.equal(terms.language,'en');
+ assert.equal(terms.terms_content_sha256,await hash(legalDocumentContent('terms','en')));
+ assert.equal(terms.privacy_content_sha256,await hash(legalDocumentContent('privacy','en')));assert.ok(terms.accepted_at>0);
+ assert.throws(()=>sql.prepare('UPDATE appointment_document_acceptances SET language=? WHERE appointment_id=?').run('ru',booking.id),/document_acceptance_immutable/);
  assert.equal(sql.prepare('SELECT COUNT(*) n FROM appointment_notifications').get().n,0);
  const mine=await (await customerA('/api/booking/mine')).json();
  assert.equal(mine.appointments.length,1);assert.equal(mine.appointments[0].id,booking.id);assert.equal('email'in mine.appointments[0],false);
@@ -107,9 +114,10 @@ test('production customer bookings confirm automatically and keep records privat
  assert.equal((await (await customerA('/api/booking/mine')).json()).appointments[0].slot_id,'slot-two');
  assert.equal((await customerA('/api/booking/cancel',{appointment_id:booking.id})).status,200);
  assert.equal((await customerA('/api/booking/cancel',{appointment_id:booking.id})).status,409);
- const reopened=await customerB('/api/booking/create',{slot_id:'slot-one',accept_terms:true});
+ const reopened=await customerB('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'ka'});
  assert.equal(reopened.status,201);
  assert.equal(sql.prepare("SELECT COUNT(*) n FROM appointments WHERE status='booked'").get().n,1);
+ assert.equal(sql.prepare('SELECT language FROM appointment_document_acceptances WHERE appointment_id=(SELECT id FROM appointments WHERE user_id=?)').get('customer-b').language,'ka');
 });
 
 test('concurrent production booking requests cannot double book or create duplicate consent records',async()=>{
@@ -117,12 +125,13 @@ test('concurrent production booking requests cannot double book or create duplic
  const a=client(env,await addUser(sql,'race-a@gestaltholic.com','customer','race-a'));
  const b=client(env,await addUser(sql,'race-b@gestaltholic.com','customer','race-b'));
  const results=await Promise.all([
-  a('/api/booking/create',{slot_id:'contended-slot',accept_terms:true}),
-  b('/api/booking/create',{slot_id:'contended-slot',accept_terms:true})
+  a('/api/booking/create',{slot_id:'contended-slot',accept_terms:true,terms_language:'ru'}),
+  b('/api/booking/create',{slot_id:'contended-slot',accept_terms:true,terms_language:'ru'})
  ]);
  assert.deepEqual(results.map(result=>result.status).sort(),[201,409]);
  assert.equal(sql.prepare('SELECT COUNT(*) n FROM appointments').get().n,1);
  assert.equal(sql.prepare("SELECT COUNT(*) n FROM appointments WHERE customer_terms_version='production-v1'").get().n,1);
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM appointment_document_acceptances').get().n,1);
  assert.equal(sql.prepare('SELECT COUNT(*) n FROM appointment_notifications').get().n,0);
  assert.throws(()=>sql.prepare("INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,is_open,modality,format) VALUES('overlap',? ,?,'ru',1,'individual','online')").run(start+900,start+4500),/slot_overlap/);
 });

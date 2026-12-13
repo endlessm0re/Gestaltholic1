@@ -4,3 +4,15 @@ body[data-mode=admin] .workspace{width:min(100%,1180px)}
 
 .calendar-legend{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0;color:var(--muted);font-size:13px}
 .calendar-day.blocked-day{border-color:#b36b59;background:#f7e9e4}.day-blocked{color:#8e4032;font-size:11px;overflow-wrap:anywhere}
+.privacy-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0;border-top:1px solid var(--border)}
+.privacy-form h3,.privacy-form p{grid-column:1/-1}
+.privacy-form label{display:grid;gap:6px;min-width:0}
+.privacy-form input,.privacy-form select{width:100%;min-width:0}
+.privacy-form button{justify-self:start}
+.privacy-entry{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.privacy-entry>div:first-child{min-width:0}
+.privacy-entry .actions{display:flex;flex-wrap:wrap;gap:6px}
+.privacy-rule{display:grid;grid-template-columns:minmax(160px,1fr) minmax(160px,1fr) minmax(180px,1fr) auto;align-items:end;gap:10px;padding:12px 0;border-top:1px solid var(--border)}
+.privacy-rule label{display:grid;gap:6px;min-width:0}
+.privacy-rule input{width:100%;min-width:0}
+@media(max-width:700px){.privacy-form,.privacy-rule{grid-template-columns:1fr}.privacy-entry{display:grid}.privacy-entry .actions{justify-content:flex-start}}

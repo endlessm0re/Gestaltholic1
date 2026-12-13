@@ -1,7 +1,7 @@
 import { prelaunchPaths, prelaunchPage } from './prelaunch.js';
 import { isAdminAssetPath, isAdminPath, isProductionOrigin, verifyAccess } from './access.js';
 import { handleResendWebhook, processDueNotifications, processProductionNotifications } from './notifications.js';
-import { adminPage } from './admin-page.js';
+import { adminPage, adminPrivacyPanel } from './admin-page.js';
 import { bookingRoutes } from './booking.js';
 import { authRoutes, productionAdminGateOpen, productionAuthConfigured, productionAuthGateOpen, productionBookingGateOpen, productionNotificationsGateOpen } from './auth.js';
 const localOrigins = new Set(['http://127.0.0.1:8787', 'http://localhost:8787']);
@@ -9,6 +9,7 @@ const accountAssets = new Set(['/account/', '/account/index.html', '/account/acc
 const productionBookingAssets = new Set(['/booking.html', '/booking-client.js', '/booking-client.css']);
 const baseHeaders = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'X-Robots-Tag': 'noindex, nofollow', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+const adminHtml=adminPage.replace('</div></main>',`${adminPrivacyPanel}</div></main>`);
 function reply(body, status, type='text/plain; charset=utf-8', extra={}) { return new Response(body,{status,headers:{...baseHeaders,'Content-Type':type,...extra}}); }
 async function assetResponse(request,env) {
   const asset=await env.ASSETS.fetch(request),headers=new Headers(asset.headers);
@@ -46,7 +47,7 @@ export async function handleRequest(request,env,accessFetcher) {
     if(check.status!==200)return check;
     if(url.pathname==='/api/admin/me')return authRoutes(request,env,undefined,undefined,identity);
     const booking=await bookingRoutes(request,env,identity);if(booking)return booking;
-    if(adminPagePath)return reply(request.method==='HEAD'?null:adminPage,200,'text/html; charset=utf-8',{'Content-Security-Policy':csp});
+    if(adminPagePath)return reply(request.method==='HEAD'?null:adminHtml,200,'text/html; charset=utf-8',{'Content-Security-Policy':csp});
     if(adminAsset)return assetResponse(request,env);
     return reply('Not found',404);
   }
@@ -96,11 +97,11 @@ export async function handleRequest(request,env,accessFetcher) {
     const check=await authRoutes(new Request(url.origin+'/api/admin/me',{headers:request.headers}),env);
     if(check.status===401) return reply(null,303,'text/plain',{'Location':'/account/'});
     if(check.status!==200) return reply('Administrator access required',403);
-    return reply(request.method==='HEAD'?null:adminPage,200,'text/html; charset=utf-8',{'Content-Security-Policy':csp});
+    return reply(request.method==='HEAD'?null:adminHtml,200,'text/html; charset=utf-8',{'Content-Security-Policy':csp});
   }
   if (!['GET','HEAD'].includes(request.method)) return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
   if (url.pathname==='/api/health') {
-    try { const row=await env.DB.prepare("SELECT value FROM app_metadata WHERE key = 'schema_version'").first(); if(row?.value!=='9') throw new Error('schema'); return reply(request.method==='HEAD'?null:JSON.stringify({ok:true,environment:'local',database:'ready'}),200,'application/json'); }
+    try { const row=await env.DB.prepare("SELECT value FROM app_metadata WHERE key = 'schema_version'").first(); if(row?.value!=='10') throw new Error('schema'); return reply(request.method==='HEAD'?null:JSON.stringify({ok:true,environment:'local',database:'ready'}),200,'application/json'); }
     catch { return reply(request.method==='HEAD'?null:JSON.stringify({ok:false,database:'not ready'}),503,'application/json'); }
   }
   if (url.pathname==='/api' || url.pathname.startsWith('/api/')) return reply('Not implemented',404);

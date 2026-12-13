@@ -34,17 +34,29 @@ const copy={
 const css=`*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#342a24;font:17px/1.7 system-ui,sans-serif}header,main,footer{max-width:880px;margin:auto;padding:24px clamp(18px,5vw,50px)}header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font:28px Georgia,serif;color:#3c5944;text-decoration:none}nav{display:flex;gap:12px;flex-wrap:wrap}a{color:#365c44;text-underline-offset:3px;overflow-wrap:anywhere}a:focus-visible{outline:3px solid #ad643e;outline-offset:4px}.langs a{padding:6px 10px;border:1px solid #dad4c8;border-radius:8px;text-decoration:none}.langs a[aria-current]{background:#e2e9dc;font-weight:bold}main{background:#faf6ef;border:1px solid #e1d8cb;border-radius:22px}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.3}h1{font-size:clamp(30px,6vw,48px);margin:12px 0 20px}h2{font-size:24px;margin-top:30px}.eyebrow{color:#46624b;font-size:14px;font-weight:700;letter-spacing:.06em}.notice{padding:12px;background:#fff1cc;border-radius:8px}footer{font-size:15px;color:#63594e}section{border-top:1px solid #e1d8cb}li{margin:6px 0}@media(max-width:920px){main{margin:0 12px}}`;
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const prelaunchPaths=new Map([['/','home'],['/privacy','privacy'],['/terms','terms']]);
+export const LEGAL_DOCUMENT_VERSIONS=Object.freeze({
+ privacy:'privacy-draft-v1',
+ terms:'booking-terms-draft-v1'
+});
+const versionLabels={ka:'ვერსია',en:'Version',ru:'Версия'};
+export function legalDocumentContent(page,language){
+ if(!['privacy','terms'].includes(page)||!['ka','en','ru'].includes(language))throw new TypeError('Unknown legal document');
+ const t=copy[language],sections=page==='privacy'?t.privacySections:t.termsSections;
+ return JSON.stringify({document:page,version:LEGAL_DOCUMENT_VERSIONS[page],language,sections});
+}
 const pageCache=new Map(); // only 3 fixed pages × 3 languages × 2 modes
 export function prelaunchPage(url,page,local){
  const lang=['ka','en','ru'].includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'ka';
- const key=JSON.stringify([page,lang,!!local]);
+ const version=LEGAL_DOCUMENT_VERSIONS[page]||'';
+ const key=JSON.stringify([page,lang,!!local,version]);
  if(pageCache.has(key))return pageCache.get(key);
  const t=copy[lang],home=local?'/prelaunch':'/',path=page==='home'?home:'/'+page;
  const link=p=>p+(lang==='ka'?'':'?lang='+lang);
  const title=page==='home'?t.home:t[page];
  const sections=page==='privacy'?t.privacySections:t.termsSections;
- const body=page==='home'?`<p class="eyebrow">${esc(t.soon)}</p><h1>${esc(title)}</h1><p>${esc(t.intro)}</p><section><h2>${esc(t.features)}</h2><ul>${t.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${esc(t.google)}</p></section>`:`<h1>${esc(title)}</h1>${sections.map(([h,p])=>`<section><h2>${esc(h)}</h2><p>${esc(p)}</p></section>`).join('')}`;
- const html=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(page==='home'?t.intro:title+' — Gestaltholic')}"><title>${esc(title)} — Gestaltholic</title><style>${css}</style></head><body><header><a class="brand" href="${link(home)}">Gestaltholic</a><nav class="langs" aria-label="Language">${[['ka','ქართული'],['en','English'],['ru','Русский']].map(([l,n])=>`<a lang="${l}" href="${path}?lang=${l}"${l===lang?' aria-current="page"':''}>${n}</a>`).join('')}</nav></header><main>${local?`<p class="notice">${esc(t.draft)}</p>`:''}${body}<p>${esc(t.contact)} <a href="mailto:gestaltholic@gmail.com">gestaltholic@gmail.com</a></p></main><footer><nav><a href="${link(home)}">${esc(t.back)}</a><a href="${link('/privacy')}">${esc(t.privacy)}</a><a href="${link('/terms')}">${esc(t.terms)}</a></nav></footer></body></html>`;
+ const body=page==='home'?`<p class="eyebrow">${esc(t.soon)}</p><h1>${esc(title)}</h1><p>${esc(t.intro)}</p><section><h2>${esc(t.features)}</h2><ul>${t.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${esc(t.google)}</p></section>`:`<h1>${esc(title)}</h1><p class="eyebrow">${esc(versionLabels[lang])}: ${esc(version)}</p>${sections.map(([h,p])=>`<section><h2>${esc(h)}</h2><p>${esc(p)}</p></section>`).join('')}`;
+ const documentVersion=version?`<meta name="legal-document-version" content="${esc(version)}">`:'';
+ const html=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(page==='home'?t.intro:title+' — Gestaltholic')}">${documentVersion}<title>${esc(title)} — Gestaltholic</title><style>${css}</style></head><body><header><a class="brand" href="${link(home)}">Gestaltholic</a><nav class="langs" aria-label="Language">${[['ka','ქართული'],['en','English'],['ru','Русский']].map(([l,n])=>`<a lang="${l}" href="${path}?lang=${l}"${l===lang?' aria-current="page"':''}>${n}</a>`).join('')}</nav></header><main>${local?`<p class="notice">${esc(t.draft)}</p>`:''}${body}<p>${esc(t.contact)} <a href="mailto:gestaltholic@gmail.com">gestaltholic@gmail.com</a></p></main><footer><nav><a href="${link(home)}">${esc(t.back)}</a><a href="${link('/privacy')}">${esc(t.privacy)}</a><a href="${link('/terms')}">${esc(t.terms)}</a></nav></footer></body></html>`;
  if(['home','privacy','terms'].includes(page))pageCache.set(key,html);
  return html;
 }

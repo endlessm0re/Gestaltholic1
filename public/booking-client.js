@@ -82,6 +82,10 @@ function render(){
  $('bookingNav').hidden=true;$('adminNav').hidden=true;
  document.querySelector('[data-t="notificationLanguage"]').hidden=true;
  $('productionTerms').hidden=false;
+ for(const [key,path] of [['terms','/terms'],['privacy','/privacy']]){
+  const link=$('productionTerms').querySelector(`[data-t="${key}"]`);
+  link.href=`${path}?lang=${lang}`;
+ }
  $('notificationPreferences').hidden=user?.role!=='customer';
  $('emailNotifications').checked=preferences.email_enabled===1;
  $('reminderNotifications').checked=preferences.reminders_enabled===1;
@@ -102,7 +106,7 @@ function render(){
  for(const slot of filtered){
   const entry=make('div',undefined,'entry'),details=make('div'),actions=make('div',undefined,'actions');
   details.append(make('strong',describe(slot)));
-  const button=actionButton('book',()=>{if(!$('accept').checked)return setNotice('confirmAccept',true);mutate('/api/booking/create',{slot_id:slot.id,accept_terms:true});});
+  const button=actionButton('book',()=>{if(!$('accept').checked)return setNotice('confirmAccept',true);mutate('/api/booking/create',{slot_id:slot.id,accept_terms:true,terms_language:lang});});
   button.disabled=busy||user?.role!=='customer';
   actions.append(button);entry.append(details,actions);slotList.append(entry);
  }

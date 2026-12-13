@@ -1,6 +1,8 @@
 import { listNotifications, processDueNotifications, previewMessage, notificationSelect } from './notifications.js';
 import { allowBookingRate, current, productionAdminGateOpen, productionAuthConfigured, productionBookingGateOpen, publicUser } from './auth.js';
 import { isProductionOrigin, matchesAdmin } from './access.js';
+import { LEGAL_DOCUMENT_VERSIONS, legalDocumentContent } from './prelaunch.js';
+import { privacyAdminRoutes } from './privacy-admin.js';
 const origins=new Set(['http://127.0.0.1:8787','http://localhost:8787']);
 const now=()=>Math.floor(Date.now()/1000);
 const horizon=90*86400;
@@ -36,7 +38,7 @@ export async function bookingRoutes(r,e,accessIdentity=null){
  const t=now();
  try{
   if(production&&!await allowBookingRate(e,r,'requests',null,120,60))return fail('rate_limited',429);
-  if(production&&(await query(e,"SELECT value FROM app_metadata WHERE key='schema_version'").first())?.value!=='9')return fail('unavailable',503);
+  if(production&&(await query(e,"SELECT value FROM app_metadata WHERE key='schema_version'").first())?.value!=='10')return fail('unavailable',503);
   if((local||production)&&p==='/api/booking/slots'&&r.method==='GET')return response({slots:await all(e,`SELECT ${fields} FROM appointment_slots s WHERE ${available} ORDER BY s.starts_at LIMIT 1000`,t,t+horizon)});
   if((local||production)&&p==='/api/booking/snapshot'&&r.method==='GET'){
    const user=await current(r,e);
@@ -62,6 +64,7 @@ export async function bookingRoutes(r,e,accessIdentity=null){
    if(!await allowBookingRate(e,r,action,null,maxPerIp,window)||
       !await allowBookingRate(e,r,action,user.id,maxPerUser,window))return fail('rate_limited',429);
   }
+  if(admin&&p.startsWith('/api/booking/admin/privacy/'))return privacyAdminRoutes(r,e,user);
   // One session check and one D1 batch per screen, independent of row count.
   // All private results remain no-store; authorization is never cached.
   if(production&&(p==='/api/booking/admin/process-notifications'||p==='/api/booking/admin/notifications'))return fail('unavailable',503);
@@ -96,9 +99,9 @@ export async function bookingRoutes(r,e,accessIdentity=null){
     ) VALUES(?,?,?,?,?,?,?)
     ON CONFLICT(user_id) DO UPDATE SET email_enabled=excluded.email_enabled,
      reminders_enabled=excluded.reminders_enabled,language=excluded.language,
-     consent_version=CASE WHEN excluded.email_enabled=1 THEN 'notification-v1'
+     consent_version=CASE WHEN excluded.email_enabled=1 AND appointment_notification_preferences.email_enabled=0 THEN 'notification-v1'
       ELSE appointment_notification_preferences.consent_version END,
-     consented_at=CASE WHEN excluded.email_enabled=1 THEN excluded.consented_at
+     consented_at=CASE WHEN excluded.email_enabled=1 AND appointment_notification_preferences.email_enabled=0 THEN excluded.consented_at
       ELSE appointment_notification_preferences.consented_at END,updated_at=excluded.updated_at`,
     user.id,Number(b.email_notifications),Number(b.reminder_notifications),b.language,
     b.email_notifications?'notification-v1':null,acceptedAt,t).run();
@@ -138,13 +141,27 @@ export async function bookingRoutes(r,e,accessIdentity=null){
   if(p==='/api/booking/create'){
    const valid=local
     ?((exact(b,['slot_id','accept_test_terms'])||exact(b,['slot_id','accept_test_terms','notification_language']))&&(!('notification_language'in b)||['ka','en','ru'].includes(b.notification_language))&&b.accept_test_terms===true)
-    :(exact(b,['slot_id','accept_terms'])&&b.accept_terms===true);
+    :(exact(b,['slot_id','accept_terms','terms_language'])&&b.accept_terms===true&&['ka','en','ru'].includes(b.terms_language));
    if(!valid||!validId(b.slot_id))return fail('invalid_booking');
    const id=crypto.randomUUID();
-   const row=local
-    ?await query(e,`INSERT INTO appointments(id,user_id,slot_id,created_at,updated_at,policy_version,notification_language) SELECT ?,?,s.id,?,?,'local-preview-v1',? FROM appointment_slots s WHERE s.id=? AND ${available} RETURNING id`,id,user.id,t,t,b.notification_language??'en',b.slot_id,t,t+horizon).first()
-    // policy_version is a legacy required field; production acceptance is recorded separately.
-    :await query(e,`INSERT INTO appointments(id,user_id,slot_id,created_at,updated_at,policy_version,customer_terms_version) SELECT ?,?,s.id,?,?,'local-preview-v1','production-v1' FROM appointment_slots s WHERE s.id=? AND ${available} RETURNING id`,id,user.id,t,t,b.slot_id,t,t+horizon).first();
+   let row;
+   if(local){
+    row=await query(e,`INSERT INTO appointments(id,user_id,slot_id,created_at,updated_at,policy_version,notification_language) SELECT ?,?,s.id,?,?,'local-preview-v1',? FROM appointment_slots s WHERE s.id=? AND ${available} RETURNING id`,id,user.id,t,t,b.notification_language??'en',b.slot_id,t,t+horizon).first();
+   }else{
+    const hashDocument=async page=>{
+     const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(legalDocumentContent(page,b.terms_language))));
+     return Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');
+    };
+    const termsHash=await hashDocument('terms'),privacyHash=await hashDocument('privacy');
+    const statements=await e.DB.batch([
+     query(e,`INSERT INTO appointments(id,user_id,slot_id,created_at,updated_at,policy_version,customer_terms_version) SELECT ?,?,s.id,?,?,'local-preview-v1','production-v1' FROM appointment_slots s WHERE s.id=? AND ${available}`,id,user.id,t,t,b.slot_id,t,t+horizon),
+     query(e,`INSERT INTO appointment_document_acceptances(
+       appointment_id,terms_version,privacy_version,language,terms_content_sha256,privacy_content_sha256,accepted_at
+      ) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM appointments WHERE id=? AND user_id=? AND customer_terms_version='production-v1')`,
+      id,LEGAL_DOCUMENT_VERSIONS.terms,LEGAL_DOCUMENT_VERSIONS.privacy,b.terms_language,termsHash,privacyHash,t,id,user.id)
+    ]);
+    row=statements[0]?.meta?.changes===1&&statements[1]?.meta?.changes===1?{id}:null;
+   }
    if(row&&local)await processDueNotifications(e,t);
    return row?response(local?{id}:{id,status:'booked',confirmed:true},201):fail('conflict',409);
   }

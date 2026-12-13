@@ -27,9 +27,6 @@ const DEFAULT_CONFIG = {
   instagramHandle: '@gestaltholic',
   adminPin: '1234',
   cloudSyncUrl: '', // Optional Firebase/Supabase REST endpoint for global syncing
-  emailjsPublicKey: '',   // EmailJS Public Key (Account > API Keys)
-  emailjsServiceId: '',   // EmailJS Service ID (e.g. service_xxxxxxx)
-  emailjsTemplateId: '',  // EmailJS Template ID (e.g. template_xxxxxxx)
   prices: {
     individual: '120',
     couples: '180',
@@ -47,7 +44,10 @@ function loadSiteConfig() {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (parsed && typeof parsed === 'object') {
-        const merged = Object.assign({}, DEFAULT_CONFIG, parsed);
+        const merged = Object.assign({}, DEFAULT_CONFIG);
+        for (const key of Object.keys(DEFAULT_CONFIG)) {
+          if (Object.hasOwn(parsed, key)) merged[key] = parsed[key];
+        }
         merged.prices = Object.assign({}, DEFAULT_CONFIG.prices, parsed.prices || {});
         return merged;
       }
@@ -674,13 +674,6 @@ function getBookingsList() {
   }
 }
 
-// --------------------------------------------------------------------------
-// EmailJS booking email
-// --------------------------------------------------------------------------
-function initEmailJS() { /* External email disabled. */ }
-
-function sendBookingEmailViaEmailJS(record) { return Promise.reject(new Error('Email delivery disabled in local demo')); }
-
 function openSuccessModal(record) {
   const lang = window.currentLang || 'ka';
   const t = key => window.translateText(key, lang);
@@ -691,8 +684,6 @@ function openSuccessModal(record) {
     modal.className = 'modal-overlay';
     document.body.appendChild(modal);
   }
-
-  const emailConfigured = false;
 
   modal.innerHTML = `
     <div class="modal-card" style="max-width: 520px; text-align: center;">
@@ -716,19 +707,7 @@ function openSuccessModal(record) {
           <div><strong>${ghT("Session language")}:</strong> ${sessionLanguageText(record.sessionLanguage)}</div><div><strong>🆔 ${t('success_reference')}</strong> ${record.id}</div>
         </div>
 
-        <p style="font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
-          ${t('success_send_confirmation')}
-        </p>
-
         <div style="display: flex; flex-direction: column; gap: 10px;">
-          <div id="emailjsStatusBox" role="status" aria-live="polite" style="padding: 12px 16px; border-radius: var(--radius-md); background: ${emailConfigured ? '#f0fdf4' : '#fef9c3'}; border: 1px solid ${emailConfigured ? '#bbf7d0' : '#fde047'}; font-size: 0.9rem; color: ${emailConfigured ? '#166534' : '#854d0e'};">
-            ${emailConfigured
-              ? t('success_email_ready')
-              : t('success_email_unconfigured')}
-          </div>
-          <button type="button" class="btn-pill btn-sage" data-emailjs-send ${emailConfigured ? '' : 'disabled'} style="width: 100%; font-size: 1.02rem;">
-            ${t('success_send_email')}
-          </button>
           <button type="button" class="btn-pill btn-outline" style="width: 100%;" onclick="document.getElementById('successConfirmationModal').classList.remove('open');">
             ${t('success_close')}
           </button>
@@ -738,29 +717,6 @@ function openSuccessModal(record) {
   `;
 
   modal.classList.add('open');
-
-  const emailButton = modal.querySelector('[data-emailjs-send]');
-  const statusBox = modal.querySelector('#emailjsStatusBox');
-  if (emailButton && statusBox && emailConfigured) {
-    emailButton.addEventListener('click', () => {
-      if (emailButton.disabled) return;
-      emailButton.disabled = true;
-      emailButton.textContent = t('sending');
-      statusBox.textContent = t('sending_to_nata');
-
-      sendBookingEmailViaEmailJS(record)
-        .then(() => {
-          statusBox.textContent = t('email_sent');
-          emailButton.textContent = t('email_sent');
-        })
-        .catch(error => {
-          console.error('EmailJS booking email failed:', error);
-          statusBox.textContent = t('email_send_failed');
-          emailButton.disabled = false;
-          emailButton.textContent = t('retry');
-        });
-    });
-  }
 }
 
 // --------------------------------------------------------------------------
@@ -1142,18 +1098,6 @@ function initAdminManager() {
       const cloudUrlInput = document.getElementById('adminCloudSyncUrl');
       if (cloudUrlInput) siteConfig.cloudSyncUrl = cloudUrlInput.value.trim();
 
-      // EmailJS settings
-      const ejsKey = document.getElementById('adminEmailjsPublicKey');
-      const ejsSvc = document.getElementById('adminEmailjsServiceId');
-      const ejsTpl = document.getElementById('adminEmailjsTemplateId');
-      if (ejsKey) siteConfig.emailjsPublicKey = ejsKey.value.trim();
-      if (ejsSvc) siteConfig.emailjsServiceId = ejsSvc.value.trim();
-      if (ejsTpl) siteConfig.emailjsTemplateId = ejsTpl.value.trim();
-      // Re-init EmailJS with new key
-      if (siteConfig.emailjsPublicKey && typeof emailjs !== 'undefined') {
-        emailjs.init({ publicKey: siteConfig.emailjsPublicKey });
-      }
-
       saveSiteConfig();
       showToast(ghT('Settings saved.'));
     });
@@ -1264,14 +1208,6 @@ function populateAdminSettingsForm() {
   if (pin) pin.value = siteConfig.adminPin;
   if (cloudUrl) cloudUrl.value = siteConfig.cloudSyncUrl || '';
 
-  // EmailJS fields
-  const ejsKey = document.getElementById('adminEmailjsPublicKey');
-  const ejsSvc = document.getElementById('adminEmailjsServiceId');
-  const ejsTpl = document.getElementById('adminEmailjsTemplateId');
-  if (ejsKey) ejsKey.value = siteConfig.emailjsPublicKey || '';
-  if (ejsSvc) ejsSvc.value = siteConfig.emailjsServiceId || '';
-  if (ejsTpl) ejsTpl.value = siteConfig.emailjsTemplateId || '';
-
   const slotDateInput = document.getElementById('adminSlotDateInput');
   if (slotDateInput && !slotDateInput.value) {
     slotDateInput.value = formatDateIso(new Date());
@@ -1313,7 +1249,6 @@ function initSiteEngineOnce() {
   initRestrictedDeveloperAccess();
   // Legacy browser admin manager disabled; use /admin/.
   fetchFromCloudIfConfigured();
-  initEmailJS();
 }
 
 function initBooking() {

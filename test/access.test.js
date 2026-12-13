@@ -28,12 +28,13 @@ test('production authentication and administrator launch gates stay closed on bo
 test('Access alone cannot open admin routes; an enabled matching application administrator is required and revocable',async()=>{
  const session='a'.repeat(64),digest=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(session))).toString('hex');
  const account={id:'admin-id',email,role:'admin',disabled:0};
- const config={...env,ENVIRONMENT:'production',PUBLIC_LEGAL_APPROVED:'true',PRODUCTION_AUTH_ENABLED:'true',PRODUCTION_ADMIN_ENABLED:'true',PRODUCTION_BOOKING_ENABLED:'true',GOOGLE_CLIENT_ID:'test-client',GOOGLE_CLIENT_SECRET:'test-secret',AUTH_RATE_LIMIT_SECRET:'phase-one-test-rate-limit-key-0123456789',ASSETS:{fetch:async()=>new Response('private admin asset')},DB:{prepare(sql){return {bind(...args){return {first:async()=>sql.includes('auth_limits')?{hits:1}:sql.includes('app_metadata')?{value:'9'}:sql.includes('FROM auth_sessions')&&args[0]===digest&&account.disabled===0?{...account}:null};}}},async batch(items){return items.map(()=>({results:[]}));}}};
+ const config={...env,ENVIRONMENT:'production',PUBLIC_LEGAL_APPROVED:'true',PRODUCTION_AUTH_ENABLED:'true',PRODUCTION_ADMIN_ENABLED:'true',PRODUCTION_BOOKING_ENABLED:'true',GOOGLE_CLIENT_ID:'test-client',GOOGLE_CLIENT_SECRET:'test-secret',AUTH_RATE_LIMIT_SECRET:'phase-one-test-rate-limit-key-0123456789',ASSETS:{fetch:async()=>new Response('private admin asset')},DB:{prepare(sql){return {bind(...args){return {first:async()=>sql.includes('auth_limits')?{hits:1}:sql.includes('app_metadata')?{value:'10'}:sql.includes('FROM auth_sessions')&&args[0]===digest&&account.disabled===0?{...account}:null};}}},async batch(items){return items.map(()=>({results:[]}));}}};
  const protectedRequest=(path,token=valid,withSession=true)=>{const headers={'CF-Connecting-IP':'203.0.113.17',...(withSession?{Cookie:`__Host-gest_session=${session}`}:{})},request=req(token,path,'https://gestaltholic.com','GET',headers);return handleRequest(request,config,keys);};
  assert.equal((await protectedRequest('/admin/',valid,false)).status,303);
  assert.equal((await protectedRequest('/api/booking/admin/snapshot',null,true)).status,403);
  assert.equal((await protectedRequest('/api/booking/admin/snapshot',valid,false)).status,401);
- assert.equal((await protectedRequest('/admin/')).status,200);
+ const adminPage=await protectedRequest('/admin/');
+ assert.equal(adminPage.status,200);assert.match(await adminPage.text(),/id="privacyPanel"/);
  assert.deepEqual(await (await protectedRequest('/api/admin/access-check')).json(),{accessVerified:true,applicationAdmin:true});
  assert.equal((await protectedRequest('/api/booking/admin/snapshot')).status,200);
  assert.equal((await protectedRequest('/admin-dashboard.js')).status,200);

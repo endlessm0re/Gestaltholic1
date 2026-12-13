@@ -11,15 +11,15 @@ const enc=new TextEncoder();
 const hash=async value=>Buffer.from(await crypto.subtle.digest('SHA-256',enc.encode(value))).toString('hex');
 function fixture(){
  const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
- for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates'])
+ for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls'])
   sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
  const DB={
   prepare(query){return {bind(...args){return {
    first:async()=>sql.prepare(query).get(...args)||null,
    all:async()=>({results:sql.prepare(query).all(...args)}),
-   run:async()=>/^\s*(SELECT|WITH)\b/i.test(query)?{results:sql.prepare(query).all(...args)}:{results:[],meta:sql.prepare(query).run(...args)}
+   run:()=>/^\s*(SELECT|WITH)\b/i.test(query)?{results:sql.prepare(query).all(...args)}:{results:[],meta:sql.prepare(query).run(...args)}
   };}}},
-  async batch(statements){sql.exec('BEGIN');try{const results=[];for(const statement of statements)results.push(await statement.run());sql.exec('COMMIT');return results;}catch(error){sql.exec('ROLLBACK');throw error;}}
+  async batch(statements){sql.exec('BEGIN');try{const results=statements.map(statement=>statement.run());sql.exec('COMMIT');return results;}catch(error){sql.exec('ROLLBACK');throw error;}}
  };
  const env={ENVIRONMENT:'production',PUBLIC_LEGAL_APPROVED:'true',PRODUCTION_AUTH_ENABLED:'true',
   PRODUCTION_BOOKING_ENABLED:'true',PRODUCTION_EMAIL_ENABLED:'false',PRODUCTION_NOTIFICATIONS_ENABLED:'false',
@@ -66,9 +66,9 @@ test('production outbox scheduler remains inert unless every production gate is 
  assert.equal(calls,0);
 });
 
-test('production notifications fail closed until schema version 9 is present',async()=>{
+test('production notifications fail closed until schema version 10 is present',async()=>{
  const {sql,env}=fixture();
- sql.prepare("UPDATE app_metadata SET value='8' WHERE key='schema_version'").run();
+ sql.prepare("UPDATE app_metadata SET value='9' WHERE key='schema_version'").run();
  await assert.rejects(processProductionNotifications(emailEnabled(env),Math.floor(Date.now()/1000),async()=>{
   throw new Error('provider must not be called');
  }),/schema is not ready/);
@@ -82,8 +82,13 @@ test('production notification preferences are opt-in, language-aware and suppres
   email_notifications:true,reminder_notifications:true,language:'ka',consent:false
  })).status,400);
  assert.equal(sql.prepare('SELECT count(*) n FROM appointment_notification_preferences').get().n,0);
+ assert.equal(sql.prepare('SELECT count(*) n FROM appointment_notification_consent_events').get().n,0);
  assert.equal((await consent(env,user,{language:'ru'})).status,200);
- const booking=await request(env,user,'/api/booking/create',{slot_id:'slot-consent',accept_terms:true});
+ assert.deepEqual(sql.prepare('SELECT change_kind,email_enabled,language FROM appointment_notification_consent_events ORDER BY changed_at,id').all().map(row=>({...row})),[
+  {change_kind:'consent_granted',email_enabled:1,language:'ru'}
+ ]);
+ const originalConsentAt=sql.prepare('SELECT consented_at FROM appointment_notification_preferences WHERE user_id=?').get(user.id).consented_at;
+ const booking=await request(env,user,'/api/booking/create',{slot_id:'slot-consent',accept_terms:true,terms_language:'en'});
  assert.equal(booking.status,201);
  const {id}=await booking.json();
  assert.deepEqual(sql.prepare('SELECT kind,audience,status FROM notification_outbox ORDER BY kind,audience').all().map(row=>({...row})),[
@@ -93,7 +98,16 @@ test('production notification preferences are opt-in, language-aware and suppres
  ]);
  assert.equal(sql.prepare("SELECT language FROM notification_outbox WHERE audience='customer' AND kind='booked'").get().language,'ru');
  assert.equal(sql.prepare("SELECT recipient_email FROM notification_outbox WHERE audience='customer'").get().recipient_email,null);
+ assert.equal((await consent(env,user,{language:'ka'})).status,200);
+ assert.equal(sql.prepare('SELECT consented_at FROM appointment_notification_preferences WHERE user_id=?').get(user.id).consented_at,originalConsentAt);
+ assert.equal((await consent(env,user,{email:true,reminders:false,language:'ka'})).status,200);
  assert.equal((await consent(env,user,{email:false,reminders:false,consent:false})).status,200);
+ assert.deepEqual(sql.prepare('SELECT change_kind,email_enabled FROM appointment_notification_consent_events ORDER BY changed_at,id').all().map(row=>({...row})),[
+  {change_kind:'consent_granted',email_enabled:1},
+  {change_kind:'preferences_changed',email_enabled:1},
+  {change_kind:'reminders_disabled',email_enabled:1},
+  {change_kind:'consent_withdrawn',email_enabled:0}
+ ]);
  assert.equal(sql.prepare("SELECT count(*) n FROM notification_outbox WHERE status='pending'").get().n,0);
  assert.equal(sql.prepare("SELECT count(*) n FROM notification_outbox WHERE status='suppressed' AND last_error_code='preference_withdrawn'").get().n,3);
  assert.equal((await request(env,user,'/api/booking/cancel',{appointment_id:id})).status,200);
@@ -106,7 +120,7 @@ test('production booking mutations atomically enqueue generic customer and admin
   VALUES('operator@gestaltholic.com','en',1,?,?)`).run(start-40000,start-40000);
  await consent(env,user,{email:true,reminders:false});
  newSlot(sql,'slot-a',start);newSlot(sql,'slot-b',start+7200);
- const created=await request(env,user,'/api/booking/create',{slot_id:'slot-a',accept_terms:true});
+ const created=await request(env,user,'/api/booking/create',{slot_id:'slot-a',accept_terms:true,terms_language:'en'});
  const {id}=await created.json();
  assert.equal(created.status,201);
  assert.equal(sql.prepare("SELECT count(*) n FROM notification_outbox WHERE kind='booked' AND status='pending'").get().n,2);
@@ -138,7 +152,7 @@ test('production Resend adapter is gated, mocked in tests, and sends only bounde
 test('outbox uses atomic claims, stable idempotency and provider retry backoff',async()=>{
  const {sql,env}=fixture(),user=await customer(sql),start=future(),now=Math.floor(Date.now()/1000);
  newSlot(sql,'slot-outbox',start);await consent(env,user,{reminders:false});
- await request(env,user,'/api/booking/create',{slot_id:'slot-outbox',accept_terms:true});
+ await request(env,user,'/api/booking/create',{slot_id:'slot-outbox',accept_terms:true,terms_language:'en'});
  const configured=emailEnabled(env);let calls=0,failFirst=true;
  const fetcher=async(url,init)=>{
   calls++;assert.ok(init.headers['Idempotency-Key'].startsWith('appointment:'));
@@ -165,7 +179,7 @@ test('outbox uses atomic claims, stable idempotency and provider retry backoff',
 test('provider-level suppression responses block future notifications to that address',async()=>{
  const {sql,env}=fixture(),user=await customer(sql),start=future(),now=Math.floor(Date.now()/1000);
  newSlot(sql,'slot-suppressed',start);await consent(env,user,{reminders:true});
- await request(env,user,'/api/booking/create',{slot_id:'slot-suppressed',accept_terms:true});
+ await request(env,user,'/api/booking/create',{slot_id:'slot-suppressed',accept_terms:true,terms_language:'en'});
  const configured=emailEnabled(env),fetcher=async()=>Response.json({name:'recipient_suppressed'},{status:422});
  assert.equal((await processProductionNotifications(configured,now,fetcher)).processed,1);
  assert.equal(sql.prepare('SELECT reason FROM notification_suppressions WHERE email=?').get(user.email).reason,'provider_suppression');
@@ -186,7 +200,7 @@ function signedWebhook(secret,id,t,payload){
 test('webhook verifies Svix signatures, deduplicates events and suppresses bounced recipients',async()=>{
  const {sql,env}=fixture(),user=await customer(sql),start=future(),now=Math.floor(Date.now()/1000);
  newSlot(sql,'slot-webhook',start);await consent(env,user,{reminders:true});
- await request(env,user,'/api/booking/create',{slot_id:'slot-webhook',accept_terms:true});
+ await request(env,user,'/api/booking/create',{slot_id:'slot-webhook',accept_terms:true,terms_language:'en'});
  const configured=emailEnabled(env),apiFetch=async()=>Response.json({id:'mock-provider-id'});
  assert.equal((await processProductionNotifications(configured,now,apiFetch)).processed,1);
  const secret='whsec_'+Buffer.from('test-only-webhook-secret-for-phase-three').toString('base64');

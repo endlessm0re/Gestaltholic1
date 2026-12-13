@@ -7,7 +7,7 @@ const migration=name=>readFileSync(new URL(`../migrations/${name}.sql`,import.me
 const allMigrations=[
  '0001_foundation','0002_auth','0003_booking','0004_notifications',
  '0005_performance','0006_admin_availability','0007_production_booking',
- '0008_production_notifications','0009_blocked_appointment_dates'
+ '0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls'
 ];
 function database(){
  const db=new DatabaseSync(':memory:');
@@ -50,7 +50,7 @@ function assertBlockedDateGuards(db){
  ).run().changes,1);
 }
 
-test('schema 1 upgrades through 9 with legacy availability and appointments preserved',()=>{
+test('schema 1 upgrades through 10 with legacy availability and appointments preserved',()=>{
  const db=database();
  db.exec(migration('0001_foundation'));
  db.prepare(`INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,is_open)
@@ -63,7 +63,7 @@ test('schema 1 upgrades through 9 with legacy availability and appointments pres
   VALUES('legacy-appointment','legacy-user','blocked-current',1,1,'local-preview-v1')`).run();
  apply(db,allMigrations.slice(3));
 
- assert.equal(db.prepare("SELECT value FROM app_metadata WHERE key='schema_version'").get().value,'9');
+ assert.equal(db.prepare("SELECT value FROM app_metadata WHERE key='schema_version'").get().value,'10');
  assert.deepEqual({...db.prepare("SELECT starts_at,ends_at,session_language,is_open,modality,format FROM appointment_slots WHERE id='blocked-current'").get()},
   {starts_at:2000000000,ends_at:2000003600,session_language:'ka',is_open:1,modality:'individual',format:'online'});
  assert.equal(db.prepare("SELECT status,slot_id FROM appointments WHERE id='legacy-appointment'").get().status,'booked');
@@ -71,15 +71,22 @@ test('schema 1 upgrades through 9 with legacy availability and appointments pres
  db.close();
 });
 
-test('schema 8 upgrades to 9 and blocks direct creation or rescheduling without changing booked rows',()=>{
+test('schema 8 upgrades through 10 and blocks direct creation or rescheduling without changing booked rows',()=>{
  const db=database();
  apply(db,allMigrations.slice(0,8));
  assert.equal(db.prepare("SELECT value FROM app_metadata WHERE key='schema_version'").get().value,'8');
  addBaseBooking(db);
+ db.prepare("UPDATE appointments SET customer_terms_version='production-v1' WHERE id='legacy-appointment'").run();
+ db.prepare(`INSERT INTO appointment_notification_preferences(
+  user_id,email_enabled,reminders_enabled,language,consent_version,consented_at,updated_at
+ ) VALUES('legacy-user',1,0,'ka','notification-v1',2,2)`).run();
  db.exec(migration('0009_blocked_appointment_dates'));
-
- assert.equal(db.prepare("SELECT value FROM app_metadata WHERE key='schema_version'").get().value,'9');
+ db.exec(migration('0010_privacy_controls'));
+ assert.equal(db.prepare("SELECT value FROM app_metadata WHERE key='schema_version'").get().value,'10');
  assertBlockedDateGuards(db);
  assert.equal(db.prepare("SELECT status,slot_id FROM appointments WHERE id='legacy-appointment'").get().status,'booked');
+ assert.equal(db.prepare("SELECT COUNT(*) AS count FROM appointment_document_acceptances").get().count,0);
+ assert.equal(db.prepare("SELECT COUNT(*) AS count FROM appointment_notification_consent_events").get().count,0);
+ assert.equal(db.prepare("SELECT COUNT(*) AS count FROM privacy_retention_rules WHERE retention_days IS NOT NULL").get().count,0);
  db.close();
 });
