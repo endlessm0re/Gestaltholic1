@@ -93,9 +93,23 @@ const termsSectionsV3={
    index===1?'Аккаунты, запись, напоминания и платежи пока недоступны широкой публике. Услуги предоставляются исключительно клиентам от 18 лет. В группе участвуют 5–8 человек. Тестовая запись не является реальной встречей. Не вводите реальные данные клиентов на тестовых страницах.':text
  ])
 };
+const termsSectionsV4={
+ en:termsSectionsV3.en.map(([title,text],index)=>[
+  title,index===1?'Accounts, bookings, reminders and payments are not available to the public yet. Any appointment services are exclusively for clients aged 18 or older. The preferred group size is 5–8 participants, with a strict maximum of eight. A group will not be automatically cancelled or postponed just because fewer than five participants attend. A test booking is not a real appointment. Do not enter real client information into test pages.':
+   index===2?'Confirmed session prices are: individual — 75 GEL; couples — 130 GEL; group — 60 GEL per participant. The preferred group size is 5–8 participants, with a strict maximum of eight. A group may proceed with fewer than five participants and will not be automatically cancelled or postponed solely because attendance is below five. Cancellations require at least 24 hours’ advance notice. Cancelling less than 24 hours before a session makes the full session fee payable. Clients who do not attend must pay the full session fee. Rescheduling must be requested at least 24 hours before the session. The website records amounts payable but does not charge automatically. Payment methods and refund rules have not been specified and require confirmation.':text
+ ]),
+ ka:termsSectionsV3.ka.map(([title,text],index)=>[
+  title,index===1?'ანგარიშები, ჯავშნები, შეხსენებები და გადახდები საჯაროდ ჯერ მიუწვდომელია. შეხვედრის მომსახურება განკუთვნილია მხოლოდ 18 წლის ან უფროსი ასაკის კლიენტებისთვის. ჯგუფისთვის სასურველია 5–8 მონაწილე, მკაცრი მაქსიმუმია 8. ხუთზე ნაკლები მონაწილის დასწრების გამო ჯგუფი ავტომატურად არ გაუქმდება ან გადაიდება. საცდელი ჯავშანი რეალურ შეხვედრას არ ადასტურებს. საცდელ გვერდებზე არ შეიტანოთ რეალური კლიენტის ინფორმაცია.':
+   index===2?'დადასტურებული სესიის ფასებია: ინდივიდუალური — 75 ლარი; წყვილის — 130 ლარი; ჯგუფური — 60 ლარი თითო მონაწილეზე. ჯგუფისთვის სასურველი ზომაა 5–8 მონაწილე, მკაცრი მაქსიმუმია 8. ჯგუფი შეიძლება ჩატარდეს ხუთზე ნაკლები მონაწილის შემთხვევაშიც და მხოლოდ მონაწილეთა ხუთზე ნაკლები რაოდენობის გამო ავტომატურად არ გაუქმდება ან გადაიდება. გაუქმება საჭიროა შეხვედრამდე არანაკლებ 24 საათით ადრე. შეხვედრამდე 24 საათზე ნაკლებ დროში გაუქმებისას გადასახდელია სესიის სრული საფასური. გამოუცხადებლობისას გადასახდელია სესიის სრული საფასური. შეხვედრის სხვა დროზე გადატანა უნდა მოითხოვოთ შეხვედრამდე არანაკლებ 24 საათით ადრე. ვებგვერდი აღრიცხავს გადასახდელ თანხას, მაგრამ ავტომატურად არ ჩამოჭრის მას. გადახდის მეთოდები და თანხის დაბრუნების წესები განსაზღვრული არ არის და დასადასტურებელია.':text
+ ]),
+ ru:termsSectionsV3.ru.map(([title,text],index)=>[
+  title,index===1?'Аккаунты, запись, напоминания и платежи пока недоступны широкой публике. Услуги предоставляются исключительно клиентам от 18 лет. Предпочтительный размер группы — 5–8 участников, строгий максимум — восемь. Группа не будет автоматически отменена или перенесена только из-за того, что пришло менее пяти участников. Тестовая запись не является реальной встречей. Не вводите реальные данные клиентов на тестовых страницах.':
+   index===2?'Подтверждённые цены за сессию: индивидуальная — 75 GEL; парная — 130 GEL; групповая — 60 GEL за участника. Предпочтительный размер группы — 5–8 человек, строгий максимум — восемь. Группа может состояться с числом участников меньше пяти и не будет автоматически отменена или перенесена только из-за посещаемости менее пяти человек. Отмена требуется не менее чем за 24 часа до встречи. При отмене менее чем за 24 часа до встречи подлежит оплате полная стоимость сессии. При неявке клиент обязан оплатить полную стоимость сессии. Перенос необходимо запросить не менее чем за 24 часа до встречи. Сайт фиксирует суммы к оплате, но не списывает средства автоматически. Способы оплаты и правила возврата не определены и требуют подтверждения.':text
+ ])
+};
 export const LEGAL_DOCUMENT_VERSIONS=Object.freeze({
  privacy:'privacy-draft-v3',
- terms:'booking-terms-draft-v3'
+ terms:'booking-terms-draft-v4'
 });
 export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
  privacy:Object.freeze({
@@ -130,6 +144,11 @@ export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
    ka:termsSectionsV3.ka,
    en:termsSectionsV3.en,
    ru:termsSectionsV3.ru
+  }),
+  'booking-terms-draft-v4':Object.freeze({
+   ka:termsSectionsV4.ka,
+   en:termsSectionsV4.en,
+   ru:termsSectionsV4.ru
   })
  })
 });
@@ -174,6 +193,11 @@ export const LEGAL_DOCUMENT_ARCHIVE_HASHES=Object.freeze({
    ka:'6f551fbe7fe404abef8162cee1e366a608c28b9ccafdac0a5a213a08fbac637c',
    en:'3f1e8be0f9a664ac443b78e79b23cba44890e10c45ca39993ae054855107d46f',
    ru:'466282b23caa98783a6182b682f283c3c879250c0745ab8304568b885e0b1f06'
+  }),
+  'booking-terms-draft-v4':Object.freeze({
+   ka:'6487f95eb9defb56d61eadf246a668eac06af4a94445ad371418583444a27317',
+   en:'a35408026bc92b176d004dab98d6318f94975d8883b0c1013a552fa89638b981',
+   ru:'5a5ec0ff7746a455464c3b53bf0f887889cdb7c5004b45330b4080c32dd7c90a'
   })
  })
 });

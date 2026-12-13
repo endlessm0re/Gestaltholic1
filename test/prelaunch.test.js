@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import worker from '../src/worker.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import worker from '../src/worker.js';
 import {LEGAL_DOCUMENT_ARCHIVE,LEGAL_DOCUMENT_ARCHIVE_HASHES,LEGAL_DOCUMENT_VERSIONS,legalDocumentContent,legalDocumentSnapshot} from '../src/prelaunch.js';
 const origins=['https://gestaltholic.com','https://www.gestaltholic.com'];
 const env={ENVIRONMENT:'production',PUBLIC_LEGAL_APPROVED:'true',DB:{prepare(){throw Error('DB must not be used');}},ASSETS:{fetch(){throw Error('assets must not be used');}}};
@@ -37,6 +37,38 @@ test('draft legal terms include confirmed prices, age and attendance policies wi
   const content=legalDocumentContent('terms',language,'booking-terms-draft-v2');
   for(const pattern of patterns)assert.match(content,pattern,`${language}: ${pattern}`);
  }
+});
+test('current group terms describe preferred attendance, strict capacity and no automatic cancellation in every language',()=>{
+ assert.equal(LEGAL_DOCUMENT_VERSIONS.terms,'booking-terms-draft-v4');
+ const expected={
+  ka:[/60 ლარი თითო მონაწილეზე/,/სასურველი ზომაა 5–8 მონაწილე/,/მკაცრი მაქსიმუმია 8/,/ავტომატურად არ გაუქმდება ან გადაიდება/,/გადახდის მეთოდები/,/თანხის დაბრუნების წესები/],
+  en:[/60 GEL per participant/,/preferred group size is 5–8 participants/,/strict maximum of eight/,/will not be automatically cancelled or postponed/,/Payment methods and refund rules/],
+  ru:[/60 GEL за участника/,/Предпочтительный размер группы — 5–8 человек/,/строгий максимум — восемь/,/не будет автоматически отменена или перенесена/,/Способы оплаты и правила возврата/]
+ };
+ for(const [language,patterns] of Object.entries(expected)){
+  const content=legalDocumentContent('terms',language);
+  for(const pattern of patterns)assert.match(content,pattern,`${language}: ${pattern}`);
+ }
+ assert.match(legalDocumentContent('terms','en','booking-terms-draft-v3'),/No rule is specified for a group that does not reach five participants/);
+});
+test('booking and service interfaces explain the preferred group size and strict maximum in all languages',()=>{
+ const client=readFileSync(new URL('../public/booking-client.js',import.meta.url),'utf8');
+ const local=readFileSync(new URL('../public/booking-server.js',import.meta.url),'utf8');
+ const services=readFileSync(new URL('../public/i18n.js',import.meta.url),'utf8');
+ for(const source of [client,local]){
+  assert.match(source,/სასურველი ჯგუფის ზომაა 5–8 მონაწილე/);
+  assert.match(source,/Preferred group size: 5–8 participants/);
+  assert.match(source,/Предпочтительный размер группы — 5–8 участников/);
+  assert.match(source,/მაქსიმუმი მკაცრად 8 მონაწილეა/);
+  assert.match(source,/strict maximum is eight|strict maximum: eight/);
+  assert.match(source,/строгий максимум — восемь/);
+ }
+ assert.match(services,/სასურველი ზომაა 5–8 მონაწილე/);
+ assert.match(services,/preferred size is 5–8/i);
+ assert.match(services,/Предпочтительный размер — 5–8 человек/);
+ assert.match(services,/გადაიდება/);
+ assert.match(services,/cancelled or postponed/);
+ assert.match(services,/не отменят и не перенесут автоматически/);
 });
 test('immutable legal archives retrieve exact versioned content by accepted hash in all languages',async()=>{
  for(const [document,versions] of Object.entries(LEGAL_DOCUMENT_ARCHIVE)){

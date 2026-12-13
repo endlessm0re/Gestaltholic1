@@ -102,7 +102,7 @@ test('production customer bookings confirm automatically and keep records privat
  const stored=sql.prepare('SELECT status,customer_terms_version,adult_eligibility_confirmed_at FROM appointments WHERE id=?').get(booking.id);
  assert.equal(stored.status,'booked');assert.equal(stored.customer_terms_version,'production-v1');assert.ok(stored.adult_eligibility_confirmed_at>0);
  const terms=sql.prepare('SELECT terms_version,privacy_version,language,terms_content_sha256,privacy_content_sha256,accepted_at FROM appointment_document_acceptances WHERE appointment_id=?').get(booking.id);
- assert.equal(terms.terms_version,'booking-terms-draft-v3');assert.equal(terms.privacy_version,'privacy-draft-v3');assert.equal(terms.language,'en');
+ assert.equal(terms.terms_version,'booking-terms-draft-v4');assert.equal(terms.privacy_version,'privacy-draft-v3');assert.equal(terms.language,'en');
  assert.equal(terms.terms_content_sha256,await hash(legalDocumentContent('terms','en')));
  assert.equal(terms.privacy_content_sha256,await hash(legalDocumentContent('privacy','en')));assert.ok(terms.accepted_at>0);
  for(const [document,version,sha256] of [

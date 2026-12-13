@@ -68,7 +68,7 @@ test('privacy export requires a matching enabled Access administrator and audits
  const data=await response.json();
  assert.equal(data.account.email,customer.email);
  assert.equal(data.google_identities[0].subject,'test-google-subject');
- assert.equal(data.appointments[0].accepted_terms_version,'booking-terms-draft-v3');
+ assert.equal(data.appointments[0].accepted_terms_version,'booking-terms-draft-v4');
  assert.equal(data.appointments[0].accepted_privacy_version,'privacy-draft-v3');
  assert.equal(data.appointments[0].accepted_terms_language,'ru');
  assert.match(data.appointments[0].accepted_terms_sha256,/^[a-f0-9]{64}$/);
