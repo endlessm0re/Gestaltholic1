@@ -1,4 +1,4 @@
-import { prelaunchPaths, prelaunchPage } from './prelaunch.js';
+import { LEGAL_DOCUMENT_VERSIONS, legalDocumentSnapshot, prelaunchPaths, prelaunchPage } from './prelaunch.js';
 import { isAdminAssetPath, isAdminPath, isProductionOrigin, verifyAccess } from './access.js';
 import { handleResendWebhook, processDueNotifications, processProductionNotifications } from './notifications.js';
 import { adminPage, adminPrivacyPanel } from './admin-page.js';
@@ -17,6 +17,22 @@ async function assetResponse(request,env) {
   headers.set('Content-Security-Policy',csp);
   return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});
 }
+async function legalArchiveResponse(request,env,local,production) {
+  if(!local&&(!production||env.PUBLIC_LEGAL_APPROVED!=='true'))return reply('Not found',404);
+  if(!['GET','HEAD'].includes(request.method))return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
+  const url=new URL(request.url),keys=['document','version','language','sha256'];
+  if(Array.from(url.searchParams.keys()).length!==keys.length||keys.some(key=>url.searchParams.getAll(key).length!==1))return reply('Not found',404);
+  const snapshot=legalDocumentSnapshot(
+    url.searchParams.get('document'),
+    url.searchParams.get('language'),
+    url.searchParams.get('version')
+  );
+  if(!snapshot||url.searchParams.get('sha256')!==snapshot.sha256)return reply('Not found',404);
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(snapshot.content)));
+  const actualHash=Array.from(digest,value=>value.toString(16).padStart(2,'0')).join('');
+  if(actualHash!==snapshot.sha256)return reply('Document archive integrity check failed',503);
+  return reply(request.method==='HEAD'?null:JSON.stringify(snapshot),200,'application/json; charset=utf-8');
+}
 const maintenance = `<!doctype html><html lang="ka"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gestaltholic — Coming soon</title><style>body{background:#faf6ef;color:#354a3b;font:18px system-ui,sans-serif;margin:0;display:grid;min-height:100vh;place-items:center;text-align:center}main{padding:32px}h1{font:48px Georgia,serif;margin:0 0 24px}p{margin:12px}</style><main><h1>Gestaltholic</h1><p>ვებგვერდი მალე გაიხსნება.</p><p>Our website is coming soon.</p><p>Сайт скоро откроется.</p></main></html>`;
 export async function handleRequest(request,env,accessFetcher) {
   const url=new URL(request.url);
@@ -26,6 +42,7 @@ export async function handleRequest(request,env,accessFetcher) {
     if(!productionAuthGateOpen(env))return reply('Not found',404);
     return handleResendWebhook(request,env);
   }
+  if(url.pathname==='/api/legal-document')return legalArchiveResponse(request,env,local,production);
   if(production&&(isAdminPath(url.pathname)||isAdminAssetPath(url.pathname))) {
     if(!productionAdminGateOpen(env))return reply(request.method==='HEAD'?null:maintenance,503,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
     const bookingAdminSurface=isAdminAssetPath(url.pathname)||url.pathname==='/admin'||url.pathname==='/admin/'||url.pathname==='/admin.html'||url.pathname==='/api/booking/admin'||url.pathname.startsWith('/api/booking/admin/');
@@ -87,6 +104,14 @@ export async function handleRequest(request,env,accessFetcher) {
   const prelaunch = local ? (url.pathname==='/prelaunch'?'home':url.pathname==='/'?null:prelaunchPaths.get(url.pathname)) : (env.ENVIRONMENT==='production'&&isProductionOrigin(url.origin)&&env.PUBLIC_LEGAL_APPROVED==='true'?prelaunchPaths.get(url.pathname):null);
   if(prelaunch){
     if(!['GET','HEAD'].includes(request.method))return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
+    if(prelaunch==='privacy'||prelaunch==='terms'){
+      const language=['ka','en','ru'].includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'ka';
+      const versionParams=url.searchParams.getAll('version'),hashParams=url.searchParams.getAll('sha256');
+      if(versionParams.length>1||hashParams.length>1)return reply('Not found',404);
+      const version=versionParams.length?versionParams[0]:LEGAL_DOCUMENT_VERSIONS[prelaunch];
+      const snapshot=legalDocumentSnapshot(prelaunch,language,version);
+      if(!snapshot||(hashParams.length===1&&hashParams[0]!==snapshot.sha256))return reply('Not found',404);
+    }
     return reply(request.method==='HEAD'?null:prelaunchPage(url,prelaunch,local),200,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
   }
   if (!local) return reply(request.method==='HEAD'?null:maintenance,503,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});

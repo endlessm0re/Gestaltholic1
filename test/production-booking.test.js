@@ -102,6 +102,15 @@ test('production customer bookings confirm automatically and keep records privat
  assert.equal(terms.terms_version,'booking-terms-draft-v1');assert.equal(terms.privacy_version,'privacy-draft-v1');assert.equal(terms.language,'en');
  assert.equal(terms.terms_content_sha256,await hash(legalDocumentContent('terms','en')));
  assert.equal(terms.privacy_content_sha256,await hash(legalDocumentContent('privacy','en')));assert.ok(terms.accepted_at>0);
+ for(const [document,version,sha256] of [
+  ['terms',terms.terms_version,terms.terms_content_sha256],
+  ['privacy',terms.privacy_version,terms.privacy_content_sha256]
+ ]){
+  const params=new URLSearchParams({document,version,language:terms.language,sha256});
+  const archived=await worker.fetch(new Request(`${origin}/api/legal-document?${params}`),env);
+  assert.equal(archived.status,200);
+  assert.equal((await archived.json()).content,legalDocumentContent(document,terms.language,version));
+ }
  assert.throws(()=>sql.prepare('UPDATE appointment_document_acceptances SET language=? WHERE appointment_id=?').run('ru',booking.id),/document_acceptance_immutable/);
  assert.equal(sql.prepare('SELECT COUNT(*) n FROM appointment_notifications').get().n,0);
  const mine=await (await customerA('/api/booking/mine')).json();

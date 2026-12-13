@@ -38,25 +38,79 @@ export const LEGAL_DOCUMENT_VERSIONS=Object.freeze({
  privacy:'privacy-draft-v1',
  terms:'booking-terms-draft-v1'
 });
-const versionLabels={ka:'ვერსია',en:'Version',ru:'Версия'};
-export function legalDocumentContent(page,language){
- if(!['privacy','terms'].includes(page)||!['ka','en','ru'].includes(language))throw new TypeError('Unknown legal document');
- const t=copy[language],sections=page==='privacy'?t.privacySections:t.termsSections;
- return JSON.stringify({document:page,version:LEGAL_DOCUMENT_VERSIONS[page],language,sections});
+export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
+ privacy:Object.freeze({
+  'privacy-draft-v1':Object.freeze({
+   ka:copy.ka.privacySections,
+   en:copy.en.privacySections,
+   ru:copy.ru.privacySections
+  })
+ }),
+ terms:Object.freeze({
+  'booking-terms-draft-v1':Object.freeze({
+   ka:copy.ka.termsSections,
+   en:copy.en.termsSections,
+   ru:copy.ru.termsSections
+  })
+ })
+});
+function freezeArchive(value){
+ if(value&&typeof value==='object'){
+  Object.values(value).forEach(freezeArchive);
+  Object.freeze(value);
+ }
+ return value;
 }
-const pageCache=new Map(); // only 3 fixed pages × 3 languages × 2 modes
+freezeArchive(LEGAL_DOCUMENT_ARCHIVE);
+export const LEGAL_DOCUMENT_ARCHIVE_HASHES=Object.freeze({
+ privacy:Object.freeze({
+  'privacy-draft-v1':Object.freeze({
+   ka:'0e52b5dc8843566d5c47f1499d012a3868d6b1a23b34223401dd7138703ea771',
+   en:'cedbad53a5bc066455459e995569496d711b9f40f29c349561e97c0fe621a663',
+   ru:'671a8a6f6dffc0513e4c6a091010e9694c7b8a8ced5efa9ff16546a2a2ff5f2f'
+  })
+ }),
+ terms:Object.freeze({
+  'booking-terms-draft-v1':Object.freeze({
+   ka:'2eae87ed4136fb036c8ca77a6972e1da56fac5add4f37ddae668a85a475c5a23',
+   en:'1609b1cc6b37fcddac310474903effc8c8e8a6bcc58895b4d14ea33aca09121d',
+   ru:'064115138e46cf3df09590ca54bc6a207334fbdfcd4e6c5d76b92d24e4255854'
+  })
+ })
+});
+const versionLabels={ka:'ვერსია',en:'Version',ru:'Версия'};
+export function legalDocumentSnapshot(page,language,version=LEGAL_DOCUMENT_VERSIONS[page]){
+ if(!Object.hasOwn(LEGAL_DOCUMENT_ARCHIVE,page)||!['ka','en','ru'].includes(language))return null;
+ const versions=LEGAL_DOCUMENT_ARCHIVE[page],hashVersions=LEGAL_DOCUMENT_ARCHIVE_HASHES[page];
+ if(!Object.hasOwn(versions,version)||!Object.hasOwn(hashVersions,version))return null;
+ const sectionsByLanguage=versions[version];
+ if(!Object.hasOwn(sectionsByLanguage,language)||!Object.hasOwn(hashVersions[version],language))return null;
+ const content=JSON.stringify({document:page,version,language,sections:sectionsByLanguage[language]});
+ return Object.freeze({document:page,version,language,content,sha256:hashVersions[version][language]});
+}
+export function legalDocumentContent(page,language,version=LEGAL_DOCUMENT_VERSIONS[page]){
+ const snapshot=legalDocumentSnapshot(page,language,version);
+ if(!snapshot)throw new TypeError('Unknown legal document');
+ return snapshot.content;
+}
+const pageCache=new Map();
 export function prelaunchPage(url,page,local){
  const lang=['ka','en','ru'].includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'ka';
- const version=LEGAL_DOCUMENT_VERSIONS[page]||'';
+ const version=page==='home'?'':url.searchParams.get('version')||LEGAL_DOCUMENT_VERSIONS[page]||'';
+ const snapshot=page==='home'?null:legalDocumentSnapshot(page,lang,version);
  const key=JSON.stringify([page,lang,!!local,version]);
  if(pageCache.has(key))return pageCache.get(key);
  const t=copy[lang],home=local?'/prelaunch':'/',path=page==='home'?home:'/'+page;
  const link=p=>p+(lang==='ka'?'':'?lang='+lang);
  const title=page==='home'?t.home:t[page];
- const sections=page==='privacy'?t.privacySections:t.termsSections;
+ const sections=snapshot?JSON.parse(snapshot.content).sections:[];
  const body=page==='home'?`<p class="eyebrow">${esc(t.soon)}</p><h1>${esc(title)}</h1><p>${esc(t.intro)}</p><section><h2>${esc(t.features)}</h2><ul>${t.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${esc(t.google)}</p></section>`:`<h1>${esc(title)}</h1><p class="eyebrow">${esc(versionLabels[lang])}: ${esc(version)}</p>${sections.map(([h,p])=>`<section><h2>${esc(h)}</h2><p>${esc(p)}</p></section>`).join('')}`;
- const documentVersion=version?`<meta name="legal-document-version" content="${esc(version)}">`:'';
- const html=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(page==='home'?t.intro:title+' — Gestaltholic')}">${documentVersion}<title>${esc(title)} — Gestaltholic</title><style>${css}</style></head><body><header><a class="brand" href="${link(home)}">Gestaltholic</a><nav class="langs" aria-label="Language">${[['ka','ქართული'],['en','English'],['ru','Русский']].map(([l,n])=>`<a lang="${l}" href="${path}?lang=${l}"${l===lang?' aria-current="page"':''}>${n}</a>`).join('')}</nav></header><main>${local?`<p class="notice">${esc(t.draft)}</p>`:''}${body}<p>${esc(t.contact)} <a href="mailto:gestaltholic@gmail.com">gestaltholic@gmail.com</a></p></main><footer><nav><a href="${link(home)}">${esc(t.back)}</a><a href="${link('/privacy')}">${esc(t.privacy)}</a><a href="${link('/terms')}">${esc(t.terms)}</a></nav></footer></body></html>`;
+ const languageLink=l=>{
+  const localized=page==='home'?null:legalDocumentSnapshot(page,l,version);
+  return `${path}?lang=${l}${localized?`&amp;version=${encodeURIComponent(version)}&amp;sha256=${localized.sha256}`:''}`;
+ };
+ const documentVersion=snapshot?`<meta name="legal-document-version" content="${esc(version)}"><meta name="legal-document-sha256" content="${snapshot.sha256}">`:'';
+ const html=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(page==='home'?t.intro:title+' — Gestaltholic')}">${documentVersion}<title>${esc(title)} — Gestaltholic</title><style>${css}</style></head><body><header><a class="brand" href="${link(home)}">Gestaltholic</a><nav class="langs" aria-label="Language">${[['ka','ქართული'],['en','English'],['ru','Русский']].map(([l,n])=>`<a lang="${l}" href="${languageLink(l)}"${l===lang?' aria-current="page"':''}>${n}</a>`).join('')}</nav></header><main>${local?`<p class="notice">${esc(t.draft)}</p>`:''}${body}<p>${esc(t.contact)} <a href="mailto:gestaltholic@gmail.com">gestaltholic@gmail.com</a></p></main><footer><nav><a href="${link(home)}">${esc(t.back)}</a><a href="${link('/privacy')}">${esc(t.privacy)}</a><a href="${link('/terms')}">${esc(t.terms)}</a></nav></footer></body></html>`;
  if(['home','privacy','terms'].includes(page))pageCache.set(key,html);
  return html;
 }

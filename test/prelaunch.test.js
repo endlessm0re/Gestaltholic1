@@ -1,8 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from '../src/worker.js';
-import {LEGAL_DOCUMENT_VERSIONS,legalDocumentContent} from '../src/prelaunch.js';
+import {LEGAL_DOCUMENT_ARCHIVE,LEGAL_DOCUMENT_ARCHIVE_HASHES,LEGAL_DOCUMENT_VERSIONS,legalDocumentContent,legalDocumentSnapshot} from '../src/prelaunch.js';
 const origins=['https://gestaltholic.com','https://www.gestaltholic.com'];
 const env={ENVIRONMENT:'production',PUBLIC_LEGAL_APPROVED:'true',DB:{prepare(){throw Error('DB must not be used');}},ASSETS:{fetch(){throw Error('assets must not be used');}}};
 const req=(origin,path,method='GET')=>new Request(origin+path,{method});
+const sha256=async content=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content))).toString('hex');
 test('prelaunch approval is explicit and fails closed on both domains',async()=>{for(const origin of origins)for(const flag of [undefined,'false',true,'TRUE','1'])for(const path of ['/','/privacy','/terms'])assert.equal((await worker.fetch(req(origin,path),{...env,PUBLIC_LEGAL_APPROVED:flag})).status,503);});
 test('approved prelaunch pages are multilingual, self-contained and do not access DB or assets',async()=>{for(const origin of origins)for(const lang of ['ka','en','ru'])for(const path of ['/','/privacy','/terms']){const r=await worker.fetch(req(origin,path+'?lang='+lang),env);assert.equal(r.status,200);assert.equal(r.headers.get('set-cookie'),null);assert.equal(r.headers.get('cache-control'),'no-store');assert.equal(r.headers.get('x-robots-tag'),'noindex, nofollow');assert.match(r.headers.get('content-security-policy'),/default-src 'none'/);const body=await r.text();assert.match(body,new RegExp('<html lang="'+lang+'"'));assert.match(body,/href="\/privacy(?:\?lang=[a-z]+)?"/);assert.match(body,/href="\/terms(?:\?lang=[a-z]+)?"/);assert.doesNotMatch(body,/<script|<form|<iframe|Local draft/);}});
 test('privacy draft accurately describes OAuth, email-code sign-in, opt-in notices and Resend in every translation',async()=>{
@@ -25,6 +26,48 @@ test('privacy and booking terms publish explicit language-specific draft version
   assert.ok(content.includes(LEGAL_DOCUMENT_VERSIONS[key]));assert.ok(content.includes(`"language":"${lang}"`));
  }
  assert.notEqual(legalDocumentContent('terms','ka'),legalDocumentContent('terms','ru'));
+});
+test('immutable legal archives retrieve exact versioned content by accepted hash in all languages',async()=>{
+ for(const [document,versions] of Object.entries(LEGAL_DOCUMENT_ARCHIVE)){
+  for(const [version,languages] of Object.entries(versions)){
+   for(const language of ['ka','en','ru']){
+    const snapshot=legalDocumentSnapshot(document,language,version);
+    assert.ok(snapshot);
+    assert.equal(snapshot.sha256,LEGAL_DOCUMENT_ARCHIVE_HASHES[document][version][language]);
+    assert.equal(await sha256(snapshot.content),snapshot.sha256);
+    const params=new URLSearchParams({document,version,language,sha256:snapshot.sha256});
+    const archived=await worker.fetch(req(origins[0],`/api/legal-document?${params}`),env);
+    assert.equal(archived.status,200);
+    assert.deepEqual(await archived.json(),snapshot);
+    const page=await worker.fetch(req(origins[0],`/${document}?lang=${language}&version=${version}&sha256=${snapshot.sha256}`),env);
+    assert.equal(page.status,200);
+    const html=await page.text();
+    assert.match(html,new RegExp(`name="legal-document-version" content="${version}"`));
+    assert.match(html,new RegExp(`name="legal-document-sha256" content="${snapshot.sha256}"`));
+    for(const [,text] of JSON.parse(snapshot.content).sections)assert.ok(html.includes(text));
+    for(const targetLanguage of ['ka','en','ru']){
+     const targetHash=LEGAL_DOCUMENT_ARCHIVE_HASHES[document][version][targetLanguage];
+     assert.ok(html.includes(`href="/${document}?lang=${targetLanguage}&amp;version=${version}&amp;sha256=${targetHash}"`));
+    }
+   }
+  }
+ }
+});
+test('legal archive refuses unknown versions, mismatched hashes, and in-memory overwrites',async()=>{
+ const params=new URLSearchParams({
+  document:'privacy',version:'privacy-draft-v1',language:'en',sha256:'0'.repeat(64)
+ });
+ assert.equal((await worker.fetch(req(origins[0],`/api/legal-document?${params}`),env)).status,404);
+ params.set('sha256',LEGAL_DOCUMENT_ARCHIVE_HASHES.privacy['privacy-draft-v1'].en);
+ params.set('version','privacy-draft-v999');
+ assert.equal((await worker.fetch(req(origins[0],`/api/legal-document?${params}`),env)).status,404);
+ assert.equal((await worker.fetch(req(origins[0],'/privacy?lang=en&version=privacy-draft-v999'),env)).status,404);
+ const closed={...env,PUBLIC_LEGAL_APPROVED:'false'};
+ params.set('version','privacy-draft-v1');
+ params.set('sha256',LEGAL_DOCUMENT_ARCHIVE_HASHES.privacy['privacy-draft-v1'].en);
+ assert.equal((await worker.fetch(req(origins[0],`/api/legal-document?${params}`),closed)).status,404);
+ assert.throws(()=>{LEGAL_DOCUMENT_ARCHIVE.privacy['privacy-draft-v1'].en[0][1]='overwritten';},TypeError);
+ assert.equal(await sha256(legalDocumentContent('privacy','en')),LEGAL_DOCUMENT_ARCHIVE_HASHES.privacy['privacy-draft-v1'].en);
 });
 test('prelaunch pages refuse writes and HEAD has no body',async()=>{for(const path of ['/','/privacy','/terms']){const r=await worker.fetch(req(origins[0],path,'POST'),env);assert.equal(r.status,405);assert.equal(r.headers.get('allow'),'GET, HEAD');const h=await worker.fetch(req(origins[0],path,'HEAD'),env);assert.equal(h.status,200);assert.equal(await h.text(),'');}});
 test('publication never unlocks old assets, demo, customer APIs, administrator APIs or other origins',async()=>{for(const origin of origins){for(const path of ['/account/','/booking','/booking.html','/index.html','/policies.html','/booking.js','/admin-dashboard.js','/api/auth/google/start','/api/auth/google/callback','/api/booking/slots','/privacy/extra','/terms/extra','/prelaunch','/privacy%2f','/Privacy','/booking-server.js'])assert.equal((await worker.fetch(req(origin,path),env)).status,503,path);for(const path of ['/admin/','/api/admin/access-check','/api/booking/admin/create-range'])assert.equal((await worker.fetch(req(origin,path),env)).status,503,path);}for(const origin of ['https://another.example','http://gestaltholic.com'])assert.equal((await worker.fetch(req(origin,'/privacy'),env)).status,503);assert.equal((await worker.fetch(req(origins[0],'/privacy'),{...env,ENVIRONMENT:'local'})).status,503);});
