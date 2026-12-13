@@ -15,6 +15,12 @@ Object.assign(adminLabels,{
  confirmBlockDate:['დაიბლოკოს ეს თარიღი? არსებული ჯავშნები უცვლელი დარჩება.','Block this date? Existing appointments will remain unchanged.','Заблокировать эту дату? Существующие записи не изменятся.']
 });
 Object.assign(adminLabels,{
+ statNoShow:['გამოუცხადებლობები','No-shows','Неявки'],
+ no_show:['გამოუცხადებლობა','No-show','Неявка'],
+ noShowAction:['გამოუცხადებლობის დაფიქსირება','Record no-show','Отметить неявку'],
+ confirmNoShow:['დაადასტურეთ, რომ ეს კლიენტი შეხვედრას არ დაესწრო.','Confirm that this client did not attend.','Подтвердите, что клиент не пришёл.']
+});
+Object.assign(adminLabels,{
  privacyOperations:['მონაცემთა დაცვა','Privacy operations','Защита данных'],
  privacyOperationsNote:['მონაცემებზე წვდომა იზღუდება უფლებამოსილი ადმინისტრატორით. მოთხოვნები და ცვლილებები აღირიცხება.','Access is limited to authorized administrators. Data requests and changes are audited.','Доступ разрешён только уполномоченным администраторам. Запросы и изменения журналируются.'],
  exportCustomerData:['კლიენტის მონაცემების ექსპორტი','Export customer data','Экспорт данных клиента'],
@@ -79,7 +85,7 @@ const dayFormatters=new Map();
 const dayFormat=(d,options)=>{const key=JSON.stringify([locale(),options]);if(!dayFormatters.has(key))dayFormatters.set(key,new Intl.DateTimeFormat(locale(),{timeZone:'UTC',...options}));return dayFormatters.get(key).format(civil(d));};
 let calendarAnchor=null,calendarView='month',daySelection='';
 let privacyLoaded=false,privacyRequests=[],privacyRetention=[],privacyAudit=[];
-function slotState(s){return s.booked?'booked':s.is_blocked?'blocked':s.is_open?'available':'closed';}
+function slotState(s){if(s.is_blocked)return 'blocked';if(!s.is_open)return 'closed';if(s.modality==='group')return s.participant_count<s.capacity?'available':'booked';return s.booked?'booked':'available';}
 function dashboardSlots(){return slots.filter(s=>(!daySelection||dateKey(s.starts_at)===daySelection)&&(!$('slotFilter').value||slotState(s)===$('slotFilter').value));}
 function dashboardAppointments(){const q=$('appointmentSearch').value.trim().toLowerCase(),period=$('appointmentTime').value,now=Date.now()/1000;return appointments.filter(a=>(!daySelection||dateKey(a.starts_at)===daySelection)&&(!period||(period==='upcoming'?a.starts_at>=now:a.starts_at<now))&&(!q||a.email.toLowerCase().includes(q))&&(!$('appointmentFilter').value||a.status===$('appointmentFilter').value)&&(!$('appointmentModality').value||a.modality===$('appointmentModality').value)&&(!$('appointmentFormat').value||a.format===$('appointmentFormat').value)&&(!$('appointmentLanguage').value||a.session_language===$('appointmentLanguage').value)).sort((a,b)=>period==='upcoming'?a.starts_at-b.starts_at:b.starts_at-a.starts_at);}
 function rangePreview(){const raw=$('rangeStart').value,count=Number($('rangeCount').value),start=Date.parse(raw+'+04:00')/1000; $('rangePreview').textContent=Number.isSafeInteger(start)&&Number.isInteger(count)&&count>=1&&count<=12?t('rangeEnd')+': '+dateText(start+count*3600):'';}
@@ -89,8 +95,8 @@ function renderDashboard(){
  for(const id of ['overview','calendarPanel','availability','schedulePanel','appointmentsPanel','notificationsPanel'])$(id).hidden=!authorized;
  document.querySelector('.dashboard-nav').hidden=!authorized;
  $('createRange').querySelector('button').disabled=busy||!authorized;
- const active=appointments.filter(a=>a.status==='booked'),todayRows=active.filter(a=>dateKey(a.starts_at)===today).sort((a,b)=>a.starts_at-b.starts_at);
- const stats=$('dashboardStats');stats.replaceChildren();for(const [key,n] of [['statToday',todayRows.length],['statOpen',slots.filter(s=>s.starts_at>now&&slotState(s)==='available').length],['statBooked',active.filter(a=>a.starts_at>now).length],['statCancelled',appointments.filter(a=>a.status==='cancelled').length]]){const item=make('div',undefined,'stat');item.append(make('span',t(key)),make('strong',String(n)));stats.append(item);}
+ const active=appointments.filter(a=>a.status==='booked'||a.status==='no_show'),todayRows=active.filter(a=>dateKey(a.starts_at)===today).sort((a,b)=>a.starts_at-b.starts_at);
+ const stats=$('dashboardStats');stats.replaceChildren();for(const [key,n] of [['statToday',todayRows.length],['statOpen',slots.filter(s=>s.starts_at>now&&slotState(s)==='available').length],['statBooked',active.filter(a=>a.starts_at>now).length],['statCancelled',appointments.filter(a=>a.status==='cancelled').length],['statNoShow',appointments.filter(a=>a.status==='no_show').length]]){const item=make('div',undefined,'stat');item.append(make('span',t(key)),make('strong',String(n)));stats.append(item);}
  const daily=$('todayList');daily.replaceChildren();for(const a of todayRows){const e=make('div',undefined,'today-entry');e.append(make('strong',desc(a)),make('span',a.email));daily.append(e);}if(!daily.children.length)empty(daily);
  const start=calendarView==='month'?weekFirst(monthFirst(calendarAnchor)):weekFirst(calendarAnchor),end=calendarView==='month'?shiftMonth(calendarAnchor,1):shiftDay(start,7);
  $('calendarTitle').textContent=calendarView==='month'?dayFormat(calendarAnchor,{month:'long',year:'numeric'}):dayFormat(start,{dateStyle:'medium'})+' – '+dayFormat(shiftDay(end,-1),{dateStyle:'medium'});

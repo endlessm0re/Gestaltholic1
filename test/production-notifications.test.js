@@ -11,7 +11,7 @@ const enc=new TextEncoder();
 const hash=async value=>Buffer.from(await crypto.subtle.digest('SHA-256',enc.encode(value))).toString('hex');
 function fixture(){
  const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
- for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls'])
+ for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules'])
   sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
  const DB={
   prepare(query){return {bind(...args){return {
@@ -36,7 +36,8 @@ async function customer(sql,email='customer@gestaltholic.com'){
 async function request(env,user,path,data){
  const headers=new Headers({Cookie:`__Host-gest_session=${user.token}`,'CF-Connecting-IP':'198.51.100.45'});
  if(data!==undefined){headers.set('Origin',origin);headers.set('Content-Type','application/json');}
- return bookingRoutes(new Request(origin+path,{method:data===undefined?'GET':'POST',headers,body:data===undefined?undefined:JSON.stringify(data)}),env);
+ const payload=path==='/api/booking/create'&&data&&!Object.hasOwn(data,'confirm_adult')?{...data,confirm_adult:true}:data;
+ return bookingRoutes(new Request(origin+path,{method:data===undefined?'GET':'POST',headers,body:data===undefined?undefined:JSON.stringify(payload)}),env);
 }
 function newSlot(sql,id,startsAt){
  sql.prepare(`INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,is_open,modality,format)
@@ -66,7 +67,7 @@ test('production outbox scheduler remains inert unless every production gate is 
  assert.equal(calls,0);
 });
 
-test('production notifications fail closed until schema version 10 is present',async()=>{
+test('production notifications fail closed until schema version 12 is present',async()=>{
  const {sql,env}=fixture();
  sql.prepare("UPDATE app_metadata SET value='9' WHERE key='schema_version'").run();
  await assert.rejects(processProductionNotifications(emailEnabled(env),Math.floor(Date.now()/1000),async()=>{

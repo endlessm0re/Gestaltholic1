@@ -16,6 +16,7 @@
 // 1. SITE CONFIGURATION (Contacts, Prices, Cloud Sync)
 // --------------------------------------------------------------------------
 const DEFAULT_CONFIG = {
+  pricingVersion: 2,
   phoneDisplay: '599 011 009',
   phoneFull: '+995 599 01 10 09',
   phoneRaw: '+995599011009',
@@ -28,8 +29,8 @@ const DEFAULT_CONFIG = {
   adminPin: '1234',
   cloudSyncUrl: '', // Optional Firebase/Supabase REST endpoint for global syncing
   prices: {
-    individual: '120',
-    couples: '180',
+    individual: '75',
+    couples: '130',
     group: '60',
     currency: '₾'
   }
@@ -48,7 +49,11 @@ function loadSiteConfig() {
         for (const key of Object.keys(DEFAULT_CONFIG)) {
           if (Object.hasOwn(parsed, key)) merged[key] = parsed[key];
         }
-        merged.prices = Object.assign({}, DEFAULT_CONFIG.prices, parsed.prices || {});
+        merged.prices = Object.assign(
+          {},
+          DEFAULT_CONFIG.prices,
+          parsed.pricingVersion === DEFAULT_CONFIG.pricingVersion ? parsed.prices || {} : {}
+        );
         return merged;
       }
     }

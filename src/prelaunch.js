@@ -34,9 +34,68 @@ const copy={
 const css=`*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#342a24;font:17px/1.7 system-ui,sans-serif}header,main,footer{max-width:880px;margin:auto;padding:24px clamp(18px,5vw,50px)}header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font:28px Georgia,serif;color:#3c5944;text-decoration:none}nav{display:flex;gap:12px;flex-wrap:wrap}a{color:#365c44;text-underline-offset:3px;overflow-wrap:anywhere}a:focus-visible{outline:3px solid #ad643e;outline-offset:4px}.langs a{padding:6px 10px;border:1px solid #dad4c8;border-radius:8px;text-decoration:none}.langs a[aria-current]{background:#e2e9dc;font-weight:bold}main{background:#faf6ef;border:1px solid #e1d8cb;border-radius:22px}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.3}h1{font-size:clamp(30px,6vw,48px);margin:12px 0 20px}h2{font-size:24px;margin-top:30px}.eyebrow{color:#46624b;font-size:14px;font-weight:700;letter-spacing:.06em}.notice{padding:12px;background:#fff1cc;border-radius:8px}footer{font-size:15px;color:#63594e}section{border-top:1px solid #e1d8cb}li{margin:6px 0}@media(max-width:920px){main{margin:0 12px}}`;
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const prelaunchPaths=new Map([['/','home'],['/privacy','privacy'],['/terms','terms']]);
+const updatedPrivacySections={
+ en:copy.en.privacySections.map(([title,text],index)=>[
+  title,index===0?'This notice concerns the Gestaltholic website and its planned account and appointment services, not the confidentiality or recordkeeping arrangements of therapy itself. The practice is operated by Nata Mamuladze. Official business and privacy contact: gestaltholic@gmail.com.':
+   index===2?text+' Services are exclusively for clients aged 18 or older. Booking requires a yes/no adult-eligibility confirmation; the service does not request or record a date of birth or identity document.':
+   index===7?text.replace('safeguards for minors and health-related data','safeguards for health-related data'):text
+ ]),
+ ka:copy.ka.privacySections.map(([title,text],index)=>[
+  title,index===0?'ეს შეტყობინება ეხება Gestaltholic-ის ვებგვერდს და ანგარიშისა და დაჯავშნის დაგეგმილ სერვისებს, არა უშუალოდ თერაპიის კონფიდენციალურობის ან ჩანაწერების წარმოების წესებს. პრაქტიკას მართავს ნატა მამულაძე. ოფიციალური ბიზნესისა და კონფიდენციალურობის საკონტაქტო მისამართია gestaltholic@gmail.com.':
+   index===2?text+' მომსახურება განკუთვნილია მხოლოდ 18 წლის ან უფროსი ასაკის კლიენტებისთვის. დაჯავშნისას საჭიროა სრულწლოვანების დიახ/არა დადასტურება; დაბადების თარიღი ან პირადობის დამადასტურებელი დოკუმენტი არ მოითხოვება და არ ინახება.':
+   index===7?text.replace('არასრულწლოვანთა და ჯანმრთელობის მონაცემების დაცვის გარანტიები','ჯანმრთელობის მონაცემების დაცვის გარანტიები'):text
+ ]),
+ ru:copy.ru.privacySections.map(([title,text],index)=>[
+  title,index===0?'Это уведомление касается сайта Gestaltholic и планируемых сервисов аккаунта и записи, а не правил конфиденциальности или ведения записей самой терапии. Практикой управляет Ната Мамуладзе. Официальный деловой контакт и контакт по вопросам конфиденциальности: gestaltholic@gmail.com.':
+   index===2?text+' Услуги предназначены исключительно для клиентов от 18 лет. При записи требуется подтвердить совершеннолетие ответом да/нет; дата рождения и документ, удостоверяющий личность, не запрашиваются и не сохраняются.':
+   index===7?text.replace('гарантии защиты данных несовершеннолетних и данных о здоровье','гарантии защиты данных о здоровье'):text
+ ])
+};
+const updatedTermsSections={
+ en:copy.en.termsSections.map(([title,text],index)=>[
+  title,index===1?'Accounts, bookings, reminders and payments are not available to the public yet. Any appointment services are exclusively for clients aged 18 or older. A test booking is not a real appointment. Do not enter real client information into test pages.':
+   index===2?'Confirmed session prices are: individual session — 75 GEL; couples session — 130 GEL; group session — 60 GEL. Whether the group price is per person or for the group is not yet confirmed and must be clarified before group booking. Cancellations require at least 24 hours’ advance notice. Clients who do not attend their appointments are required to pay for the appointment. No automatic charge is made through this website. Rescheduling deadlines, late-cancellation charges, refunds and payment methods remain to be confirmed before booking.':
+   index===4?'The practice is operated by Nata Mamuladze. For business and privacy questions, contact gestaltholic@gmail.com. These draft terms require owner and Georgian legal counsel approval before the appointment service is enabled.':text
+ ]),
+ ka:copy.ka.termsSections.map(([title,text],index)=>[
+  title,index===1?'ანგარიშები, ჯავშნები, შეხსენებები და გადახდები საჯაროდ ჯერ მიუწვდომელია. შეხვედრის მომსახურება განკუთვნილია მხოლოდ 18 წლის ან უფროსი ასაკის კლიენტებისთვის. საცდელი ჯავშანი რეალურ შეხვედრას არ ადასტურებს. საცდელ გვერდებზე არ შეიტანოთ რეალური კლიენტის ინფორმაცია.':
+   index===2?'დადასტურებული სესიის ფასებია: ინდივიდუალური სესია — 75 ლარი; წყვილის სესია — 130 ლარი; ჯგუფური სესია — 60 ლარი. ჯგუფური ფასის საფუძველი — ერთ ადამიანზეა თუ ჯგუფზე — ჯერ დაზუსტებული არ არის და ჯგუფის დაჯავშნამდე უნდა დაზუსტდეს. გაუქმება საჭიროა შეხვედრამდე არანაკლებ 24 საათით ადრე. ვინც შეხვედრას არ დაესწრება, ვალდებულია გადაიხადოს შეხვედრის საფასური. ამ ვებგვერდით ავტომატური ჩამოჭრა არ ხდება. გადატანის ვადები, გვიანი გაუქმების საფასური, თანხის დაბრუნება და გადახდის მეთოდები დაჯავშნამდე დასაზუსტებელია.':
+   index===4?'პრაქტიკას მართავს ნატა მამულაძე. ბიზნესისა და კონფიდენციალურობის საკითხებზე დაგვიკავშირდით: gestaltholic@gmail.com. ეს პირობების პროექტი დაჯავშნის სერვისის ამოქმედებამდე საჭიროებს მფლობელისა და ქართველი იურისტის დამტკიცებას.':text
+ ]),
+ ru:copy.ru.termsSections.map(([title,text],index)=>[
+  title,index===1?'Аккаунты, запись, напоминания и платежи пока недоступны широкой публике. Услуги предоставляются исключительно клиентам от 18 лет. Тестовая запись не является реальной встречей. Не вводите реальные данные клиентов на тестовых страницах.':
+   index===2?'Подтверждённые цены за сессию: индивидуальная — 75 GEL; парная — 130 GEL; групповая — 60 GEL. Основа групповой цены — за человека или за группу — пока не подтверждена и должна быть уточнена до записи в группу. Отмена должна быть произведена не менее чем за 24 часа до встречи. Клиенты, не пришедшие на встречу, обязаны оплатить её. Автоматическое списание средств через этот сайт не производится. Сроки переноса, плата за позднюю отмену, возврат средств и способы оплаты необходимо уточнить до записи.':
+   index===4?'Практикой управляет Ната Мамуладзе. По деловым вопросам и вопросам конфиденциальности обращайтесь на gestaltholic@gmail.com. Этот проект условий требует одобрения владельца практики и грузинского юриста до включения записи.':text
+ ])
+};
+const privacySectionsV3={
+ en:updatedPrivacySections.en.map(([title,text],index)=>[
+  title,index===2?text+' Appointment records also include attendance outcomes and whether a full session fee is payable after a late cancellation or no-show, including the amount payable. Group booking records do not reveal other participants’ identities.':text
+ ]),
+ ka:updatedPrivacySections.ka.map(([title,text],index)=>[
+  title,index===2?text+' ჯავშნის ჩანაწერები ასევე მოიცავს შეხვედრაზე დასწრების სტატუსს და გვიანი გაუქმების ან გამოუცხადებლობის გამო გადასახდელი სრული სესიის საფასურის არსებობასა და ოდენობას. ჯგუფური ჯავშნის ჩანაწერი სხვა მონაწილეების ვინაობას არ ამჟღავნებს.':text
+ ]),
+ ru:updatedPrivacySections.ru.map(([title,text],index)=>[
+  title,index===2?text+' Записи о встречах также содержат сведения о посещении и о том, подлежит ли оплате полная стоимость сессии из-за поздней отмены или неявки, включая сумму. Запись на групповую сессию не раскрывает личности других участников.':text
+ ])
+};
+const termsSectionsV3={
+ en:updatedTermsSections.en.map(([title,text],index)=>[
+  title,index===2?'Confirmed session prices are: individual — 75 GEL; couples — 130 GEL; group — 60 GEL per participant. Group sessions accommodate 5–8 participants, with a minimum group size of 5 and a maximum of 8. No rule is specified for a group that does not reach five participants. Cancellations require at least 24 hours’ advance notice. Cancelling less than 24 hours before a session makes the full session fee payable. Clients who do not attend must pay the full session fee. Rescheduling must be requested at least 24 hours before the session. The website records amounts payable but does not charge automatically. Payment methods and refund rules have not been specified and require confirmation.':
+   index===1?'Accounts, bookings, reminders and payments are not available to the public yet. Any appointment services are exclusively for clients aged 18 or older. Group sessions accommodate 5–8 participants. A test booking is not a real appointment. Do not enter real client information into test pages.':text
+ ]),
+ ka:updatedTermsSections.ka.map(([title,text],index)=>[
+  title,index===2?'დადასტურებული სესიის ფასებია: ინდივიდუალური — 75 ლარი; წყვილის — 130 ლარი; ჯგუფური — 60 ლარი თითო მონაწილეზე. ჯგუფში მონაწილეობს 5–8 ადამიანი; მინიმალური რაოდენობაა 5, მაქსიმალური — 8. არ არის განსაზღვრული წესი იმ ჯგუფისთვის, რომელიც ხუთ მონაწილეს ვერ შეაგროვებს. გაუქმება საჭიროა შეხვედრამდე არანაკლებ 24 საათით ადრე. შეხვედრამდე 24 საათზე ნაკლებ დროში გაუქმებისას გადასახდელია სესიის სრული საფასური. გამოუცხადებლობისას გადასახდელია სესიის სრული საფასური. შეხვედრის სხვა დროზე გადატანა უნდა მოითხოვოთ შეხვედრამდე არანაკლებ 24 საათით ადრე. ვებგვერდი აღრიცხავს გადასახდელ თანხას, მაგრამ ავტომატურად არ ჩამოჭრის მას. გადახდის მეთოდები და თანხის დაბრუნების წესები განსაზღვრული არ არის და დასადასტურებელია.':
+   index===1?'ანგარიშები, ჯავშნები, შეხსენებები და გადახდები საჯაროდ ჯერ მიუწვდომელია. შეხვედრის მომსახურება განკუთვნილია მხოლოდ 18 წლის ან უფროსი ასაკის კლიენტებისთვის. ჯგუფში მონაწილეობს 5–8 ადამიანი. საცდელი ჯავშანი რეალურ შეხვედრას არ ადასტურებს. საცდელ გვერდებზე არ შეიტანოთ რეალური კლიენტის ინფორმაცია.':text
+ ]),
+ ru:updatedTermsSections.ru.map(([title,text],index)=>[
+  title,index===2?'Подтверждённые цены за сессию: индивидуальная — 75 GEL; парная — 130 GEL; групповая — 60 GEL за участника. В группе участвуют 5–8 человек; минимальный размер группы — 5, максимальный — 8. Правило для группы, в которой не набралось пять участников, не установлено. Отмена требуется не менее чем за 24 часа до встречи. При отмене менее чем за 24 часа до встречи подлежит оплате полная стоимость сессии. При неявке клиент обязан оплатить полную стоимость сессии. Перенос необходимо запросить не менее чем за 24 часа до встречи. Сайт фиксирует суммы к оплате, но не списывает средства автоматически. Способы оплаты и правила возврата не определены и требуют подтверждения.':
+   index===1?'Аккаунты, запись, напоминания и платежи пока недоступны широкой публике. Услуги предоставляются исключительно клиентам от 18 лет. В группе участвуют 5–8 человек. Тестовая запись не является реальной встречей. Не вводите реальные данные клиентов на тестовых страницах.':text
+ ])
+};
 export const LEGAL_DOCUMENT_VERSIONS=Object.freeze({
- privacy:'privacy-draft-v1',
- terms:'booking-terms-draft-v1'
+ privacy:'privacy-draft-v3',
+ terms:'booking-terms-draft-v3'
 });
 export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
  privacy:Object.freeze({
@@ -44,6 +103,16 @@ export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
    ka:copy.ka.privacySections,
    en:copy.en.privacySections,
    ru:copy.ru.privacySections
+  }),
+  'privacy-draft-v2':Object.freeze({
+   ka:updatedPrivacySections.ka,
+   en:updatedPrivacySections.en,
+   ru:updatedPrivacySections.ru
+  }),
+  'privacy-draft-v3':Object.freeze({
+   ka:privacySectionsV3.ka,
+   en:privacySectionsV3.en,
+   ru:privacySectionsV3.ru
   })
  }),
  terms:Object.freeze({
@@ -51,6 +120,16 @@ export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
    ka:copy.ka.termsSections,
    en:copy.en.termsSections,
    ru:copy.ru.termsSections
+  }),
+  'booking-terms-draft-v2':Object.freeze({
+   ka:updatedTermsSections.ka,
+   en:updatedTermsSections.en,
+   ru:updatedTermsSections.ru
+  }),
+  'booking-terms-draft-v3':Object.freeze({
+   ka:termsSectionsV3.ka,
+   en:termsSectionsV3.en,
+   ru:termsSectionsV3.ru
   })
  })
 });
@@ -68,6 +147,16 @@ export const LEGAL_DOCUMENT_ARCHIVE_HASHES=Object.freeze({
    ka:'0e52b5dc8843566d5c47f1499d012a3868d6b1a23b34223401dd7138703ea771',
    en:'cedbad53a5bc066455459e995569496d711b9f40f29c349561e97c0fe621a663',
    ru:'671a8a6f6dffc0513e4c6a091010e9694c7b8a8ced5efa9ff16546a2a2ff5f2f'
+  }),
+  'privacy-draft-v2':Object.freeze({
+   ka:'3a0a26e4fc8bfee91f6f0196c6ea8b7b413a1beb2683207e984addd5d56bd8dc',
+   en:'ad66c82acd17cd05ddb799e5057d44aa40ac2d038947e8cff16815fc98a83684',
+   ru:'ec984dc6292cd35f10e52b8dd735db886967795355564d25624ea23bade2a9d2'
+  }),
+  'privacy-draft-v3':Object.freeze({
+   ka:'f14362a2fc55609894f73860549bf92d90ec1faf32024afe2f0cb4f0e48628e2',
+   en:'4e63c42a948c1cc1efbcd474e1d2990e3cf1fd2d246385e602b435f6cc24dd48',
+   ru:'4c729d568b144d40ae946f9e01b0bd82d554f7d4801b377d7df74d60f7256e6e'
   })
  }),
  terms:Object.freeze({
@@ -75,6 +164,16 @@ export const LEGAL_DOCUMENT_ARCHIVE_HASHES=Object.freeze({
    ka:'2eae87ed4136fb036c8ca77a6972e1da56fac5add4f37ddae668a85a475c5a23',
    en:'1609b1cc6b37fcddac310474903effc8c8e8a6bcc58895b4d14ea33aca09121d',
    ru:'064115138e46cf3df09590ca54bc6a207334fbdfcd4e6c5d76b92d24e4255854'
+  }),
+  'booking-terms-draft-v2':Object.freeze({
+   ka:'6bb0b91eda9494974d3cd1081523ca47014ff26a17f1811b936e176e343bbe0d',
+   en:'8b2c906fd9f79e6037387bfe108763239247757284f8d1a8f7b3869a85eafc42',
+   ru:'eb5d03a732c41a1ad2f8d28941973ef490758ff273fef8cdf6ff837558556e18'
+  }),
+  'booking-terms-draft-v3':Object.freeze({
+   ka:'6f551fbe7fe404abef8162cee1e366a608c28b9ccafdac0a5a213a08fbac637c',
+   en:'3f1e8be0f9a664ac443b78e79b23cba44890e10c45ca39993ae054855107d46f',
+   ru:'466282b23caa98783a6182b682f283c3c879250c0745ab8304568b885e0b1f06'
   })
  })
 });

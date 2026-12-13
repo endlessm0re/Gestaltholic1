@@ -39,7 +39,10 @@ async function exportData(request,e,admin){
  const at=now();
  const results=await e.DB.batch([
   query(e,'SELECT subject,created_at AS linked_at FROM auth_google WHERE user_id=?',account.id),
-  query(e,`SELECT a.id,a.status,a.created_at,a.updated_at,s.starts_at,s.ends_at,s.session_language,s.modality,s.format,
+  query(e,`SELECT a.id,CASE WHEN a.no_show_at IS NOT NULL THEN 'no_show' ELSE a.status END AS status,
+    a.created_at,a.updated_at,s.starts_at,s.ends_at,s.session_language,
+    CASE WHEN s.is_group=1 THEN 'group' ELSE s.modality END AS modality,s.format,
+    a.fee_payable_gel,a.fee_payable_reason,a.no_show_at,
     t.terms_version AS accepted_terms_version,t.privacy_version AS accepted_privacy_version,
     t.language AS accepted_terms_language,t.terms_content_sha256 AS accepted_terms_sha256,
     t.privacy_content_sha256 AS accepted_privacy_sha256,t.accepted_at AS terms_accepted_at

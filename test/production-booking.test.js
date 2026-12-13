@@ -11,7 +11,7 @@ const enc=new TextEncoder();
 const hash=async value=>Buffer.from(await crypto.subtle.digest('SHA-256',enc.encode(value))).toString('hex');
 function fixture(){
  const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
- for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls'])sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
+ for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules'])sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
  const DB={
   prepare(query){return {bind(...args){return {
    first:async()=>sql.prepare(query).get(...args)||null,
@@ -34,11 +34,12 @@ function client(env,user=null,ip='198.51.100.10'){
   const headers=new Headers({'CF-Connecting-IP':options.ip||ip});
   if(user)headers.set('Cookie',`__Host-gest_session=${user.token}`);
   if(data!==undefined){headers.set('Origin',options.origin||origin);headers.set('Content-Type',options.contentType||'application/json');}
-  const response=await worker.fetch(new Request(origin+path,{method:data===undefined?'GET':'POST',headers,body:data===undefined?undefined:JSON.stringify(data)}),env);
+  const payload=path==='/api/booking/create'&&data&&!Object.hasOwn(data,'confirm_adult')&&!options.omitAdultConfirmation?{...data,confirm_adult:true}:data;
+  const response=await worker.fetch(new Request(origin+path,{method:data===undefined?'GET':'POST',headers,body:data===undefined?undefined:JSON.stringify(payload)}),env);
   return response;
  };
 }
-const future=()=>Math.ceil((Date.now()/1000+3600)/900)*900;
+const future=()=>Math.ceil((Date.now()/1000+86400+3600)/900)*900;
 function slot(sql,id,startsAt,extra={}){sql.prepare('INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,is_open,modality,format) VALUES(?,?,?,?,1,?,?)').run(id,startsAt,startsAt+3600,extra.session_language||'ka',extra.modality||'individual',extra.format||'online');}
 function adminRequest(user,path,data,identity){
  return bookingRoutes(new Request(origin+path,{method:'POST',headers:{Cookie:`__Host-gest_session=${user.token}`,Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'203.0.113.90'},body:JSON.stringify(data)}),user.env,identity);
@@ -60,7 +61,7 @@ test('administrator booking surfaces remain gated even when Phase 1 admin auth i
  }
 });
 
-test('production booking APIs fail closed until schema version 10 is present',async()=>{
+test('production booking APIs fail closed until schema version 12 is present',async()=>{
  const {env,sql}=fixture();sql.prepare("UPDATE app_metadata SET value='9' WHERE key='schema_version'").run();
  assert.equal((await client(env)('/api/booking/slots')).status,503);
 });
@@ -89,6 +90,8 @@ test('production customer bookings confirm automatically and keep records privat
  assert.equal((await adminClient('/api/booking/mine')).status,403);
  assert.equal((await anonymous('/api/booking/mine')).status,401);
  assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:false})).status,400);
+ assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en'},{omitAdultConfirmation:true})).status,400);
+ assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en',confirm_adult:false})).status,400);
  assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en',notes:'sensitive'})).status,400);
  assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en',terms_version:'customer-chosen'})).status,400);
  assert.equal((await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en'},{origin:'https://attacker.example'})).status,403);
@@ -96,10 +99,10 @@ test('production customer bookings confirm automatically and keep records privat
  const created=await customerA('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'en'});
  assert.equal(created.status,201);const booking=await created.json();
  assert.equal(booking.status,'booked');assert.equal(booking.confirmed,true);
- const stored=sql.prepare('SELECT status,customer_terms_version FROM appointments WHERE id=?').get(booking.id);
- assert.equal(stored.status,'booked');assert.equal(stored.customer_terms_version,'production-v1');
+ const stored=sql.prepare('SELECT status,customer_terms_version,adult_eligibility_confirmed_at FROM appointments WHERE id=?').get(booking.id);
+ assert.equal(stored.status,'booked');assert.equal(stored.customer_terms_version,'production-v1');assert.ok(stored.adult_eligibility_confirmed_at>0);
  const terms=sql.prepare('SELECT terms_version,privacy_version,language,terms_content_sha256,privacy_content_sha256,accepted_at FROM appointment_document_acceptances WHERE appointment_id=?').get(booking.id);
- assert.equal(terms.terms_version,'booking-terms-draft-v1');assert.equal(terms.privacy_version,'privacy-draft-v1');assert.equal(terms.language,'en');
+ assert.equal(terms.terms_version,'booking-terms-draft-v3');assert.equal(terms.privacy_version,'privacy-draft-v3');assert.equal(terms.language,'en');
  assert.equal(terms.terms_content_sha256,await hash(legalDocumentContent('terms','en')));
  assert.equal(terms.privacy_content_sha256,await hash(legalDocumentContent('privacy','en')));assert.ok(terms.accepted_at>0);
  for(const [document,version,sha256] of [
@@ -121,6 +124,7 @@ test('production customer bookings confirm automatically and keep records privat
  assert.equal((await customerA('/api/booking/reschedule',{appointment_id:booking.id,slot_id:'wrong-service'})).status,409);
  assert.equal((await customerA('/api/booking/reschedule',{appointment_id:booking.id,slot_id:'slot-two'})).status,200);
  assert.equal((await (await customerA('/api/booking/mine')).json()).appointments[0].slot_id,'slot-two');
+ sql.exec('DELETE FROM auth_limits');
  assert.equal((await customerA('/api/booking/cancel',{appointment_id:booking.id})).status,200);
  assert.equal((await customerA('/api/booking/cancel',{appointment_id:booking.id})).status,409);
  const reopened=await customerB('/api/booking/create',{slot_id:'slot-one',accept_terms:true,terms_language:'ka'});

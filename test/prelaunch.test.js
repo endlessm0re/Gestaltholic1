@@ -27,6 +27,17 @@ test('privacy and booking terms publish explicit language-specific draft version
  }
  assert.notEqual(legalDocumentContent('terms','ka'),legalDocumentContent('terms','ru'));
 });
+test('draft legal terms include confirmed prices, age and attendance policies without inventing unresolved terms',()=>{
+ const expected={
+  ka:[/ნატა მამულაძე/,/ინდივიდუალური სესია — 75 ლარი/,/წყვილის სესია — 130 ლარი/,/ჯგუფური სესია — 60 ლარი/,/18 წლის ან უფროსი/,/არანაკლებ 24 საათით ადრე/,/ვალდებულია გადაიხადოს/,/გადატანის ვადები/,/გადახდის მეთოდები/],
+  en:[/Nata Mamuladze/,/individual session — 75 GEL/,/couples session — 130 GEL/,/group session — 60 GEL/,/aged 18 or older/,/at least 24 hours’ advance notice/,/required to pay/,/Rescheduling deadlines/,/payment methods/],
+  ru:[/Ната Мамуладзе/,/индивидуальная — 75 GEL/,/парная — 130 GEL/,/групповая — 60 GEL/,/от 18 лет/,/не менее чем за 24 часа/,/обязаны оплатить/,/Сроки переноса/,/способы оплаты/]
+ };
+ for(const [language,patterns] of Object.entries(expected)){
+  const content=legalDocumentContent('terms',language,'booking-terms-draft-v2');
+  for(const pattern of patterns)assert.match(content,pattern,`${language}: ${pattern}`);
+ }
+});
 test('immutable legal archives retrieve exact versioned content by accepted hash in all languages',async()=>{
  for(const [document,versions] of Object.entries(LEGAL_DOCUMENT_ARCHIVE)){
   for(const [version,languages] of Object.entries(versions)){
@@ -67,7 +78,7 @@ test('legal archive refuses unknown versions, mismatched hashes, and in-memory o
  params.set('sha256',LEGAL_DOCUMENT_ARCHIVE_HASHES.privacy['privacy-draft-v1'].en);
  assert.equal((await worker.fetch(req(origins[0],`/api/legal-document?${params}`),closed)).status,404);
  assert.throws(()=>{LEGAL_DOCUMENT_ARCHIVE.privacy['privacy-draft-v1'].en[0][1]='overwritten';},TypeError);
- assert.equal(await sha256(legalDocumentContent('privacy','en')),LEGAL_DOCUMENT_ARCHIVE_HASHES.privacy['privacy-draft-v1'].en);
+ assert.equal(await sha256(legalDocumentContent('privacy','en','privacy-draft-v1')),LEGAL_DOCUMENT_ARCHIVE_HASHES.privacy['privacy-draft-v1'].en);
 });
 test('prelaunch pages refuse writes and HEAD has no body',async()=>{for(const path of ['/','/privacy','/terms']){const r=await worker.fetch(req(origins[0],path,'POST'),env);assert.equal(r.status,405);assert.equal(r.headers.get('allow'),'GET, HEAD');const h=await worker.fetch(req(origins[0],path,'HEAD'),env);assert.equal(h.status,200);assert.equal(await h.text(),'');}});
 test('publication never unlocks old assets, demo, customer APIs, administrator APIs or other origins',async()=>{for(const origin of origins){for(const path of ['/account/','/booking','/booking.html','/index.html','/policies.html','/booking.js','/admin-dashboard.js','/api/auth/google/start','/api/auth/google/callback','/api/booking/slots','/privacy/extra','/terms/extra','/prelaunch','/privacy%2f','/Privacy','/booking-server.js'])assert.equal((await worker.fetch(req(origin,path),env)).status,503,path);for(const path of ['/admin/','/api/admin/access-check','/api/booking/admin/create-range'])assert.equal((await worker.fetch(req(origin,path),env)).status,503,path);}for(const origin of ['https://another.example','http://gestaltholic.com'])assert.equal((await worker.fetch(req(origin,'/privacy'),env)).status,503);assert.equal((await worker.fetch(req(origins[0],'/privacy'),{...env,ENVIRONMENT:'local'})).status,503);});

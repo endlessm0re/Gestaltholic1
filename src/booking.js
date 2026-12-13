@@ -12,10 +12,16 @@ const fail=(error,status=400)=>response({error},status);
 const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9-]{1,80}$/.test(x);
 const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isSafeInteger(Date.parse(x+'T00:00:00Z'))&&new Date(Date.parse(x+'T00:00:00Z')).toISOString().slice(0,10)===x;
 const dayStart=x=>Date.parse(x+'T00:00:00+04:00')/1000;
-const fields='s.id,s.starts_at,s.ends_at,s.session_language,s.modality,s.format';
+const serviceType="CASE WHEN s.is_group=1 THEN 'group' ELSE s.modality END";
+const participantCount="(SELECT COUNT(*) FROM appointments a WHERE a.slot_id=s.id AND a.status='booked')";
+const fields=`s.id,s.starts_at,s.ends_at,s.session_language,${serviceType} AS modality,s.format,
+ CASE WHEN s.is_group=1 THEN 8 ELSE 1 END AS capacity,${participantCount} AS participant_count`;
 const isNotBlocked=`NOT EXISTS (SELECT 1 FROM appointment_date_blocks d WHERE d.blocked_date=date(s.starts_at,'unixepoch','+4 hours'))`;
-const available=`s.is_open=1 AND ${isNotBlocked} AND s.starts_at>? AND s.starts_at<=? AND NOT EXISTS (SELECT 1 FROM appointments a JOIN appointment_slots t ON t.id=a.slot_id WHERE a.status='booked' AND t.starts_at<s.ends_at AND t.ends_at>s.starts_at)`;
-const detail=`a.id,a.status,a.created_at,a.updated_at,s.id AS slot_id,s.starts_at,s.ends_at,s.session_language,s.modality,s.format`;
+const available=`s.is_open=1 AND ${isNotBlocked} AND s.starts_at>? AND s.starts_at<=? AND ((s.is_group=1 AND ${participantCount}<8) OR (s.is_group=0 AND NOT EXISTS (SELECT 1 FROM appointments a JOIN appointment_slots t ON t.id=a.slot_id WHERE a.status='booked' AND t.starts_at<s.ends_at AND t.ends_at>s.starts_at)))`;
+const detail=`a.id,CASE WHEN a.no_show_at IS NOT NULL THEN 'no_show' ELSE a.status END AS status,
+ a.created_at,a.updated_at,s.id AS slot_id,s.starts_at,s.ends_at,s.session_language,
+ ${serviceType} AS modality,s.format,CASE WHEN s.is_group=1 THEN 8 ELSE 1 END AS capacity,
+ ${participantCount} AS participant_count,a.fee_payable_gel,a.fee_payable_reason,a.no_show_at`;
 const adminSlots=`SELECT ${fields},s.is_open,EXISTS(SELECT 1 FROM appointments a WHERE a.slot_id=s.id AND a.status='booked') AS booked,EXISTS(SELECT 1 FROM appointment_date_blocks d WHERE d.blocked_date=date(s.starts_at,'unixepoch','+4 hours')) AS is_blocked FROM appointment_slots s`;
 const adminAppointments=`SELECT * FROM (
  SELECT ${detail},u.email FROM appointments a JOIN appointment_slots s ON s.id=a.slot_id JOIN auth_users u ON u.id=a.user_id
@@ -38,7 +44,7 @@ export async function bookingRoutes(r,e,accessIdentity=null){
  const t=now();
  try{
   if(production&&!await allowBookingRate(e,r,'requests',null,120,60))return fail('rate_limited',429);
-  if(production&&(await query(e,"SELECT value FROM app_metadata WHERE key='schema_version'").first())?.value!=='10')return fail('unavailable',503);
+  if(production&&(await query(e,"SELECT value FROM app_metadata WHERE key='schema_version'").first())?.value!=='12')return fail('unavailable',503);
   if((local||production)&&p==='/api/booking/slots'&&r.method==='GET')return response({slots:await all(e,`SELECT ${fields} FROM appointment_slots s WHERE ${available} ORDER BY s.starts_at LIMIT 1000`,t,t+horizon)});
   if((local||production)&&p==='/api/booking/snapshot'&&r.method==='GET'){
    const user=await current(r,e);
@@ -122,31 +128,31 @@ export async function bookingRoutes(r,e,accessIdentity=null){
    return response({ok:true,blocked:b.blocked});
   }
   if(p==='/api/booking/admin/create-range'){
-   if(!exact(b,['starts_at','count','session_language','modality','format'])||!Number.isSafeInteger(b.starts_at)||!Number.isInteger(b.count)||b.count<1||b.count>12||b.starts_at<=t||b.starts_at+(b.count-1)*3600>t+horizon||b.starts_at%900!==0||!['ka','ru'].includes(b.session_language)||!['individual','couples'].includes(b.modality)||!['online','offline'].includes(b.format))return fail('invalid_slot');
+   if(!exact(b,['starts_at','count','session_language','modality','format'])||!Number.isSafeInteger(b.starts_at)||!Number.isInteger(b.count)||b.count<1||b.count>12||b.starts_at<=t||b.starts_at+(b.count-1)*3600>t+horizon||b.starts_at%900!==0||!['ka','ru'].includes(b.session_language)||!['individual','couples','group'].includes(b.modality)||!['online','offline'].includes(b.format))return fail('invalid_slot');
    // The entire range is one statement: any overlap aborts every insert. 72 parameters at most.
-   const args=[];for(let i=0;i<b.count;i++){const start=b.starts_at+i*3600;args.push(crypto.randomUUID(),start,start+3600,b.session_language,b.modality,b.format);}
-   await query(e,`INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,modality,format,is_open) VALUES ${Array(b.count).fill('(?,?,?,?,?,?,1)').join(',')}`, ...args).run();
+   const args=[];for(let i=0;i<b.count;i++){const start=b.starts_at+i*3600;args.push(crypto.randomUUID(),start,start+3600,b.session_language,b.modality==='group'?'individual':b.modality,b.format,Number(b.modality==='group'));}
+   await query(e,`INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,modality,format,is_group,is_open) VALUES ${Array(b.count).fill('(?,?,?,?,?,?,?,1)').join(',')}`, ...args).run();
    return response({count:b.count},201);
   }
   if(p==='/api/booking/admin/create-slot'){
-   if(!exact(b,['starts_at','session_language','modality','format'])||!Number.isSafeInteger(b.starts_at)||b.starts_at<=t||b.starts_at>t+horizon||b.starts_at%900!==0||!['ka','ru'].includes(b.session_language)||!['individual','couples'].includes(b.modality)||!['online','offline'].includes(b.format))return fail('invalid_slot');
+   if(!exact(b,['starts_at','session_language','modality','format'])||!Number.isSafeInteger(b.starts_at)||b.starts_at<=t||b.starts_at>t+horizon||b.starts_at%900!==0||!['ka','ru'].includes(b.session_language)||!['individual','couples','group'].includes(b.modality)||!['online','offline'].includes(b.format))return fail('invalid_slot');
    // Atomic insert; overlap trigger is the database-level backstop.
-   const id=crypto.randomUUID();   const row=await query(e,`INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,is_open,modality,format) SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM appointment_slots WHERE starts_at<? AND ends_at>?) RETURNING id`,id,b.starts_at,b.starts_at+3600,b.session_language,1,b.modality,b.format,b.starts_at+3600,b.starts_at).first();
+   const id=crypto.randomUUID();   const row=await query(e,`INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,is_open,modality,format,is_group) SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM appointment_slots WHERE starts_at<? AND ends_at>?) RETURNING id`,id,b.starts_at,b.starts_at+3600,b.session_language,1,b.modality==='group'?'individual':b.modality,b.format,Number(b.modality==='group'),b.starts_at+3600,b.starts_at).first();
    return row?response({id},201):fail('conflict',409);
   }
   if(p==='/api/booking/admin/slot-status'){
    if(!exact(b,['slot_id','is_open'])||!validId(b.slot_id)||typeof b.is_open!=='boolean')return fail('invalid_slot');
-   const row=await query(e,`UPDATE appointment_slots SET is_open=? WHERE id=? AND starts_at>? AND NOT EXISTS(SELECT 1 FROM appointments WHERE slot_id=appointment_slots.id AND status='booked') RETURNING id`,Number(b.is_open),b.slot_id,t).first();return row?response({ok:true}):fail('conflict',409);
+   const row=await query(e,`UPDATE appointment_slots SET is_open=? WHERE id=? AND starts_at>? AND (is_group=1 OR NOT EXISTS(SELECT 1 FROM appointments WHERE slot_id=appointment_slots.id AND status='booked')) RETURNING id`,Number(b.is_open),b.slot_id,t).first();return row?response({ok:true}):fail('conflict',409);
   }
   if(p==='/api/booking/create'){
    const valid=local
-    ?((exact(b,['slot_id','accept_test_terms'])||exact(b,['slot_id','accept_test_terms','notification_language']))&&(!('notification_language'in b)||['ka','en','ru'].includes(b.notification_language))&&b.accept_test_terms===true)
-    :(exact(b,['slot_id','accept_terms','terms_language'])&&b.accept_terms===true&&['ka','en','ru'].includes(b.terms_language));
+    ?((exact(b,['slot_id','accept_test_terms','confirm_adult'])||exact(b,['slot_id','accept_test_terms','notification_language','confirm_adult']))&&(!('notification_language'in b)||['ka','en','ru'].includes(b.notification_language))&&b.accept_test_terms===true&&b.confirm_adult===true)
+    :(exact(b,['slot_id','accept_terms','terms_language','confirm_adult'])&&b.accept_terms===true&&b.confirm_adult===true&&['ka','en','ru'].includes(b.terms_language));
    if(!valid||!validId(b.slot_id))return fail('invalid_booking');
    const id=crypto.randomUUID();
    let row;
    if(local){
-    row=await query(e,`INSERT INTO appointments(id,user_id,slot_id,created_at,updated_at,policy_version,notification_language) SELECT ?,?,s.id,?,?,'local-preview-v1',? FROM appointment_slots s WHERE s.id=? AND ${available} RETURNING id`,id,user.id,t,t,b.notification_language??'en',b.slot_id,t,t+horizon).first();
+    row=await query(e,`INSERT INTO appointments(id,user_id,slot_id,created_at,updated_at,policy_version,notification_language,adult_eligibility_confirmed_at) SELECT ?,?,s.id,?,?,'local-preview-v1',?,? FROM appointment_slots s WHERE s.id=? AND ${available} RETURNING id`,id,user.id,t,t,b.notification_language??'en',t,b.slot_id,t,t+horizon).first();
    }else{
     const hashDocument=async page=>{
      const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(legalDocumentContent(page,b.terms_language))));
@@ -154,7 +160,7 @@ export async function bookingRoutes(r,e,accessIdentity=null){
     };
     const termsHash=await hashDocument('terms'),privacyHash=await hashDocument('privacy');
     const statements=await e.DB.batch([
-     query(e,`INSERT INTO appointments(id,user_id,slot_id,created_at,updated_at,policy_version,customer_terms_version) SELECT ?,?,s.id,?,?,'local-preview-v1','production-v1' FROM appointment_slots s WHERE s.id=? AND ${available}`,id,user.id,t,t,b.slot_id,t,t+horizon),
+     query(e,`INSERT INTO appointments(id,user_id,slot_id,created_at,updated_at,policy_version,customer_terms_version,adult_eligibility_confirmed_at) SELECT ?,?,s.id,?,?,'local-preview-v1','production-v1',? FROM appointment_slots s WHERE s.id=? AND ${available}`,id,user.id,t,t,t,b.slot_id,t,t+horizon),
      query(e,`INSERT INTO appointment_document_acceptances(
        appointment_id,terms_version,privacy_version,language,terms_content_sha256,privacy_content_sha256,accepted_at
       ) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM appointments WHERE id=? AND user_id=? AND customer_terms_version='production-v1')`,
@@ -165,15 +171,37 @@ export async function bookingRoutes(r,e,accessIdentity=null){
    if(row&&local)await processDueNotifications(e,t);
    return row?response(local?{id}:{id,status:'booked',confirmed:true},201):fail('conflict',409);
   }
+  if(p==='/api/booking/admin/no-show'){
+   if(!exact(b,['appointment_id'])||!validId(b.appointment_id))return fail('invalid_booking');
+   const row=await query(e,`UPDATE appointments
+    SET no_show_at=?,fee_payable_reason='no_show',
+     fee_payable_gel=(SELECT CASE WHEN s.is_group=1 THEN 60 WHEN s.modality='couples' THEN 130 ELSE 75 END
+      FROM appointment_slots s WHERE s.id=appointments.slot_id)
+    WHERE id=? AND status='booked' AND no_show_at IS NULL
+     AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=appointments.slot_id AND s.ends_at<=?)
+    RETURNING id,fee_payable_gel`,t,b.appointment_id,t).first();
+   return row?response({ok:true,status:'no_show',fee_payable_gel:row.fee_payable_gel}):fail('conflict',409);
+  }
   if(p==='/api/booking/cancel'||p==='/api/booking/admin/cancel'){
    if(!exact(b,['appointment_id'])||!validId(b.appointment_id))return fail('invalid_booking');
-   const row=await query(e,`UPDATE appointments SET status='cancelled',updated_at=? WHERE id=? AND status='booked' AND ${admin?'1=1':'user_id=?'} AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=appointments.slot_id AND s.starts_at>?) RETURNING id`,t,b.appointment_id,...(admin?[]:[user.id]),t).first();if(row&&local)await processDueNotifications(e,t);return row?response({ok:true}):fail('conflict',409);
+   const row=await query(e,`UPDATE appointments SET status='cancelled',updated_at=?,
+    fee_payable_gel=(SELECT CASE WHEN s.starts_at-? < 86400
+      THEN CASE WHEN s.is_group=1 THEN 60 WHEN s.modality='couples' THEN 130 ELSE 75 END
+      ELSE NULL END FROM appointment_slots s WHERE s.id=appointments.slot_id),
+    fee_payable_reason=(SELECT CASE WHEN s.starts_at-? < 86400
+      THEN 'late_cancellation' ELSE NULL END FROM appointment_slots s WHERE s.id=appointments.slot_id)
+    WHERE id=? AND status='booked' AND no_show_at IS NULL AND ${admin?'1=1':'user_id=?'}
+     AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=appointments.slot_id AND s.starts_at>?)
+    RETURNING id,fee_payable_gel,fee_payable_reason`,
+    t,t,t,b.appointment_id,...(admin?[]:[user.id]),t).first();
+   if(row&&local)await processDueNotifications(e,t);
+   return row?response({ok:true,fee_payable_gel:row.fee_payable_gel,fee_payable_reason:row.fee_payable_reason}):fail('conflict',409);
   }
   if(p==='/api/booking/reschedule'||p==='/api/booking/admin/reschedule'){
    if(!exact(b,['appointment_id','slot_id'])||!validId(b.appointment_id)||!validId(b.slot_id))return fail('invalid_booking');
    const targetOwner=local?"substr(u.email,-13)='@example.test' AND u.disabled=0":"u.disabled=0 AND u.role='customer'";
-   const row=await query(e,`UPDATE appointments SET slot_id=?,updated_at=? WHERE id=? AND ${admin?`EXISTS(SELECT 1 FROM auth_users u WHERE u.id=appointments.user_id AND ${targetOwner})`:'user_id=?'} AND status='booked' AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND old.starts_at>?) AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=? AND ${available} AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND old.modality=s.modality AND old.format=s.format AND old.session_language=s.session_language)) RETURNING id`,b.slot_id,t,b.appointment_id,...(admin?[]:[user.id]),t,b.slot_id,t,t+horizon).first();if(row&&local)await processDueNotifications(e,t);return row?response({ok:true}):fail('conflict',409);
+   const row=await query(e,`UPDATE appointments SET slot_id=?,updated_at=? WHERE id=? AND ${admin?`EXISTS(SELECT 1 FROM auth_users u WHERE u.id=appointments.user_id AND ${targetOwner})`:'user_id=?'} AND status='booked' AND no_show_at IS NULL AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND old.starts_at>=?) AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=? AND ${available} AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND (CASE WHEN old.is_group=1 THEN 'group' ELSE old.modality END)=(CASE WHEN s.is_group=1 THEN 'group' ELSE s.modality END) AND old.format=s.format AND old.session_language=s.session_language)) RETURNING id`,b.slot_id,t,b.appointment_id,...(admin?[]:[user.id]),t+86400,b.slot_id,t,t+horizon).first();if(row&&local)await processDueNotifications(e,t);return row?response({ok:true}):fail('conflict',409);
   }
   return fail('not_found',404);
- }catch(err){if(/slot_overlap|appointment_overlap|blocked_date|UNIQUE constraint failed: appointments.slot_id/.test(String(err?.message)))return fail('conflict',409);console.warn('[Gestaltholic booking] request failed');return fail('unavailable',503);}
+ }catch(err){if(/slot_overlap|appointment_overlap|blocked_date|slot_taken|group_full|fee_record_inconsistent|UNIQUE constraint failed: appointments.slot_id/.test(String(err?.message)))return fail('conflict',409);console.warn('[Gestaltholic booking] request failed');return fail('unavailable',503);}
 }

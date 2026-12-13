@@ -9,7 +9,7 @@ const enc=new TextEncoder();
 const hash=async value=>Buffer.from(await crypto.subtle.digest('SHA-256',enc.encode(value))).toString('hex');
 function fixture(){
  const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
- for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls'])
+ for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules'])
   sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
  const DB={
   prepare(query){return {bind(...args){return {
@@ -48,7 +48,7 @@ async function customerData(sql,env){
  sql.prepare(`INSERT INTO appointment_slots(id,starts_at,ends_at,session_language,is_open,modality,format)
   VALUES('privacy-slot',?,?,'ka',1,'individual','online')`).run(startsAt,startsAt+3600);
  const booking=await call(env,customer,'/api/booking/create',{
-  slot_id:'privacy-slot',accept_terms:true,terms_language:'ru'
+  slot_id:'privacy-slot',accept_terms:true,terms_language:'ru',confirm_adult:true
  });
  assert.equal(booking.status,201);
  sql.prepare('INSERT INTO auth_google(subject,user_id,created_at) VALUES(?,?,?)')
@@ -68,8 +68,8 @@ test('privacy export requires a matching enabled Access administrator and audits
  const data=await response.json();
  assert.equal(data.account.email,customer.email);
  assert.equal(data.google_identities[0].subject,'test-google-subject');
- assert.equal(data.appointments[0].accepted_terms_version,'booking-terms-draft-v1');
- assert.equal(data.appointments[0].accepted_privacy_version,'privacy-draft-v1');
+ assert.equal(data.appointments[0].accepted_terms_version,'booking-terms-draft-v3');
+ assert.equal(data.appointments[0].accepted_privacy_version,'privacy-draft-v3');
  assert.equal(data.appointments[0].accepted_terms_language,'ru');
  assert.match(data.appointments[0].accepted_terms_sha256,/^[a-f0-9]{64}$/);
  assert.match(data.appointments[0].accepted_privacy_sha256,/^[a-f0-9]{64}$/);

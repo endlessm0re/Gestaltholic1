@@ -7,7 +7,8 @@ const labels={
  refresh:['განახლება','Refresh','Обновить'],
  available:['თავისუფალი დროები','Available appointments','Свободное время'],
  timezone:['თბილისის დრო (UTC+4)','Tbilisi time (UTC+4)','Время Тбилиси (UTC+4)'],
- groupNote:['ჯგუფური სესიები ჯერ არ არის ხელმისაწვდომი.','Group sessions are not available.','Групповые сеансы пока недоступны.'],
+ bookingPolicy:['ფასები: ინდივიდუალური — 75 ლარი; წყვილის — 130 ლარი; ჯგუფური — 60 ლარი თითო მონაწილეზე. ჯგუფში 5–8 მონაწილეა. 24 საათზე ნაკლებ დროში გაუქმებისას და გამოუცხადებლობისას გადასახდელია სესიის სრული საფასური. გადატანა მოითხოვეთ მინიმუმ 24 საათით ადრე. თანხა ავტომატურად არ ჩამოიჭრება.','Prices: individual — 75 GEL; couples — 130 GEL; group — 60 GEL per participant. Groups have 5–8 participants. Cancelling less than 24 hours before a session and no-shows make the full session fee payable. Request rescheduling at least 24 hours ahead. No automatic charge is made.','Цены: индивидуальная — 75 GEL; парная — 130 GEL; групповая — 60 GEL за участника. В группе 5–8 участников. При отмене менее чем за 24 часа и неявке подлежит оплате полная стоимость сессии. Перенос необходимо запросить не менее чем за 24 часа. Автоматического списания нет.'],
+ groupNote:['ჯგუფის მინიმალური ზომაა 5, მაქსიმალური — 8 მონაწილე. ხუთ მონაწილეზე ნაკლების შემთხვევაში მოქმედების წესი განსაზღვრული არ არის.','Minimum group size: 5; maximum: 8 participants. No rule is specified for groups with fewer than five.','Минимальный размер группы — 5, максимальный — 8 участников. Правило для группы менее чем из пяти человек не установлено.'],
  date:['თარიღი / დრო','Date / time','Дата / время'],
  modality:['სესიის ტიპი','Session type','Тип сеанса'],
  format:['ფორმატი','Format','Формат'],
@@ -21,6 +22,7 @@ const labels={
  english:['ინგლისური','English','Английский'],
  russian:['რუსული','Russian','Русский'],
  accept:['ვეთანხმები დაჯავშნის პირობებსა და კონფიდენციალურობის პოლიტიკას.','I agree to the booking Terms and Privacy Policy.','Я принимаю условия записи и политику конфиденциальности.'],
+ adultConfirm:['ვადასტურებ, რომ ვარ 18 წლის ან უფროსი. პირადობის დამადასტურებელი დოკუმენტი და დაბადების თარიღი არ მოითხოვება.','I confirm that I am 18 or older. No identity document or date of birth is requested.','Подтверждаю, что мне исполнилось 18 лет. Документ, удостоверяющий личность, и дата рождения не запрашиваются.'],
  terms:['პირობები','Terms','Условия'],
  privacy:['კონფიდენციალურობა','Privacy','Конфиденциальность'],
  notificationLanguage:['შეტყობინებების ენა','Notification language','Язык уведомлений'],
@@ -50,7 +52,19 @@ const labels={
  saved:['ცვლილება შენახულია.','Change saved.','Изменение сохранено.'],
  saving:['ინახება…','Saving…','Сохранение…'],
  confirmCancel:['გსურთ ჯავშნის გაუქმება?','Cancel this appointment?','Отменить эту запись?'],
- confirmAccept:['დაჯავშნამდე მონიშნეთ პირობებზე თანხმობა.','Accept the terms before booking.','Перед записью примите условия.']
+ confirmAccept:['დაჯავშნამდე მონიშნეთ პირობებზე თანხმობა.','Accept the terms before booking.','Перед записью примите условия.'],
+ confirmAdultRequired:['დაჯავშნა ხელმისაწვდომია მხოლოდ 18 წლის ან უფროსი ასაკის პირებისთვის. დაადასტურეთ სრულწლოვანება.','Booking is available only to people aged 18 or older. Confirm your eligibility to continue.','Запись доступна только лицам от 18 лет. Подтвердите совершеннолетие, чтобы продолжить.']
+ ,no_show:['გამოუცხადებლობა','No-show','Неявка'],
+ feePayable:['გადასახდელია სესიის სრული საფასური','Full session fee payable','Подлежит оплате полная стоимость сессии'],
+ lateCancellation:['გვიანი გაუქმება','Late cancellation','Поздняя отмена'],
+ noShowFee:['გამოუცხადებლობა','No-show','Неявка'],
+ confirmLateCancel:['გაუქმებამდე 24 საათზე ნაკლები დროა დარჩენილი. გადასახდელია სესიის სრული საფასური. გააუქმოთ?','Less than 24 hours remain. The full session fee will be payable. Cancel?','До встречи осталось менее 24 часов. Подлежит оплате полная стоимость сессии. Отменить?'],
+ rescheduleDeadline:['გადატანა შესაძლებელია მხოლოდ შეხვედრამდე არანაკლებ 24 საათით ადრე.','Rescheduling is available only at least 24 hours before the session.','Перенос возможен не менее чем за 24 часа до встречи.'],
+ alreadyBooked:['ეს ჯგუფური სესია უკვე დაჯავშნეთ.','You already booked this group session.','Вы уже записаны на эту групповую сессию.'],
+ participantCount:['მონაწილე','participant(s)','участников'],
+ individual:['ინდივიდუალური','Individual','Индивидуальная'],
+ couples:['წყვილის','Couples','Парная'],
+ group:['ჯგუფური','Group','Групповая']
 };
 const $=id=>document.getElementById(id);
 let lang=localStorage.getItem('gestaltholik_lang')||localStorage.getItem('gest_auth_lang')||'ka';
@@ -62,7 +76,7 @@ const dateKey=stamp=>new Date((stamp+14400)*1000).toISOString().slice(0,10);
 const dateFormatters=new Map();
 const dateText=stamp=>{const key=locale();if(!dateFormatters.has(key))dateFormatters.set(key,new Intl.DateTimeFormat(key,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tbilisi'}));return dateFormatters.get(key).format(new Date(stamp*1000));};
 const serviceKey=slot=>[slot.modality,slot.format,slot.session_language].join('|');
-const describe=slot=>[dateText(slot.starts_at),t(slot.modality),t(slot.format),t(slot.session_language==='ka'?'georgian':'russian')].join(' · ');
+const describe=slot=>[dateText(slot.starts_at),t(slot.modality),slot.modality==='group'?`${slot.participant_count}/${slot.capacity} ${t('participantCount')}`:'',t(slot.format),t(slot.session_language==='ka'?'georgian':'russian')].filter(Boolean).join(' · ');
 async function api(path,data){
  const response=await fetch(path,{cache:'no-store',credentials:'same-origin',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
  const result=await response.json().catch(()=>({}));
@@ -106,17 +120,22 @@ function render(){
  for(const slot of filtered){
   const entry=make('div',undefined,'entry'),details=make('div'),actions=make('div',undefined,'actions');
   details.append(make('strong',describe(slot)));
-  const button=actionButton('book',()=>{if(!$('accept').checked)return setNotice('confirmAccept',true);mutate('/api/booking/create',{slot_id:slot.id,accept_terms:true,terms_language:lang});});
-  button.disabled=busy||user?.role!=='customer';
+  const button=actionButton('book',()=>{if(!$('accept').checked)return setNotice('confirmAccept',true);if(!$('confirmAdult').checked)return setNotice('confirmAdultRequired',true);mutate('/api/booking/create',{slot_id:slot.id,accept_terms:true,terms_language:lang,confirm_adult:true});});
+  const alreadyBooked=slot.modality==='group'&&appointments.some(appointment=>appointment.status==='booked'&&appointment.slot_id===slot.id);
+  button.disabled=busy||user?.role!=='customer'||alreadyBooked;
+  if(alreadyBooked)details.append(make('p',t('alreadyBooked')));
   actions.append(button);entry.append(details,actions);slotList.append(entry);
  }
  if(!slotList.children.length)empty(slotList);
  for(const appointment of appointments){
   const entry=make('div',undefined,'entry'),details=make('div'),actions=make('div',undefined,'actions');
   details.append(make('strong',describe(appointment)),make('p',t(appointment.status)));
+  if(appointment.fee_payable_gel)details.append(make('p',`${t('feePayable')}: ${appointment.fee_payable_gel} GEL · ${t(appointment.fee_payable_reason==='no_show'?'noShowFee':'lateCancellation')}`));
   if(appointment.status==='booked'&&appointment.starts_at>Date.now()/1000){
-   actions.append(actionButton('cancel',()=>{if(confirm(t('confirmCancel')))mutate('/api/booking/cancel',{appointment_id:appointment.id});}));
-   const candidates=(availableForService.get(serviceKey(appointment))||[]).filter(slot=>slot.id!==appointment.slot_id);
+   const late=appointment.starts_at-Date.now()/1000<86400;
+   actions.append(actionButton('cancel',()=>{if(confirm(t(late?'confirmLateCancel':'confirmCancel')))mutate('/api/booking/cancel',{appointment_id:appointment.id});}));
+   if(appointment.starts_at-Date.now()/1000<86400)details.append(make('p',t('rescheduleDeadline')));
+   const candidates=appointment.starts_at-Date.now()/1000>=86400?(availableForService.get(serviceKey(appointment))||[]).filter(slot=>slot.id!==appointment.slot_id):[];
    if(candidates.length){
     const select=make('select'),placeholder=make('option',t('choose'));placeholder.value='';select.append(placeholder);
     for(const slot of candidates){const option=make('option',dateText(slot.starts_at));option.value=slot.id;select.append(option);}
