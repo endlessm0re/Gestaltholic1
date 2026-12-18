@@ -24,6 +24,7 @@
   "vars": {
     "ENVIRONMENT": "production",
     "PUBLIC_LEGAL_APPROVED": "false",
+    "PRODUCTION_PUBLIC_SITE_ENABLED": "false",
     "PRODUCTION_AUTH_ENABLED": "false",
     "PRODUCTION_ADMIN_ENABLED": "false",
     "PRODUCTION_BOOKING_ENABLED": "false",

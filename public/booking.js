@@ -23,7 +23,7 @@ const DEFAULT_CONFIG = {
   whatsappRaw: '995599011009',
   address1: 'პლეხანოვი, აღმაშენებლის გამზირი',
   address2: 'ვაკე, მიხეილ თამარაშვილის ქუჩა',
-  email: 'contact@gesthaltholik.ge',
+  email: 'gestaltholic@gmail.com',
   instagram: 'https://instagram.com/gestaltholic',
   instagramHandle: '@gestaltholic',
   adminPin: '1234',

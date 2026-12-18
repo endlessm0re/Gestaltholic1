@@ -1,0 +1,36 @@
+.practice-nav,.practice-nav nav,.languages,.practice-footer {
+  display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,3vw,40px);
+}
+.practice-nav {min-height:84px;flex-wrap:wrap;padding-block:14px}
+.practice-nav .nav-link[aria-current]::after {opacity:1}
+.languages {gap:2px;background:var(--soft);border-radius:30px;padding:3px}
+.languages a {color:var(--muted);font-size:.85rem;font-weight:700;padding:8px 11px;border-radius:24px}
+.languages a:is([aria-current],:hover) {background:var(--paper);color:var(--sage)}
+.practice-section {padding-block:clamp(30px,5vw,72px)}
+.practice-intro,.practice-end {text-align:center;max-width:690px;margin:auto}
+.practice-intro {margin-bottom:36px}
+.practice-intro :is(h1,h2),.practice-end p,.philosophy-card h3 {margin-block:12px}
+.signature {color:var(--sage);font:italic 1.35rem/1.6 var(--heading)}
+.signature:lang(ka) {font-style:normal}
+.practice-section .card-pricing {margin-top:auto}
+.practice-section .modality-card {padding-top:36px;scroll-margin-top:6rem}
+.practice-section .modality-card:target {outline:2px solid var(--edge)}
+.booking-note {font-size:.96rem;line-height:1.65;color:var(--sage)}
+.practice-policy {margin:3rem auto 0;max-width:720px}
+.practice-policy h2,.practice-footer h2 {margin-bottom:12px}
+.practice-footer {flex-wrap:wrap}
+.practice-footer div {margin-right:auto}
+.practice-footer a {color:var(--sage);text-decoration:underline}
+@media(max-width:960px) {
+  .practice-nav nav {order:3;justify-content:center;width:100%;gap:1.25rem}
+  .practice-nav .nav-link {width:auto;border:0;border-radius:0;display:inline-block;padding:3px;font-size:.91rem}
+  .practice-nav {gap:10px;padding-inline:14px}
+  .site-nav {position:static}
+  .practice-section .modalities-grid {grid-template-columns:1fr;max-width:610px;margin:auto}
+}
+@media(max-width:420px) {
+  .languages a {padding:8px}
+  .practice-nav .brand-logo {font-size:1.2rem}
+  .practice-nav nav {gap:10px;flex-wrap:wrap}
+  .practice-nav .nav-link {font-size:.85rem}
+}

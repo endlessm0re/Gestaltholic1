@@ -1,3 +1,30 @@
+GESTALTHOLIC — CURRENT PUBLIC WEBSITE CHECKLIST
+
+This release is local and launch-locked. Earlier milestone reports below are history.
+- Keep PUBLIC_LEGAL_APPROVED and PRODUCTION_PUBLIC_SITE_ENABLED false until review.
+  Both must be the string true on the production Worker and an approved HTTPS host
+  for the redesigned /, /services and /services.html. /index.html redirects to /.
+  Legal approval alone keeps the standalone prelaunch homepage. Legal pages stay separate.
+  Review scripts/check.mjs with any future release change. It rejects enabled production flags.
+- Public pages use src/public-site.js and src/public-copy.js, with explicit asset paths.
+  Never publish public/index.html or public/services.html directly. They are local demos.
+  Test both hosts, three languages, mobile and desktop, keyboard controls, theme, local
+  fonts, CSP and navigation. Test with sign-in disabled and enabled in isolated fixtures.
+- Booking links require configured auth and booking gates. Test the actual D1 schema,
+  availability, consent and full sign-in flow separately before enabling either service.
+  The operator reported remote schema 12 and no pending migrations. Older notes about
+  pending 0011/0012 are historical. Recheck target state before any database changes.
+- Owner confirmed the practice name, official email, prices, adults-only policy and
+  attendance rules. Verify translations, session lengths, payment and refund details,
+  retention, privacy operations, provider arrangements and final legal text before publication.
+  Keep unverified claims, locations, testimonials, phone, news and social links unpublished.
+- Confirm OAuth callbacks, Access MFA, enabled D1 admin, Resend webhook and DNS,
+  notification recipients and secret bindings for the exact release. Replace any secret
+  whose value was shared. No credentials or external settings were verified by this build.
+- To revert only the public redesign, turn the public site flag off in the reviewed
+  release configuration. Other gates remain independent. No migration needed for this UI.
+
+HISTORICAL MILESTONES AND OPERATOR PROCEDURES
 GESTALTHOLIC — LOCAL DEVELOPMENT ONLY
 
 The policies are drafts, not a certification of compliance. Before production, confirm the controller identity and contact details, processing purposes and legal bases (including health-related data and minors), recipients, transfers, retention, rights, cancellation terms, refunds and notification process with the practice owner and Georgian legal counsel. See https://www.matsne.gov.ge/en/document/view/5827307
