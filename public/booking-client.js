@@ -76,7 +76,14 @@ const dateKey=stamp=>new Date((stamp+14400)*1000).toISOString().slice(0,10);
 const dateFormatters=new Map();
 const dateText=stamp=>{const key=locale();if(!dateFormatters.has(key))dateFormatters.set(key,new Intl.DateTimeFormat(key,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tbilisi'}));return dateFormatters.get(key).format(new Date(stamp*1000));};
 const serviceKey=slot=>[slot.modality,slot.format,slot.session_language].join('|');
-const describe=slot=>[dateText(slot.starts_at),t(slot.modality),slot.modality==='group'?`${slot.participant_count}/${slot.capacity} ${t('participantCount')}`:'',t(slot.format),t(slot.session_language==='ka'?'georgian':'russian')].filter(Boolean).join(' · ');
+const sessionMeta=slot=>[t(slot.modality),slot.modality==='group'?`${slot.participant_count}/${slot.capacity} ${t('participantCount')}`:'',t(slot.format),t(slot.session_language==='ka'?'georgian':'russian')].filter(Boolean).join(' · ');
+function sessionHeading(row) {
+ const info=make('div',undefined,'session-info');
+ const time=make('time',dateText(row.starts_at));
+ time.dateTime=new Date(row.starts_at*1000).toISOString();
+ info.append(time,make('span',sessionMeta(row)));
+ return info;
+}
 async function api(path,data){
  const response=await fetch(path,{cache:'no-store',credentials:'same-origin',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
  const result=await response.json().catch(()=>({}));
@@ -85,7 +92,7 @@ async function api(path,data){
 }
 function setNotice(key,error=false){message=key;isError=error;$('status').textContent=key?t(key):'';$('status').dataset.error=String(error);}
 function make(tag,text,className){const element=document.createElement(tag);if(text!==undefined)element.textContent=text;if(className)element.className=className;return element;}
-function actionButton(key,callback){const button=make('button',t(key));button.type='button';button.disabled=busy;button.addEventListener('click',callback);return button;}
+function actionButton(key,callback){const button=make('button',t(key));button.type='button';button.dataset.action=key;button.disabled=busy;button.addEventListener('click',callback);return button;}
 function empty(list){list.append(make('p',t('empty'),'empty'));}
 function render(){
  document.documentElement.lang=lang;
@@ -94,11 +101,13 @@ function render(){
  $('refresh').disabled=busy;
  $('identity').textContent=user?.email||t('signin');
  $('bookingNav').hidden=true;$('adminNav').hidden=true;
- document.querySelector('[data-t="notificationLanguage"]').hidden=true;
+ // The production template replaces the local language note with policy links.
+ const localNote=document.querySelector('[data-t="notificationLanguage"]');
+ if(localNote)localNote.hidden=true;
  $('productionTerms').hidden=false;
  for(const [key,path] of [['terms','/terms'],['privacy','/privacy']]){
   const link=$('productionTerms').querySelector(`[data-t="${key}"]`);
-  link.href=`${path}?lang=${lang}`;
+  link.href=`${path}?lang=${lang}${document.documentElement.dataset.theme==="dark"?"&theme=dark":"&theme=light"}`;
  }
  $('notificationPreferences').hidden=user?.role!=='customer';
  $('emailNotifications').checked=preferences.email_enabled===1;
@@ -119,7 +128,7 @@ function render(){
   (!$('filterLanguage').value||slot.session_language===$('filterLanguage').value));
  for(const slot of filtered){
   const entry=make('div',undefined,'entry'),details=make('div'),actions=make('div',undefined,'actions');
-  details.append(make('strong',describe(slot)));
+  details.append(sessionHeading(slot));
   const button=actionButton('book',()=>{if(!$('accept').checked)return setNotice('confirmAccept',true);if(!$('confirmAdult').checked)return setNotice('confirmAdultRequired',true);mutate('/api/booking/create',{slot_id:slot.id,accept_terms:true,terms_language:lang,confirm_adult:true});});
   const alreadyBooked=slot.modality==='group'&&appointments.some(appointment=>appointment.status==='booked'&&appointment.slot_id===slot.id);
   button.disabled=busy||user?.role!=='customer'||alreadyBooked;
@@ -129,7 +138,7 @@ function render(){
  if(!slotList.children.length)empty(slotList);
  for(const appointment of appointments){
   const entry=make('div',undefined,'entry'),details=make('div'),actions=make('div',undefined,'actions');
-  details.append(make('strong',describe(appointment)),make('p',t(appointment.status)));
+  details.append(sessionHeading(appointment),make('p',t(appointment.status)));
   if(appointment.fee_payable_gel)details.append(make('p',`${t('feePayable')}: ${appointment.fee_payable_gel} GEL · ${t(appointment.fee_payable_reason==='no_show'?'noShowFee':'lateCancellation')}`));
   if(appointment.status==='booked'&&appointment.starts_at>Date.now()/1000){
    const late=appointment.starts_at-Date.now()/1000<86400;

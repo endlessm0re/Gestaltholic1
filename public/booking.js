@@ -165,7 +165,7 @@ function handleBookingModalKeydown(event) {
 // --------------------------------------------------------------------------
 const DEFAULT_CMS_CONTENT = {
   // Hero section
-  hero_badge: '✨ უსაფრთხო, ემპათიური სივრცე თქვენთვის',
+  hero_badge: 'უსაფრთხო, ემპათიური სივრცე თქვენთვის',
   hero_title: 'იპოვე შინაგანი ჰარმონია და <span class="highlight">ემოციური თავისუფლება</span>',
   hero_subtitle: 'გეშტალტთერაპია — აქ და ამჟამად. სივრცე, სადაც არავინ განგსჯით. აღმოაჩინეთ საკუთარი რესურსები ინდივიდუალურ, წყვილთა და ჯგუფურ სესიებზე.',
   hero_cta: 'კონსულტაციის დაჯავშნა',
@@ -505,7 +505,7 @@ function renderSlotsForSelectedDate() {
   header.className = 'selected-date-slots-header';
   const availableCount = daySlots.filter(s => !s.booked).length;
   header.innerHTML = `
-    <span class="selected-date-slots-title">📅 ${humanDate}</span>
+    <span class="selected-date-slots-title">${humanDate}</span>
     <span class="selected-date-slots-count">${window.translateText('slots_available_count', currentLang).replace('{count}', availableCount)}</span>
   `;
   container.appendChild(header);
@@ -529,7 +529,7 @@ function renderSlotsForSelectedDate() {
     const statusText = slot.booked
       ? window.translateText('slot_booked', currentLang)
       : (isSelected
-        ? `${window.translateText('slot_selected', currentLang)} ✓`
+        ? `${window.translateText('slot_selected', currentLang)} `
         : window.translateText('slot_available', currentLang));
 
     btn.innerHTML = `
@@ -576,7 +576,7 @@ function renderSelectedSlotNotice() {
   const singleSession = window.translateText('single_session_note', lang);
   notice.innerHTML = `
     <strong style="color: var(--color-espresso);">${humanDate} — ${slot.time}</strong><br>
-    <span style="font-size: 0.85rem; color: var(--color-sage-active);">🌿 ${formatLabel} ${formatName} • ${sessionLanguageText(bookingState.sessionLanguage)} • ${singleSession.replace(/^✓\s*/, '')}</span>
+    <span style="font-size: 0.85rem; color: var(--color-sage-active);">${formatLabel} ${formatName} • ${sessionLanguageText(bookingState.sessionLanguage)} • ${singleSession.replace(/^\s*/, '')}</span>
   `;
 }
 
@@ -635,10 +635,10 @@ function openBookingModal() {
           <span style="background: var(--color-sage-light); color: var(--color-sage-active); font-weight: 700; padding: 3px 10px; border-radius: var(--radius-pill); font-size: 0.85rem;">${priceText}</span>
         </div>
         <div style="font-size: 0.92rem; color: var(--color-espresso); margin-bottom: 4px;">
-          <strong>🗓️ ${t('success_date')} ${humanDate}</strong> • <strong>${t('success_time')} ${slot.time}</strong>
+          <strong>${t('success_date')} ${humanDate}</strong> • <strong>${t('success_time')} ${slot.time}</strong>
         </div>
         <div style="font-size: 0.84rem; color: var(--color-text-secondary); margin-bottom: 4px;">
-          📍 ${t('location_format_label')} ${formatText} • ${sessionLanguageText(bookingState.sessionLanguage)}
+          ${t('location_format_label')} ${formatText} • ${sessionLanguageText(bookingState.sessionLanguage)}
         </div>
         <div style="font-size: 0.82rem; color: var(--color-sage-active); font-weight: 600;">
           ${t('single_session_note')}
@@ -692,10 +692,10 @@ function openSuccessModal(record) {
 
   modal.innerHTML = `
     <div class="modal-card" style="max-width: 520px; text-align: center;">
-      <button class="modal-close-btn" onclick="document.getElementById('successConfirmationModal').classList.remove('open');" aria-label="${t('success_close')}">✕</button>
+      <button class="modal-close-btn" onclick="document.getElementById('successConfirmationModal').classList.remove('open');" aria-label="${t('success_close')}">×</button>
 
       <div class="booking-success-box">
-        <div class="success-icon-badge">✓</div>
+        <div class="success-icon-badge"></div>
         
         <h3 style="font-family: var(--font-serif); font-size: 1.85rem; color: var(--color-espresso); margin-bottom: 8px;">
           ${t('success_title')}
@@ -706,10 +706,10 @@ function openSuccessModal(record) {
         </p>
 
         <div style="background: var(--color-bg-card-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px; text-align: left; margin-bottom: 24px; font-size: 0.92rem;">
-          <div style="margin-bottom: 6px;"><strong>🗓️ ${t('success_date')}</strong> ${record.humanDate}</div>
+          <div style="margin-bottom: 6px;"><strong>${t('success_date')}</strong> ${record.humanDate}</div>
           <div style="margin-bottom: 6px;"><strong>⏰ ${t('success_time')}</strong> ${record.time}</div>
-          <div style="margin-bottom: 6px;"><strong>📞 ${t('success_phone')}</strong> ${escapeGH(record.phone)}</div>
-          <div><strong>${ghT("Session language")}:</strong> ${sessionLanguageText(record.sessionLanguage)}</div><div><strong>🆔 ${t('success_reference')}</strong> ${record.id}</div>
+          <div style="margin-bottom: 6px;"><strong>${t('success_phone')}</strong> ${escapeGH(record.phone)}</div>
+          <div><strong>${ghT("Session language")}:</strong> ${sessionLanguageText(record.sessionLanguage)}</div><div><strong>${t('success_reference')}</strong> ${record.id}</div>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -872,9 +872,9 @@ function createAdminFloatingPill() {
   pill.id = 'adminFloatingPill';
   pill.className = 'admin-floating-pill';
   pill.innerHTML = `
-    <span>⚙️ ადმინ რეჟიმი</span>
+    <span>ადმინ რეჟიმი</span>
     <button type="button" id="adminFloatingOpenBtn">მართვა</button>
-    <button type="button" id="adminFloatingLogoutBtn" title="გასვლა">🔒 გასვლა</button>
+    <button type="button" id="adminFloatingLogoutBtn" title="გასვლა">გასვლა</button>
   `;
   document.body.appendChild(pill);
 
@@ -998,7 +998,7 @@ function initAdminManager() {
         renderAdminSlots();
         renderCalendar();
         renderSlotsForSelectedDate();
-        showToast('✅ თვის განრიგი წარმატებით დაგენერირდა!');
+        showToast(' თვის განრიგი წარმატებით დაგენერირდა!');
       }
     });
   }
@@ -1166,7 +1166,7 @@ async function compressNewsImage(file){
 function renderAdminNewsTable(){
   const container=document.getElementById('adminNewsList');if(!container)return;container.replaceChildren();
   for(const item of newsArticles){const row=document.createElement('div');row.className='admin-item-row';const image=makeNewsImage(item.image);if(image){image.classList.add('gh-news-thumb');row.append(image);}const info=document.createElement('div');info.style.flexGrow='1';const title=document.createElement('strong');title.textContent=item.title;const meta=document.createElement('div');meta.textContent=item.category+' · '+item.date;info.append(title,meta);row.append(info);
-    const btn=document.createElement('button');btn.type='button';btn.className='admin-delete-slot-btn';btn.textContent='🗑️ '+ghT('Delete');btn.onclick=()=>{if(!isAdminMode()||!confirm(ghT('Delete news?')+' '+item.title))return;const previous=newsArticles;newsArticles=newsArticles.filter(n=>n.id!==item.id);try{saveNewsArticles();}catch{newsArticles=previous;alert(ghT('Unable to save. Check browser storage.'));return;}renderAdminNewsTable();refreshGHOverview();};row.append(btn);container.append(row);
+    const btn=document.createElement('button');btn.type='button';btn.className='admin-delete-slot-btn';btn.textContent=''+ghT('Delete');btn.onclick=()=>{if(!isAdminMode()||!confirm(ghT('Delete news?')+' '+item.title))return;const previous=newsArticles;newsArticles=newsArticles.filter(n=>n.id!==item.id);try{saveNewsArticles();}catch{newsArticles=previous;alert(ghT('Unable to save. Check browser storage.'));return;}renderAdminNewsTable();refreshGHOverview();};row.append(btn);container.append(row);
   }
 }
 
@@ -1232,7 +1232,7 @@ function showToast(text) {
     toast.className = 'toast-notification';
     document.body.appendChild(toast);
   }
-  toast.innerHTML = `<span>🌿</span> <span>${text}</span>`;
+  toast.innerHTML = `<span></span> <span>${text}</span>`;
   toast.classList.add('show');
   setTimeout(() => {
     toast.classList.remove('show');

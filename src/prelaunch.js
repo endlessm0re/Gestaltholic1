@@ -31,7 +31,37 @@ const copy={
  ['Обновления','Это уведомление описывает сайт до запуска и планируемую структуру сервиса. Оно будет обновлено до начала реальной обработки аккаунтов и записей, а также при существенных изменениях обработки данных.']
  ],termsSections:[['О сайте','Gestaltholic предоставляет информацию о психотерапии и готовит сервис управления встречами. Сайт не является службой экстренной помощи; публичная информация не является диагнозом, индивидуальной медицинской рекомендацией или терапевтическими отношениями.'],['До запуска','Аккаунты, запись, напоминания и платежи пока недоступны публично. Тестовая запись не подтверждает реальную встречу. Не вводите реальные данные клиентов на тестовых страницах.'],['Будущие правила записи','До открытия записи практика уточнит условия получения услуг, форматы сессий, цены, правила отмены, переноса и возврата средств. Этот сайт до запуска не предусматривает онлайн-оплаты или платы за отмену.'],['Конфиденциальность и использование','Сведения о сайте и планируемом входе приведены в политике конфиденциальности. Не отправляйте клинические записи или другие чувствительные сведения через каналы связи сайта. Не злоупотребляйте сайтом и не пытайтесь получить несанкционированный доступ. Эти условия не ограничивают права, предоставленные законом.'],['Контакт и изменения','По вопросам сайта обращайтесь на gestaltholic@gmail.com. Эти условия будут обновлены до включения сервиса записи.']]}
 };
-const css=`*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#342a24;font:17px/1.7 system-ui,sans-serif}header,main,footer{max-width:880px;margin:auto;padding:24px clamp(18px,5vw,50px)}header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font:28px Georgia,serif;color:#3c5944;text-decoration:none}nav{display:flex;gap:12px;flex-wrap:wrap}a{color:#365c44;text-underline-offset:3px;overflow-wrap:anywhere}a:focus-visible{outline:3px solid #ad643e;outline-offset:4px}.langs a{padding:6px 10px;border:1px solid #dad4c8;border-radius:8px;text-decoration:none}.langs a[aria-current]{background:#e2e9dc;font-weight:bold}main{background:#faf6ef;border:1px solid #e1d8cb;border-radius:22px}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.3}h1{font-size:clamp(30px,6vw,48px);margin:12px 0 20px}h2{font-size:24px;margin-top:30px}.eyebrow{color:#46624b;font-size:14px;font-weight:700;letter-spacing:.06em}.notice{padding:12px;background:#fff1cc;border-radius:8px}footer{font-size:15px;color:#63594e}section{border-top:1px solid #e1d8cb}li{margin:6px 0}@media(max-width:920px){main{margin:0 12px}}`;
+const css=`
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--paper:light-dark(#faf6ee,#27312d);--soft:light-dark(#e0e8db,#33463c);--accent:light-dark(#42614e,#b4d0b6);--ink:light-dark(#313f35,#e8e4d6);--line:light-dark(#dcded2,#3e4b43)}
+body{margin:0;background:radial-gradient(ellipse 70% 520px at 4% 0,var(--soft),transparent),light-dark(#f3eee4,#1d2522);color:var(--ink);font:1.04rem/1.83 "Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere;min-height:100vh}
+header,main,footer{max-width:880px;margin:auto;padding:clamp(20px,4vw,40px) clamp(18px,5vw,58px)}
+header,nav{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+header{justify-content:space-between}
+nav{gap:6px 12px}
+.brand,h1,h2{font:400 1.62rem/1.35 Georgia,"Noto Serif Georgian",serif;letter-spacing:-.02em;text-wrap:balance}
+.brand{text-decoration:none;letter-spacing:-.045em}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+a:focus-visible{outline:3px solid light-dark(#985635,#efbf93);outline-offset:4px}
+.langs{font-size:.91rem;gap:.25rem}
+.langs a,.scheme{padding:7px 12px;border-radius:30px;text-decoration:none}
+.langs a[aria-current],.langs a:hover,.scheme{background:var(--soft)}
+.scheme{font-size:.9rem}
+main{background:var(--paper);border-radius:28px}
+h1{font-size:clamp(1.85rem,4.6vw,2.8rem);margin:.65rem 0 1.4rem}
+h2{color:var(--accent);font-size:clamp(1.3rem,3vw,1.6rem);margin:1.55rem 0 .85rem}
+p,li{max-width:70ch;text-wrap:pretty}
+.eyebrow{color:var(--accent);font-size:.91rem}
+.notice{padding:14px 18px;background:var(--soft);border-radius:16px;color:var(--accent)}
+footer{font-size:.95rem}
+section{border-top:1px solid var(--line);margin-top:1.45rem}
+li{margin:6px 0}
+@media(max-width:920px){main{margin:0 12px}}
+@media(max-width:740px){.langs{order:3;width:100%}.langs a{padding:6px 9px}header{gap:14px 8px}}
+@media(prefers-color-scheme:dark){.auto-dark{display:none}}
+@media(prefers-color-scheme:light){.auto-light{display:none}}
+`;
+const themeNames={ka:['ღია რეჟიმი','მუქი რეჟიმი'],en:['Light mode','Dark mode'],ru:['Светлая тема','Тёмная тема']};
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const prelaunchPaths=new Map([['/','home'],['/privacy','privacy'],['/terms','terms']]);
 const updatedPrivacySections={
@@ -221,10 +251,14 @@ export function prelaunchPage(url,page,local){
  const lang=['ka','en','ru'].includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'ka';
  const version=page==='home'?'':url.searchParams.get('version')||LEGAL_DOCUMENT_VERSIONS[page]||'';
  const snapshot=page==='home'?null:legalDocumentSnapshot(page,lang,version);
- const key=JSON.stringify([page,lang,!!local,version]);
+ // Keep these documents independent of scripts, cookies, fonts and other assets.
+ const requestedTheme=url.searchParams.get('theme');
+ const theme=['light','dark'].includes(requestedTheme)?requestedTheme:'';
+ const key=JSON.stringify([page,lang,!!local,version,theme]);
  if(pageCache.has(key))return pageCache.get(key);
  const t=copy[lang],home=local?'/prelaunch':'/',path=page==='home'?home:'/'+page;
- const link=p=>p+(lang==='ka'?'':'?lang='+lang);
+ const themed=href=>theme?href+(href.includes('?')?'&amp;':'?')+'theme='+theme:href;
+ const link=p=>themed(p+(lang==='ka'?'':'?lang='+lang));
  const title=page==='home'?t.home:t[page];
  const sections=snapshot?JSON.parse(snapshot.content).sections:[];
  const body=page==='home'?`<p class="eyebrow">${esc(t.soon)}</p><h1>${esc(title)}</h1><p>${esc(t.intro)}</p><section><h2>${esc(t.features)}</h2><ul>${t.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${esc(t.google)}</p></section>`:`<h1>${esc(title)}</h1><p class="eyebrow">${esc(versionLabels[lang])}: ${esc(version)}</p>${sections.map(([h,p])=>`<section><h2>${esc(h)}</h2><p>${esc(p)}</p></section>`).join('')}`;
@@ -232,8 +266,11 @@ export function prelaunchPage(url,page,local){
   const localized=page==='home'?null:legalDocumentSnapshot(page,l,version);
   return `${path}?lang=${l}${localized?`&amp;version=${encodeURIComponent(version)}&amp;sha256=${localized.sha256}`:''}`;
  };
+ const changeTheme=(mode,label)=>`<a class="scheme ${theme?'':'auto-'+mode}" href="${languageLink(lang)}&amp;theme=${mode}">${label}</a>`;
+ const [lightLabel,darkLabel]=themeNames[lang];
+ const switcher=(theme==='light'?'':changeTheme('light',lightLabel))+(theme==='dark'?'':changeTheme('dark',darkLabel));
  const documentVersion=snapshot?`<meta name="legal-document-version" content="${esc(version)}"><meta name="legal-document-sha256" content="${snapshot.sha256}">`:'';
- const html=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(page==='home'?t.intro:title+' — Gestaltholic')}">${documentVersion}<title>${esc(title)} — Gestaltholic</title><style>${css}</style></head><body><header><a class="brand" href="${link(home)}">Gestaltholic</a><nav class="langs" aria-label="Language">${[['ka','ქართული'],['en','English'],['ru','Русский']].map(([l,n])=>`<a lang="${l}" href="${languageLink(l)}"${l===lang?' aria-current="page"':''}>${n}</a>`).join('')}</nav></header><main>${local?`<p class="notice">${esc(t.draft)}</p>`:''}${body}<p>${esc(t.contact)} <a href="mailto:gestaltholic@gmail.com">gestaltholic@gmail.com</a></p></main><footer><nav><a href="${link(home)}">${esc(t.back)}</a><a href="${link('/privacy')}">${esc(t.privacy)}</a><a href="${link('/terms')}">${esc(t.terms)}</a></nav></footer></body></html>`;
+ const html=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(page==='home'?t.intro:title+' — Gestaltholic')}">${documentVersion}<title>${esc(title)} — Gestaltholic</title><style>${css}${theme?`:root{color-scheme:${theme}}`:""}</style></head><body><header><a class="brand" href="${link(home)}">Gestaltholic</a><nav class="langs" aria-label="Language">${[['ka','ქართული'],['en','English'],['ru','Русский']].map(([l,n])=>`<a lang="${l}" href="${themed(languageLink(l))}"${l===lang?' aria-current="page"':''}>${n}</a>`).join('')}</nav>${switcher}</header><main>${local?`<p class="notice">${esc(t.draft)}</p>`:''}${body}<p>${esc(t.contact)} <a href="mailto:gestaltholic@gmail.com">gestaltholic@gmail.com</a></p></main><footer><nav><a href="${link(home)}">${esc(t.back)}</a><a href="${link('/privacy')}">${esc(t.privacy)}</a><a href="${link('/terms')}">${esc(t.terms)}</a></nav></footer></body></html>`;
  if(['home','privacy','terms'].includes(page))pageCache.set(key,html);
  return html;
 }
