@@ -9,7 +9,7 @@ import { LEGAL_DOCUMENT_VERSIONS,legalDocumentSnapshot } from '../src/prelaunch.
 const config=JSON.parse(readFileSync('wrangler.jsonc','utf8'));
 const locked={PUBLIC_LEGAL_APPROVED:'false',PRODUCTION_PUBLIC_SITE_ENABLED:'false'};
 const open={PUBLIC_LEGAL_APPROVED:'true',PRODUCTION_PUBLIC_SITE_ENABLED:'true'};
-const candidate=(changes={})=>({...config,main:'src/worker.js',vars:{...config.vars,...open,PRODUCTION_AUTH_ENABLED:'false',...changes}});
+const candidate=(changes={})=>({...config,main:'src/worker.js',vars:{...config.vars,...open,PRODUCTION_AUTH_ENABLED:'false',PRODUCTION_ADMIN_ENABLED:'false',...changes}});
 const reviewed={approved:true,sha256:reviewDigest()};
 const origins=['https://gestaltholic.com','https://www.gestaltholic.com'];
 const request=(origin,path,method='GET',extra={})=>handleRequest(new Request(origin+path,{method}),{

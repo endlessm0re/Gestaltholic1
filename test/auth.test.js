@@ -219,3 +219,24 @@ test('Google registration cannot claim a preexisting administrator by email',asy
   assert.equal(sql.prepare('SELECT count(*) n FROM auth_google').get().n,0);
   assert.equal(sql.prepare('SELECT count(*) n FROM auth_sessions').get().n,0);
 });
+
+import {scheduleRequest} from '../src/schedule-entry.js';
+test('Schedule entry allows an existing linked Google admin to return without granting admin by email',async()=>{
+  const {e,sql}=signInFixture(),base='https://gestaltholic.com';
+  e.PRODUCTION_ADMIN_ENABLED='true';
+  const email='operator@gestaltholic.com';
+  const client=await productionGoogleHarness(e,base,email,base+'/api/auth/google/callback',
+    (request,env,fetcher)=>scheduleRequest(request,env,undefined,fetcher));
+  async function login(){
+    const {authorization}=await client.start();
+    return client.client.req('/api/auth/google/callback?code=fake&state='+authorization.searchParams.get('state'));
+  }
+  assert.equal((await login()).headers.get('location'),'/account/');
+  assert.equal(sql.prepare('SELECT role FROM auth_users').get().role,'customer');
+  await client.client.req('/api/auth/logout',{});
+  sql.exec("UPDATE auth_users SET role='admin'");
+  assert.equal((await login()).headers.get('location'),'/account/');
+  assert.equal((await (await client.client.req('/api/auth/status')).json()).user.role,'admin');
+  assert.equal((await client.client.req('/admin/')).status,403);
+  assert.equal((await client.client.req('/api/auth/logout',{})).status,200);
+});

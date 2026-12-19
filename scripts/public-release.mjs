@@ -67,9 +67,21 @@ export function validateGoogleRelease(config,review,manifest) {
   return 'google-only';
 }
 
+export function validateScheduleRelease(config,review,manifest){
+  if(config.main!=='src/schedule-entry.js'||config.vars?.PRODUCTION_ADMIN_ENABLED!=='true')
+    throw Error('Schedule requires explicit administrator activation');
+  const v=config.vars;
+  if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(v.ACCESS_ISSUER||'')||
+     !/^[0-9a-f]{64}$/.test(v.ACCESS_AUDIENCE||'')||!v.ACCESS_ADMIN_EMAILS?.trim())
+    throw Error('Access configuration missing');
+  validateGoogleRelease({...config,main:'src/google-entry.js',vars:{...v,PRODUCTION_ADMIN_ENABLED:'false'}},review,manifest);
+  return 'admin-schedule';
+}
+
 export function checkProduction() {
   const read = name => JSON.parse(readFileSync(new URL('../'+name, import.meta.url),'utf8'));
   const config=read('wrangler.jsonc'), review=read('public-review.json');
+  if(config.main==='src/schedule-entry.js')return validateScheduleRelease(config,review,read('google-review.json'));
   return config.main==='src/google-entry.js'
     ? validateGoogleRelease(config,review,read('google-review.json'))
     : validateRelease(config,review);
