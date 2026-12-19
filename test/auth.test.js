@@ -18,13 +18,13 @@ test('production auth remains unavailable even when credentials exist',async()=>
 
 const resendEnv=env=>({...env,AUTH_EMAIL_MODE:'resend-test',RESEND_FROM:'hello@gestaltholic.test',RESEND_TEST_RECIPIENT:'gestaltholic@example.test',RESEND_API_KEY:'fake-resend-key'});
 const productionEnv=env=>({...env,ENVIRONMENT:'production',PUBLIC_LEGAL_APPROVED:'true',PRODUCTION_AUTH_ENABLED:'true',PRODUCTION_ADMIN_ENABLED:'false',AUTH_RATE_LIMIT_SECRET:'phase-one-test-rate-limit-key-0123456789'});
-async function productionGoogleHarness(env,base,email,expectedCallback){
+async function productionGoogleHarness(env,base,email,expectedCallback,handler=authRoutes){
  const key=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
  const jwk=await crypto.subtle.exportKey('jwk',key.publicKey);jwk.kid='production-test-key';
  let nonce='',challenge='';
  const token=async()=>{const h=base64url(new TextEncoder().encode(JSON.stringify({alg:'RS256',kid:jwk.kid}))),stamp=Math.floor(Date.now()/1000);const p=base64url(new TextEncoder().encode(JSON.stringify({iss:'https://accounts.google.com',aud:'test-client',exp:stamp+300,iat:stamp,nonce,sub:'production-test-subject',email,email_verified:true})));const signature=base64url(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key.privateKey,new TextEncoder().encode(h+'.'+p))));return h+'.'+p+'.'+signature;};
  const fetcher=async(url,init)=>{if(url.endsWith('/token')){const params=new URLSearchParams(init.body);assert.equal(params.get('redirect_uri'),expectedCallback);const verifier=params.get('code_verifier');assert.equal(base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))),challenge);return Response.json({id_token:await token()});}assert.equal(url,'https://www.googleapis.com/oauth2/v3/certs');return Response.json({keys:[jwk]});};
- const client=browser(env,(request,e)=>authRoutes(request,e,fetcher),base);
+ const client=browser(env,(request,e)=>handler(request,e,fetcher),base);
  return {client,async start(){const response=await client.req('/api/auth/google/start');const authorization=new URL(response.headers.get('Location'));nonce=authorization.searchParams.get('nonce');challenge=authorization.searchParams.get('code_challenge');return {response,authorization};}};
 }
 test('Resend test delivers only to the designated inbox and does not expose OTP in response',async()=>{
@@ -175,4 +175,47 @@ test('production email OTP requires all delivery, auth and OTP-secret gates and 
  assert.equal(verified.status,200);assert.equal((await verified.json()).user.email,'customer@gestaltholic.com');
  assert.match(verified.headers.getSetCookie().join(';'),/__Host-gest_session=.*Secure/);
  assert.equal(sql.prepare('SELECT count(*) n FROM auth_email_challenges').get().n,0);
+});
+
+import {googleRequest} from '../src/google-entry.js';
+function signInFixture(){
+  const {env,sql}=fixture();
+  for(const name of ['0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules','0013_practice_rules'])
+    sql.exec(readFileSync(new URL('../migrations/'+name+'.sql',import.meta.url),'utf8'));
+  const vars=JSON.parse(readFileSync('wrangler.jsonc')).vars;
+  return {sql,e:{...vars,...productionEnv(env),PRODUCTION_PUBLIC_SITE_ENABLED:'true'}};
+}
+test('Google entry signs in on both domains and revokes sessions',async()=>{
+  for(const base of ['https://gestaltholic.com','https://www.gestaltholic.com']){
+    const {e,sql}=signInFixture();
+    const h=await productionGoogleHarness(e,base,'reader@gestaltholic.com',base+'/api/auth/google/callback',googleRequest);
+    const {authorization}=await h.start();
+    const path='/api/auth/google/callback?code=fake&state='+authorization.searchParams.get('state');
+    assert.equal((await h.client.req(path+'&state=bad')).status,400);
+    const r=await h.client.req(path);
+    assert.equal(r.headers.get('location'),'/account/');
+    const cookie=r.headers.getSetCookie().find(x=>x.startsWith('__Host-gest_session='));
+    for(const flag of ['HttpOnly','Secure','SameSite=Lax','Max-Age=43200'])assert.ok(cookie.includes(flag),flag);
+    const status=()=>h.client.req('/api/auth/status');
+    const s=await status();
+    assert.match(s.headers.get('cache-control'),/no-store/);
+    assert.equal((await s.json()).user.email,'reader@gestaltholic.com');
+    assert.notEqual((await h.client.req(path)).headers.get('location'),'/account/');
+    assert.equal((await h.client.req('/api/auth/logout',{}, {Origin:'https://other.example'})).status,403);
+    assert.equal((await h.client.req('/api/auth/logout',{})).status,200);
+    assert.equal(sql.prepare('SELECT count(*) n FROM auth_sessions').get().n,0);
+    assert.equal((await (await status()).json()).user,null);
+    sql.exec("UPDATE app_metadata SET value='12' WHERE key='schema_version'");
+    assert.equal((await status()).status,503);
+  }
+});
+test('Google registration cannot claim a preexisting administrator by email',async()=>{
+  const {e,sql}=signInFixture(),base='https://gestaltholic.com';
+  sql.exec("INSERT INTO auth_users(id,email,created_at,role) VALUES('reserved','owner@gestaltholic.com',1,'admin')");
+  const h=await productionGoogleHarness(e,base,'owner@gestaltholic.com',base+'/api/auth/google/callback',googleRequest);
+  const {authorization}=await h.start();
+  const r=await h.client.req('/api/auth/google/callback?code=fake&state='+authorization.searchParams.get('state'));
+  assert.notEqual(r.headers.get('location'),'/account/');
+  assert.equal(sql.prepare('SELECT count(*) n FROM auth_google').get().n,0);
+  assert.equal(sql.prepare('SELECT count(*) n FROM auth_sessions').get().n,0);
 });
