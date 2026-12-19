@@ -37,7 +37,7 @@ test('redesign needs both explicit switches and an approved production origin',a
 
 test('public production HTML is independent of the demo and works without auth in three languages',async()=>{
   for(const [lang,name,notice] of [['en','Nata Mamuladze','temporarily unavailable'],['ka','ნატა მამულაძე','დროებით მიუწვდომელია'],['ru','Ната Мамуладзе','временно недоступна']]){
-    for(const path of ['/','/services','/services.html']){
+    for(const path of ['/','/services','/services/','/services.html']){
       const page=await request(path+'?lang='+lang);
       assert.equal(page.status,200);
       const html=await page.text();
@@ -74,7 +74,7 @@ test('public CSS, fonts and artwork load independently, private and demo assets 
 });
 
 test('pages and assets reject writes, support HEAD and preserve language redirects',async()=>{
-  for(const path of ['/','/index.html','/services','/services.html','/practice.js','/appearance.css']){
+  for(const path of ['/','/index.html','/services','/services/','/services.html','/practice.js','/appearance.css']){
     assert.equal((await request(path,{},'POST')).status,405);
     const r=await request(path,{ASSETS},'HEAD');
     assert.equal(r.body,null);

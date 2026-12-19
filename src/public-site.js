@@ -1,7 +1,7 @@
 import { copy } from './public-copy.js';
 
 // Render only the practice pages. Never fetch or filter demo HTML.
-const pages = new Set(['/', '/index.html', '/services', '/services.html']);
+const pages = new Set(['/', '/index.html', '/services', '/services/', '/services.html']);
 const assets = new Set([
   '/style.css', '/garden.css', '/appearance.css', '/appearance.js',
   '/practice.css', '/practice.js', '/circle_people_transparent.png',
