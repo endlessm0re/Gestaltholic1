@@ -137,18 +137,23 @@ async function pending(request, env) {
 }
 
 async function productionGoogleUser(env, identity) {
-  let user = await query(env, `SELECT u.* FROM auth_google g JOIN auth_users u ON u.id=g.user_id WHERE g.subject=?`, identity.subject).first();
-  if (user) return !user.disabled && user.email === identity.email ? user : null;
-
-  await query(env, `INSERT INTO auth_users(id,email,created_at) VALUES(?,?,?) ON CONFLICT(email) DO NOTHING`,
-    random(), identity.email, now()).run();
-  user = await query(env, 'SELECT * FROM auth_users WHERE email=?', identity.email).first();
-  if (!user || user.disabled) return null;
-
-  await query(env, 'INSERT INTO auth_google(subject,user_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING',
-    identity.subject, user.id, now()).run();
-  const linked = await query(env, 'SELECT user_id FROM auth_google WHERE subject=?', identity.subject).first();
-  return linked?.user_id === user.id ? user : null;
+  const lookup = () => query(env, 'SELECT u.* FROM auth_google g JOIN auth_users u ON u.id=g.user_id WHERE g.subject=?', identity.subject).first();
+  let user = await lookup();
+  if (!user) {
+    // Only link a newly created customer. A matching address alone never proves ownership.
+    const id = random(), t = now();
+    await env.DB.batch([
+      query(env, `INSERT INTO auth_users(id,email,created_at) SELECT ?,?,?
+        WHERE NOT EXISTS(SELECT 1 FROM auth_google WHERE subject=?) ON CONFLICT(email) DO NOTHING`,
+        id, identity.email, t, identity.subject),
+      query(env, `INSERT INTO auth_google(subject,user_id,created_at)
+        SELECT ?,id,? FROM auth_users WHERE id=? AND email=? AND role='customer' AND disabled=0`,
+        identity.subject, t, id, identity.email)
+    ]);
+    user = await lookup();
+  }
+  return user && !user.disabled && user.email === identity.email &&
+    (user.role === 'customer' || env.PRODUCTION_ADMIN_ENABLED === 'true') ? user : null;
 }
 
 function code() {

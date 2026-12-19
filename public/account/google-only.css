@@ -1,0 +1,13 @@
+body>header {flex-wrap:wrap}
+header .locale-options a {text-decoration:none;padding:6px 10px;font-size:.87rem;border-radius:24px;color:var(--muted)}
+header .locale-options a[aria-current] {background:var(--paper);color:var(--sage)}
+.card .eyebrow {display:block}
+.card #identity {margin:.6rem 0 1.6rem;color:var(--sage);font-weight:700}
+.card .quiet {color:var(--muted);font-size:.95rem;margin:1rem 0}
+.card .google {width:100%;margin-bottom:1.15rem}
+.policy {margin:auto;max-width:46rem;padding-inline:.65rem}
+.policy h2 {font-size:1.35rem;margin-top:2rem}
+.policy p {line-height:1.85;margin:.65rem 0}
+.account-links {justify-content:flex-start;gap:1rem 1.35rem}
+@media(max-width:420px){header .locale-options a {padding:5px 7px;font-size:.8rem}}
+@media(max-width:365px){body>header {justify-content:center}}

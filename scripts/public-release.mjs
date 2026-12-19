@@ -48,7 +48,29 @@ export function validateRelease(config, review) {
   return 'public-only';
 }
 
+export function googleDigest() {
+  const hash=createHash('sha256').update(reviewDigest());
+  for (const path of ['src/google-entry.js','src/google-copy.js','src/auth.js','src/google.js',
+    'src/access.js','src/public-key-cache.js','public/account/google-only.css',
+    'public/account/google-only.js','public/account/account.css']) {
+    const content=readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n');
+    hash.update(path+'\0'+content+'\0');
+  }
+  return hash.digest('hex');
+}
+
+export function validateGoogleRelease(config,review,manifest) {
+  if (config.main!=='src/google-entry.js' || config.vars?.PRODUCTION_AUTH_ENABLED!=='true')
+    throw Error('Google entry requires explicit sign-in configuration');
+  const base={...config,main:'src/worker.js',vars:{...config.vars,PRODUCTION_AUTH_ENABLED:'false'}};
+  if (validateRelease(base,review)!=='public-only' || manifest?.sha256!==googleDigest()) throw Error('Google release file checksum mismatch');
+  return 'google-only';
+}
+
 export function checkProduction() {
   const read = name => JSON.parse(readFileSync(new URL('../'+name, import.meta.url),'utf8'));
-  return validateRelease(read('wrangler.jsonc'),read('public-review.json'));
+  const config=read('wrangler.jsonc'), review=read('public-review.json');
+  return config.main==='src/google-entry.js'
+    ? validateGoogleRelease(config,review,read('google-review.json'))
+    : validateRelease(config,review);
 }

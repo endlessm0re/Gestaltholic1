@@ -1,3 +1,46 @@
+GESTALTHOLIC | PHASE 9 | GOOGLE SIGN-IN REVIEW
+
+Current state
+The informational website is approved and enabled. This package leaves the
+production entry point, public approval, and all private switches unchanged.
+Schema 13 is required. No migration, external account or secret changes are made.
+The earlier milestones below are historical.
+
+Review locally
+1. Run npm run build. Expect public-only. Run node scripts/preview-google.mjs.
+2. Open http://127.0.0.1:8789/ and try Account, Continue with Google, refresh,
+   sign out, keyboard navigation and theme changes in Georgian, English and Russian.
+   The local preview simulates an account in a browser cookie. It never calls Google.
+3. Review the account, privacy and terms pages with the practice owner in all
+   three languages. Check processing purposes, lawful basis, rights, transfers,
+   provider arrangements, contact channel and retention before collecting data.
+4. Set up an authorized process for access, unlinking and deletion requests and
+   12-month activity reviews. There is no automatic purge. The admin UI is off.
+   Confirm any existing account conflicts separately. Google cannot automatically
+   claim an existing email-only or administrator account.
+
+Separate production release after review
+- Rotate exposed AUTH_RATE_LIMIT_SECRET and AUTH_OTP_SECRET privately before launch.
+  Verify bindings on the intended Worker version. Never paste values into chat,
+  source, build output or screenshots. Keep local secrets out of the repository.
+- Check the production Google web client and its consent screen. Confirm origins
+  https://gestaltholic.com and https://www.gestaltholic.com with exact callbacks
+  https://gestaltholic.com/api/auth/google/callback
+  https://www.gestaltholic.com/api/auth/google/callback
+  Verify GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET privately. Confirm D1 schema 13.
+- On a dedicated release branch check googleDigest() in scripts/public-release.mjs
+  against google-review.json. This file contains only a checksum.
+  In wrangler.jsonc change main to src/google-entry.js and PRODUCTION_AUTH_ENABLED
+  to the string true. Keep all remaining private flags false. Run npm run build
+  and confirm google-only. Run this check before upload. Raw Wrangler uploads can
+  bypass repository checks. Merging to main can deploy to production.
+- After a separately authorized release test sign-in, callback, refresh and logout
+  on each host with an authorized account. Sessions are host-specific. Verify
+  booking, email, notifications and administrator functionality stay closed.
+- To revert, restore main to src/worker.js and PRODUCTION_AUTH_ENABLED to the
+  string false, build and deploy public-only.
+  Existing records remain. Review active sessions before any later reactivation.
+
 GESTALTHOLIC | PHASE 7 | INFORMATIONAL WEBSITE REVIEW
 
 Release state
