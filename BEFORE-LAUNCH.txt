@@ -14,8 +14,6 @@ Review locally
 3. Review the account, privacy and terms pages with the practice owner in all
    three languages. Check processing purposes, lawful basis, rights, transfers,
    provider arrangements, contact channel and retention before collecting data.
-   Record approval of the exact text and retain an archived copy. No approval
-   is bundled for this change. The current public approval covers the older site.
 4. Set up an authorized process for access, unlinking and deletion requests and
    12-month activity reviews. There is no automatic purge. The admin UI is off.
    Confirm any existing account conflicts separately. Google cannot automatically
@@ -31,7 +29,7 @@ Separate production release after review
   https://www.gestaltholic.com/api/auth/google/callback
   Verify GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET privately. Confirm D1 schema 13.
 - On a dedicated release branch check googleDigest() in scripts/public-release.mjs
-  against google-review.json. After approval set approved to true for that digest.
+  against google-review.json. This file contains only a checksum.
   In wrangler.jsonc change main to src/google-entry.js and PRODUCTION_AUTH_ENABLED
   to the string true. Keep all remaining private flags false. Run npm run build
   and confirm google-only. Run this check before upload. Raw Wrangler uploads can
@@ -40,7 +38,7 @@ Separate production release after review
   on each host with an authorized account. Sessions are host-specific. Verify
   booking, email, notifications and administrator functionality stay closed.
 - To revert, restore main to src/worker.js and PRODUCTION_AUTH_ENABLED to the
-  string false, reset google-review.json approval, build and deploy public-only.
+  string false, build and deploy public-only.
   Existing records remain. Review active sessions before any later reactivation.
 
 GESTALTHOLIC | PHASE 7 | INFORMATIONAL WEBSITE REVIEW

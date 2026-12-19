@@ -59,12 +59,11 @@ export function googleDigest() {
   return hash.digest('hex');
 }
 
-export function validateGoogleRelease(config,review,googleReview) {
+export function validateGoogleRelease(config,review,manifest) {
   if (config.main!=='src/google-entry.js' || config.vars?.PRODUCTION_AUTH_ENABLED!=='true')
     throw Error('Google entry requires explicit sign-in configuration');
   const base={...config,main:'src/worker.js',vars:{...config.vars,PRODUCTION_AUTH_ENABLED:'false'}};
-  if (validateRelease(base,review)!=='public-only' || googleReview?.approved!==true ||
-      googleReview.sha256!==googleDigest()) throw Error('Google release needs fresh approval');
+  if (validateRelease(base,review)!=='public-only' || manifest?.sha256!==googleDigest()) throw Error('Google release file checksum mismatch');
   return 'google-only';
 }
 

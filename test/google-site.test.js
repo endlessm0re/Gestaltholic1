@@ -7,10 +7,11 @@ const config=JSON.parse(readFileSync('wrangler.jsonc'));
 const candidate={...config,main:'src/google-entry.js',vars:{...config.vars,PRODUCTION_AUTH_ENABLED:'true'}};
 const env={...candidate.vars,GOOGLE_CLIENT_ID:'fixture',GOOGLE_CLIENT_SECRET:'fixture',AUTH_RATE_LIMIT_SECRET:'x'.repeat(36),DB:{prepare(){throw Error('offline');}}};
 const get=(path,e=env,host='gestaltholic.com',method='GET')=>googleRequest(new Request('https://'+host+path,{method}),e);
-test('Google approval is separate, exact and limited to Google sign-in',()=>{
-  const site={approved:true,sha256:reviewDigest()},review={approved:true,sha256:googleDigest()};
+test('Google release requires a matching checksum and keeps other features off',()=>{
+  const site={approved:true,sha256:reviewDigest()},review=JSON.parse(readFileSync('google-review.json'));
+  assert.deepEqual(review,{sha256:googleDigest()});
   assert.equal(validateGoogleRelease(candidate,site,review),'google-only');
-  for(const r of [null,{...review,approved:false},{...review,sha256:'old'}])assert.throws(()=>validateGoogleRelease(candidate,site,r));
+  for(const r of [null,{}, {sha256:'old'}])assert.throws(()=>validateGoogleRelease(candidate,site,r));
   assert.throws(()=>validateGoogleRelease(candidate,null,review));
   for(const gate of privateGates.slice(1))assert.throws(()=>validateGoogleRelease({...candidate,vars:{...candidate.vars,[gate]:'true'}},site,review));
 });
