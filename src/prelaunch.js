@@ -1,3 +1,4 @@
+import {sitePrivacy,siteTerms,publicVersions} from './information-pages.js';
 // Standalone prelaunch pages: no scripts, forms, cookies, external assets or DB access.
 const copy={
  en:{home:'Gestalt therapy & psychotherapy',soon:'Coming soon',intro:'Gestaltholic is a psychotherapy practice website being prepared to help visitors learn about Gestalt therapy and arrange appointments. Online account access and booking are not available yet.',features:'Planned website features',items:['Information about therapy and available session formats.','Appointment booking, cancellation and rescheduling.','Optional Google sign-in and email verification; appointment updates and reminders by email.'],google:'Google sign-in will be used only to identify and authenticate your Gestaltholic account. It will not access your Gmail, Drive or Calendar.',privacy:'Privacy policy',terms:'Terms of use',back:'Home',contact:'Questions about the website or your data:',draft:'Local draft — practice owner and legal review required before publication. No real client data.',privacySections:[
@@ -158,6 +159,7 @@ export const LEGAL_DOCUMENT_VERSIONS=Object.freeze({
 });
 export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
  privacy:Object.freeze({
+  [publicVersions.privacy]:sitePrivacy,
   'privacy-draft-v1':Object.freeze({
    ka:copy.ka.privacySections,
    en:copy.en.privacySections,
@@ -180,6 +182,7 @@ export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
   })
  }),
  terms:Object.freeze({
+  [publicVersions.terms]:siteTerms,
   'booking-terms-draft-v1':Object.freeze({
    ka:copy.ka.termsSections,
    en:copy.en.termsSections,
@@ -217,6 +220,11 @@ function freezeArchive(value){
 freezeArchive(LEGAL_DOCUMENT_ARCHIVE);
 export const LEGAL_DOCUMENT_ARCHIVE_HASHES=Object.freeze({
  privacy:Object.freeze({
+  [publicVersions.privacy]:Object.freeze({
+     "ka": "030ca4a151401c2575d47d2348c56e68d0775ca34b8bfc8de8af99fc2b84391d",
+     "en": "d054ba0cbda7181154f0bb9560b4ad6b9efbe6d86662921a1d3e873e0fee3d8c",
+     "ru": "8a70aab34b6693db3bf24ace42410f49a1d436c35837fd877ff8c151fd57f753"
+   }),
   'privacy-draft-v1':Object.freeze({
    ka:'0e52b5dc8843566d5c47f1499d012a3868d6b1a23b34223401dd7138703ea771',
    en:'cedbad53a5bc066455459e995569496d711b9f40f29c349561e97c0fe621a663',
@@ -239,6 +247,11 @@ export const LEGAL_DOCUMENT_ARCHIVE_HASHES=Object.freeze({
   })
  }),
  terms:Object.freeze({
+  [publicVersions.terms]:Object.freeze({
+     "ka": "1b8ecbf1c8f10619d3e1af6b0c63236f20a972d6f3531f699e2036dd2d184087",
+     "en": "60841ed2af9eaf0ea36bc8589f3b29e77ffc6a68a0c04f0071a25c072f0a033e",
+     "ru": "027a1a75c6b381c0d2f45bc442a1152b6bd5f3e1cbb7abba64e8eec46084f292"
+   }),
   'booking-terms-draft-v1':Object.freeze({
    ka:'2eae87ed4136fb036c8ca77a6972e1da56fac5add4f37ddae668a85a475c5a23',
    en:'1609b1cc6b37fcddac310474903effc8c8e8a6bcc58895b4d14ea33aca09121d',
@@ -282,9 +295,9 @@ export function legalDocumentContent(page,language,version=LEGAL_DOCUMENT_VERSIO
  return snapshot.content;
 }
 const pageCache=new Map();
-export function prelaunchPage(url,page,local){
+export function prelaunchPage(url,page,local,defaults=LEGAL_DOCUMENT_VERSIONS){
  const lang=['ka','en','ru'].includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'ka';
- const version=page==='home'?'':url.searchParams.get('version')||LEGAL_DOCUMENT_VERSIONS[page]||'';
+ const version=page==='home'?'':url.searchParams.get('version')||defaults[page]||'';
  const snapshot=page==='home'?null:legalDocumentSnapshot(page,lang,version);
  // Keep these documents independent of scripts, cookies, fonts and other assets.
  const requestedTheme=url.searchParams.get('theme');

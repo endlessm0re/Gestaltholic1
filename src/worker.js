@@ -1,3 +1,4 @@
+import { publicVersions } from './information-pages.js';
 import { LEGAL_DOCUMENT_VERSIONS, legalDocumentSnapshot, prelaunchPaths, prelaunchPage } from './prelaunch.js';
 import { isAdminAssetPath, isAdminPath, isProductionOrigin, verifyAccess } from './access.js';
 import { handleResendWebhook, processDueNotifications, processProductionNotifications } from './notifications.js';
@@ -64,7 +65,12 @@ export async function handleRequest(request,env,accessFetcher) {
     if(!productionAuthGateOpen(env))return reply('Not found',404);
     return handleResendWebhook(request,env);
   }
-  if(url.pathname==='/api/legal-document')return legalArchiveResponse(request,env,local,production);
+  const published=production&&env.PRODUCTION_PUBLIC_SITE_ENABLED==='true'&&env.PUBLIC_LEGAL_APPROVED==='true';
+  const informationOnly=published&&!productionAuthGateOpen(env);
+  if(url.pathname==='/api/legal-document'){
+    if(informationOnly)return reply('Not found',404);
+    return legalArchiveResponse(request,env,local,production);
+  }
   if(production&&(isAdminPath(url.pathname)||isAdminAssetPath(url.pathname))) {
     if(!productionAdminGateOpen(env))return reply(request.method==='HEAD'?null:maintenance,503,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
     const bookingAdminSurface=isAdminAssetPath(url.pathname)||url.pathname==='/admin'||url.pathname==='/admin/'||url.pathname==='/admin.html'||url.pathname==='/api/booking/admin'||url.pathname.startsWith('/api/booking/admin/');
@@ -120,7 +126,6 @@ export async function handleRequest(request,env,accessFetcher) {
     return booking||reply('Not found',404);
   }
   // Shared fonts and theme must be available before authentication is enabled.
-  const published=production&&env.PRODUCTION_PUBLIC_SITE_ENABLED==='true'&&env.PUBLIC_LEGAL_APPROVED==='true';
   if(published&&(isPublicPagePath(url.pathname)||isPublicAssetPath(url.pathname))) {
     if(!['GET','HEAD'].includes(request.method))return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
     if(isPublicAssetPath(url.pathname))return publicAssetResponse(request,env);
@@ -141,16 +146,18 @@ export async function handleRequest(request,env,accessFetcher) {
   // Publish only explicitly reviewed, standalone prelaunch pages. No asset or API passthrough.
   const prelaunch = local ? (url.pathname==='/prelaunch'?'home':url.pathname==='/'?null:prelaunchPaths.get(url.pathname)) : (env.ENVIRONMENT==='production'&&isProductionOrigin(url.origin)&&env.PUBLIC_LEGAL_APPROVED==='true'?prelaunchPaths.get(url.pathname):null);
   if(prelaunch){
+    const defaults=informationOnly?publicVersions:LEGAL_DOCUMENT_VERSIONS;
     if(!['GET','HEAD'].includes(request.method))return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
     if(prelaunch==='privacy'||prelaunch==='terms'){
       const language=['ka','en','ru'].includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'ka';
       const versionParams=url.searchParams.getAll('version'),hashParams=url.searchParams.getAll('sha256');
       if(versionParams.length>1||hashParams.length>1)return reply('Not found',404);
-      const version=versionParams.length?versionParams[0]:LEGAL_DOCUMENT_VERSIONS[prelaunch];
+      const version=versionParams.length?versionParams[0]:defaults[prelaunch];
+      if(informationOnly&&version!==defaults[prelaunch])return reply('Not found',404);
       const snapshot=legalDocumentSnapshot(prelaunch,language,version);
       if(!snapshot||(hashParams.length===1&&hashParams[0]!==snapshot.sha256))return reply('Not found',404);
     }
-    return reply(request.method==='HEAD'?null:prelaunchPage(url,prelaunch,local),200,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
+    return reply(request.method==='HEAD'?null:prelaunchPage(url,prelaunch,local,defaults),200,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
   }
   if (!local) return reply(request.method==='HEAD'?null:maintenance,503,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
   const auth=await authRoutes(request,env); if(auth) return auth;

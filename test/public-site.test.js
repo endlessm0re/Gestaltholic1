@@ -1,3 +1,4 @@
+import {checkProduction} from '../scripts/public-release.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -31,9 +32,7 @@ test('redesign needs both explicit switches and an approved production origin',a
   for(const origin of ['https://other.test','http://gestaltholic.com','https://gestaltholic.com.example.test'])
     assert.equal((await request('/',{},'GET',origin)).status,503);
   assert.equal((await request('/',{ENVIRONMENT:'unknown'})).status,503);
-  const config=JSON.parse(readFileSync('wrangler.jsonc'));
-  assert.equal(config.vars.PRODUCTION_PUBLIC_SITE_ENABLED,'false');
-  assert.equal(config.vars.PUBLIC_LEGAL_APPROVED,'false');
+  assert.ok(['locked','public-only'].includes(checkProduction()));
 });
 
 test('public production HTML is independent of the demo and works without auth in three languages',async()=>{

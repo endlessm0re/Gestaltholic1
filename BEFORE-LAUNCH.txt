@@ -1,11 +1,61 @@
-GESTALTHOLIC — CURRENT PUBLIC WEBSITE CHECKLIST
+GESTALTHOLIC | PHASE 7 | INFORMATIONAL WEBSITE REVIEW
 
-Phase 6 practice rules | local review only
-- Schema 13 is required by this version. The last reported remote schema was 12.
-  Do not deploy the Worker against schema 12. Validate the upgrade and recovery
-  plan in isolation before scheduling a separately approved production migration.
-- Review privacy-draft-v4 and booking-terms-draft-v5 in all three languages.
-  Older archives remain available. No effective date or legal approval is implied.
+Release state
+- The operator verified schema 13 on gestaltholic-db after migration 0013.
+  No migrations were pending. Phase 7 has no database changes.
+- Worker 7082ce67-47f5-4877-9a1a-279c9faf07d8 was uploaded with all eight
+  gates closed before this update. An upload does not establish what serves traffic.
+- Keep the two publication switches and six private switches at "false" during
+  review. This update leaves wrangler.jsonc and wrangler.local.jsonc unchanged.
+- Production builds track main. Merging there can publish changes. A raw Wrangler
+  upload or deploy can bypass npm checks. Always validate the exact release first.
+
+Local public preview
+1. Run npm run build and node scripts/preview-public.mjs in the project root.
+2. Open http://127.0.0.1:8788/ and check /services, /privacy and /terms.
+   Check Georgian, English and Russian, light and dark mode, mobile widths,
+   keyboard navigation, the contact address and the unavailable booking message.
+   This preview simulates publication in memory. It does not load secrets or D1.
+   The development preview on 8787 still includes fictional booking tools.
+3. Review site-privacy-v1 and site-terms-v1 with the practice owner. Check that
+   the contact mailbox, local preference storage, provider and logging practices
+   match actual use. Confirm any required additional disclosures, applicable
+   retention and rights procedures, and effective date before publication.
+   These candidates cover the informational site only. They do not approve
+   account creation, booking, payments or the storage of client records.
+4. Verify service descriptions, session durations, prices, cancellation wording
+   and the contact process. No testimonials or unverified contact channels.
+   The existing noindex header is retained. Search visibility is a separate decision.
+5. Confirm which Worker is live. Verify secret bindings privately. Rotate any
+   value previously shared before using it in production. Verify Access policies
+   on both domains. Never paste secret values into the repository or review file.
+
+Separate release decision
+- public-review.json starts with approved set to false. The sha256 value is a
+  fingerprint of the current public copy, rendering code, styles, scripts and
+  illustration. It detects stale reviews. It is not evidence of owner approval.
+- To inspect the current fingerprint without changing files, run
+  node --input-type=module -e "import {reviewDigest} from './scripts/public-release.mjs'; console.log(reviewDigest())"
+- Only after approval of the exact candidate, record the decision separately,
+  set approved to true for that fingerprint, and set both PUBLIC_LEGAL_APPROVED
+  and PRODUCTION_PUBLIC_SITE_ENABLED to the string "true" in wrangler.jsonc.
+  Leave all six other launch switches at "false". npm run build checks this
+  pair, the review fingerprint, Worker-first routing and the allowed domains.
+  A change to reviewed files needs a fresh review. Retain published document
+  versions unchanged when adding later versions.
+- Verify the exact Worker version before a separately authorized rollout.
+  Check both hosts. The homepage, services and public notices should load.
+  Accounts, booking, administration, delivery and notifications must stay closed.
+  Cloudflare Access may intercept protected routes before the Worker.
+- To close the informational site, restore both switches to "false", set approved
+  to false, rebuild and release the locked configuration. No D1 rollback is needed.
+  If later enabling account access, first revisit the separate booking documents,
+  privacy safeguards and authentication controls. The informational release
+  checker intentionally refuses any enabled private gate.
+
+Phase 6 operator procedures | reserved for a later booking release
+- Schema 13 is required. Review privacy-draft-v4 and booking-terms-draft-v5
+  separately in all three languages. Earlier archives remain intact.
 - Payment is by bank transfer before the session. Never store bank details here.
   For a customer cancellation at least 24 hours ahead, verify any prepayment.
   Record a completed full refund, a credit for the next session, or no prepayment.
@@ -25,30 +75,6 @@ Phase 6 practice rules | local review only
   Confirm lawful exceptions, outstanding credits and linked records before any
   erasure or de-identification. Document decisions separately. No automatic purge.
   Other categories, backups, accounting and clinical records need separate review.
-
-This release is local and launch-locked. Earlier milestone reports below are history.
-- Keep PUBLIC_LEGAL_APPROVED and PRODUCTION_PUBLIC_SITE_ENABLED false until review.
-  Both must be the string true on the production Worker and an approved HTTPS host
-  for the redesigned /, /services and /services.html. /index.html redirects to /.
-  Legal approval alone keeps the standalone prelaunch homepage. Legal pages stay separate.
-  Review scripts/check.mjs with any future release change. It rejects enabled production flags.
-- Public pages use src/public-site.js and src/public-copy.js, with explicit asset paths.
-  Never publish public/index.html or public/services.html directly. They are local demos.
-  Test both hosts, three languages, mobile and desktop, keyboard controls, theme, local
-  fonts, CSP and navigation. Test with sign-in disabled and enabled in isolated fixtures.
-- Booking links require configured auth and booking gates. Test the actual D1 schema,
-  availability, consent and full sign-in flow separately before enabling either service.
-  The operator reported remote schema 12 and no pending migrations. Older notes about
-  pending 0011/0012 are historical. Recheck target state before any database changes.
-- Owner confirmed the practice name, official email, prices, adults-only policy and
-  attendance rules. Verify translations, session lengths, payment and refund details,
-  retention, privacy operations, provider arrangements and final legal text before publication.
-  Keep unverified claims, locations, testimonials, phone, news and social links unpublished.
-- Confirm OAuth callbacks, Access MFA, enabled D1 admin, Resend webhook and DNS,
-  notification recipients and secret bindings for the exact release. Replace any secret
-  whose value was shared. No credentials or external settings were verified by this build.
-- To revert only the public redesign, turn the public site flag off in the reviewed
-  release configuration. Other gates remain independent. No migration needed for this UI.
 
 HISTORICAL MILESTONES AND OPERATOR PROCEDURES
 GESTALTHOLIC — LOCAL DEVELOPMENT ONLY
