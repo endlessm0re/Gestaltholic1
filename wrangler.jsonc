@@ -1,4 +1,3 @@
-
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gestaltholic1",
@@ -23,8 +22,8 @@
   ],
   "vars": {
     "ENVIRONMENT": "production",
-    "PUBLIC_LEGAL_APPROVED": "false",
-    "PRODUCTION_PUBLIC_SITE_ENABLED": "false",
+    "PUBLIC_LEGAL_APPROVED": "true",
+    "PRODUCTION_PUBLIC_SITE_ENABLED": "true",
     "PRODUCTION_AUTH_ENABLED": "false",
     "PRODUCTION_ADMIN_ENABLED": "false",
     "PRODUCTION_BOOKING_ENABLED": "false",
