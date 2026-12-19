@@ -107,8 +107,15 @@ async function prune(env) {
 export async function current(request, env) {
   const value = read(request, env, 'session');
   if (!value) return null;
-  return query(env, `SELECT u.id,u.email,u.role,u.disabled FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id
+  const account = await query(env, `SELECT u.* FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id
     WHERE s.digest=? AND s.expires_at>? AND u.disabled=0`, await hash(value), now()).first();
+  if (!account) return null;
+  const {id,email,role,disabled} = account;
+  // Older schema fixtures have no activity field. Do not write for disabled or admin identities.
+  if (role === 'customer' && Object.hasOwn(account,'last_activity_at') && account.last_activity_at !== now()) {
+    await query(env,'UPDATE auth_users SET last_activity_at=? WHERE id=? AND coalesce(last_activity_at,0)<?',now(),id,now()).run();
+  }
+  return {id,email,role,disabled};
 }
 
 export function publicUser(user) {

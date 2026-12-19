@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from '../src/worker.js';
 const origin='http://127.0.0.1:8787';
-function fixture(){const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules'])sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));const DB={prepare(q){return {bind(...args){return {first:async()=>sql.prepare(q).get(...args)||null,all:async()=>({results:sql.prepare(q).all(...args)}),run:async()=>/^SELECT\b/i.test(q)?{results:sql.prepare(q).all(...args)}:sql.prepare(q).run(...args)}}}},async batch(items){sql.exec('BEGIN');try{const out=[];for(const i of items)out.push(await i.run());sql.exec('COMMIT');return out;}catch(e){sql.exec('ROLLBACK');throw e;}}};return {sql,env:{DB,ENVIRONMENT:'local',ASSETS:{fetch:async()=>new Response('asset')}}};}
+function fixture(){const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules','0013_practice_rules'])sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));const DB={prepare(q){return {bind(...args){return {first:async()=>sql.prepare(q).get(...args)||null,all:async()=>({results:sql.prepare(q).all(...args)}),run:async()=>/^SELECT\b/i.test(q)?{results:sql.prepare(q).all(...args)}:sql.prepare(q).run(...args)}}}},async batch(items){sql.exec('BEGIN');try{const out=[];for(const i of items)out.push(await i.run());sql.exec('COMMIT');return out;}catch(e){sql.exec('ROLLBACK');throw e;}}};return {sql,env:{DB,ENVIRONMENT:'local',ASSETS:{fetch:async()=>new Response('asset')}}};}
 function browser(env){const cookies=new Map();return async(path,data,opts={})=>{const headers=new Headers({Cookie:[...cookies].map(([k,v])=>`${k}=${v}`).join('; ')});if(data!==undefined){headers.set('Content-Type','application/json');headers.set('Origin',opts.origin||origin);}const payload=path==='/api/booking/create'&&data&&!Object.hasOwn(data,'confirm_adult')&&!opts.omitAdultConfirmation?{...data,confirm_adult:true}:data;const r=await worker.fetch(new Request(origin+path,{method:data===undefined?'GET':'POST',headers,body:data===undefined?undefined:JSON.stringify(payload)}),env);for(const c of r.headers.getSetCookie()){const [k,v]=c.split(';')[0].split('=');if(v)cookies.set(k,v);else cookies.delete(k);}return r;};}
 async function login(b,email){const r=await b('/api/auth/email/start',{email});assert.equal(r.status,200);const {localPreviewCode:code}=await r.json();assert.equal((await b('/api/auth/email/verify',{email,code})).status,200);}
 const future=()=>Math.ceil(Date.now()/900000)*900+86400;
@@ -320,4 +320,66 @@ test('no-shows can only be recorded by an admin after the session and are idempo
   assert.equal(appointment.fee_payable_gel,75);
   assert.ok(appointment.no_show_at);
  }finally{Date.now=originalNow;}
+});
+
+async function practiceCase(){
+ const {admin,a,start,sql}=await setup(),slot_id=await add(admin,start);
+ const {id}=await (await a('/api/booking/create',{slot_id,accept_test_terms:true})).json();
+ const resolve=(outcome,actor=admin,confirm=true)=>actor('/api/booking/admin/resolve',{appointment_id:id,outcome,confirm});
+ const read=()=>sql.prepare('SELECT * FROM appointments WHERE id=?').get(id);
+ return {admin,a,sql,start,id,resolve,read};
+}
+test('exactly 24 hours permits one manual refund, credit or unpaid resolution',async()=>{
+ for(const action of ['credit_issued','refunded','no_prepayment']){
+  const {a,start,sql,id,resolve,read}=await practiceCase(),save=Date.now;
+  try{
+   Date.now=()=>1000*(start-86400);
+   assert.equal((await a('/api/booking/cancel',{appointment_id:id})).status,200);
+   assert.equal(read().resolution,'prepayment_review');
+   assert.equal(read().fee_payable_gel,null);
+   assert.equal((await resolve(action,a)).status,403);
+   assert.equal((await resolve(action,undefined,false)).status,400);
+   assert.equal((await resolve('makeup_done')).status,409);
+   assert.equal((await resolve(action)).status,200);
+   assert.equal((await resolve(action)).status,409);
+   assert.equal(sql.prepare('SELECT count(*) AS n FROM appointment_resolution_events').get().n,2);
+   const mine=(await (await a('/api/booking/mine')).json()).appointments[0];
+   assert.equal(mine.resolution,action);
+   assert.equal('resolution_by' in mine,false);
+   assert.equal((await resolve('credit_used')).status,action==='credit_issued'?200:409);
+  }finally{Date.now=save;}
+ }
+});
+test('practice cancellations never bill clients and late ones earn a replacement',async()=>{
+ for(const seconds of [86400,86399]){
+  const {admin,start,id,resolve,read}=await practiceCase(),save=Date.now;
+  try{
+   Date.now=()=>1000*(start-seconds);
+   assert.equal((await admin('/api/booking/admin/cancel',{appointment_id:id})).status,200);
+   assert.equal(read().fee_payable_gel,null);
+   assert.equal(read().resolution,seconds===86400?'practice_review':'makeup_due');
+   assert.equal((await resolve('makeup_done')).status,seconds===86400?409:200);
+  }finally{Date.now=save;}
+ }
+});
+test('verified disruptions waive late fees or no-shows and keep the original reason',async()=>{
+ for(const reason of ['late_cancellation','no_show','booked']){
+  const {admin,a,sql,start,id,resolve,read}=await practiceCase(),save=Date.now;
+  try{
+   Date.now=()=>1000*(start-86000);
+   if(reason==='no_show'){
+    Date.now=()=>1000*(start+3600);
+    await login(admin,'admin@example.test');
+    assert.equal((await admin('/api/booking/admin/no-show',{appointment_id:id})).status,200);
+   }else if(reason==='late_cancellation')assert.equal((await a('/api/booking/cancel',{appointment_id:id})).status,200);
+   assert.equal((await resolve(reason==='booked'?'force_practice':'force_client')).status,200);
+   assert.equal(read().status,'cancelled');
+   assert.equal(read().fee_payable_gel,null);
+   assert.equal(read().no_show_at,null);
+   assert.equal(sql.prepare('SELECT previous_fee_reason FROM appointment_resolution_events').get().previous_fee_reason,reason==='booked'?null:reason);
+   assert.equal((await resolve('refunded')).status,409);
+   assert.equal((await resolve('transfer_done')).status,200);
+   assert.equal((await resolve('transfer_done')).status,409);
+  }finally{Date.now=save;}
+ }
 });

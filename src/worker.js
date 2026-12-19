@@ -164,7 +164,7 @@ export async function handleRequest(request,env,accessFetcher) {
   }
   if (!['GET','HEAD'].includes(request.method)) return reply('Method not allowed',405,'text/plain; charset=utf-8',{'Allow':'GET, HEAD'});
   if (url.pathname==='/api/health') {
-    try { const row=await env.DB.prepare("SELECT value FROM app_metadata WHERE key = 'schema_version'").first(); if(row?.value!=='12') throw new Error('schema'); return reply(request.method==='HEAD'?null:JSON.stringify({ok:true,environment:'local',database:'ready'}),200,'application/json'); }
+    try { const row=await env.DB.prepare("SELECT value FROM app_metadata WHERE key = 'schema_version'").first(); if(row?.value!=='13') throw new Error('schema'); return reply(request.method==='HEAD'?null:JSON.stringify({ok:true,environment:'local',database:'ready'}),200,'application/json'); }
     catch { return reply(request.method==='HEAD'?null:JSON.stringify({ok:false,database:'not ready'}),503,'application/json'); }
   }
   if (url.pathname==='/api' || url.pathname.startsWith('/api/')) return reply('Not implemented',404);

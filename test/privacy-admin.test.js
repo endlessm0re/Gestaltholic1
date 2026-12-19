@@ -9,7 +9,7 @@ const enc=new TextEncoder();
 const hash=async value=>Buffer.from(await crypto.subtle.digest('SHA-256',enc.encode(value))).toString('hex');
 function fixture(){
  const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
- for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules'])
+ for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules','0013_practice_rules'])
   sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
  const DB={
   prepare(query){return {bind(...args){return {
@@ -68,8 +68,8 @@ test('privacy export requires a matching enabled Access administrator and audits
  const data=await response.json();
  assert.equal(data.account.email,customer.email);
  assert.equal(data.google_identities[0].subject,'test-google-subject');
- assert.equal(data.appointments[0].accepted_terms_version,'booking-terms-draft-v4');
- assert.equal(data.appointments[0].accepted_privacy_version,'privacy-draft-v3');
+ assert.equal(data.appointments[0].accepted_terms_version,'booking-terms-draft-v5');
+ assert.equal(data.appointments[0].accepted_privacy_version,'privacy-draft-v4');
  assert.equal(data.appointments[0].accepted_terms_language,'ru');
  assert.match(data.appointments[0].accepted_terms_sha256,/^[a-f0-9]{64}$/);
  assert.match(data.appointments[0].accepted_privacy_sha256,/^[a-f0-9]{64}$/);
@@ -106,20 +106,44 @@ test('deletion requests are staged, duplicate-safe and require a second administ
  assert.equal((await call(env,second,'/api/booking/admin/privacy/deletion-requests',{email:customer.email,source:'customer_request',confirm:true,identity_verified:true},{method:'DELETE'})).status,404);
 });
 
-test('retention categories begin unset, require an approval reference and never trigger data deletion',async()=>{
+test('other retention categories begin unset, require an approval reference and never trigger data deletion',async()=>{
  const {sql,env}=fixture(),customer=await customerData(sql,env),admin=await addAccount(sql,'retention-admin','retention-admin@gestaltholic.com','admin');
  const path='/api/booking/admin/privacy/retention';
  let result=await (await call(env,admin,path)).json();
  assert.equal(result.rules.length,10);
  assert.ok(result.rules.every(rule=>rule.retention_days===null&&rule.approval_reference===null));
- assert.equal((await call(env,admin,path,{category:'appointments',retention_days:17,approval_reference:'test-only-approval',confirm:true})).status,200);
- assert.equal((await call(env,admin,path,{category:'accounts',retention_days:0,approval_reference:'test-only-approval',confirm:true})).status,400);
- assert.equal((await call(env,admin,path,{category:'accounts',retention_days:17,approval_reference:customer.email,confirm:true})).status,400);
+ assert.equal((await call(env,admin,path,{category:'notification_outbox',retention_days:17,approval_reference:'test-only-approval',confirm:true})).status,200);
+ assert.equal((await call(env,admin,path,{category:'notification_outbox',retention_days:0,approval_reference:'test-only-approval',confirm:true})).status,400);
+ assert.equal((await call(env,admin,path,{category:'notification_outbox',retention_days:17,approval_reference:customer.email,confirm:true})).status,400);
  assert.equal(sql.prepare('SELECT COUNT(*) AS count FROM appointments WHERE user_id=?').get(customer.id).count,1);
- assert.equal(sql.prepare('SELECT retention_days,approval_reference FROM privacy_retention_rules WHERE category=?').get('appointments').retention_days,17);
- const cleared=await call(env,admin,path,{category:'appointments',retention_days:null,approval_reference:null,confirm:true});
+ assert.equal(sql.prepare('SELECT retention_days,approval_reference FROM privacy_retention_rules WHERE category=?').get('notification_outbox').retention_days,17);
+ const cleared=await call(env,admin,path,{category:'notification_outbox',retention_days:null,approval_reference:null,confirm:true});
  assert.equal((await cleared.json()).automatic_deletion,false);
  result=await (await call(env,admin,path)).json();
  assert.ok(result.rules.every(rule=>rule.retention_days===null));
  assert.equal(sql.prepare("SELECT COUNT(*) AS count FROM privacy_admin_audit_log WHERE action='retention_rule_updated'").get().count,2);
+});
+
+test('12-month review uses Tbilisi anniversaries, requires an administrator and preserves records',async()=>{
+ const {sql,env}=fixture(),customer=await customerData(sql,env),admin=await addAccount(sql,'review-admin','review@gestaltholic.com','admin');
+ const path='/api/booking/admin/privacy/retention',queue=path+'-review';
+ assert.equal((await call(env,customer,queue)).status,403);
+ const result=await (await call(env,admin,path)).json();
+ for(const category of ['accounts','appointments']){
+  assert.equal(result.rules.find(r=>r.category===category).review_months,12);
+  assert.equal((await call(env,admin,path,{category,retention_days:17,approval_reference:'test-only-approval',confirm:true})).status,400);
+ }
+ assert.equal((await call(env,admin,queue+'?offset=-2')).status,400);
+ const anchor=Date.parse('2020-02-28T21:00:00Z')/1000;
+ sql.prepare('UPDATE auth_users SET created_at=?,last_activity_at=? WHERE id=?').run(anchor,anchor,customer.id);
+ const r=await call(env,admin,queue);
+ assert.equal(r.status,200);
+ assert.match(r.headers.get('cache-control'),/no-store/);
+ const data=await r.json();
+ assert.equal(data.records.length,1);
+ assert.equal(data.records[0].review_at,Date.parse('2021-02-27T21:00:00Z')/1000);
+ assert.equal(data.automatic_deletion,false);
+ assert.equal(sql.prepare("SELECT anchor FROM practice_retention_review WHERE category='appointments'").get().anchor,sql.prepare('SELECT ends_at FROM appointment_slots').get().ends_at);
+ assert.equal((await call(env,customer,'/api/booking/mine')).status,200);
+ assert.equal((await (await call(env,admin,queue)).json()).records.length,0);
 });

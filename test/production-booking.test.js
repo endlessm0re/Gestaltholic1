@@ -11,7 +11,7 @@ const enc=new TextEncoder();
 const hash=async value=>Buffer.from(await crypto.subtle.digest('SHA-256',enc.encode(value))).toString('hex');
 function fixture(){
  const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
- for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules'])sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
+ for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules','0013_practice_rules'])sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
  const DB={
   prepare(query){return {bind(...args){return {
    first:async()=>sql.prepare(query).get(...args)||null,
@@ -61,7 +61,7 @@ test('administrator booking surfaces remain gated even when Phase 1 admin auth i
  }
 });
 
-test('production booking APIs fail closed until schema version 12 is present',async()=>{
+test('production booking APIs fail closed until schema version 13 is present',async()=>{
  const {env,sql}=fixture();sql.prepare("UPDATE app_metadata SET value='9' WHERE key='schema_version'").run();
  assert.equal((await client(env)('/api/booking/slots')).status,503);
 });
@@ -102,7 +102,7 @@ test('production customer bookings confirm automatically and keep records privat
  const stored=sql.prepare('SELECT status,customer_terms_version,adult_eligibility_confirmed_at FROM appointments WHERE id=?').get(booking.id);
  assert.equal(stored.status,'booked');assert.equal(stored.customer_terms_version,'production-v1');assert.ok(stored.adult_eligibility_confirmed_at>0);
  const terms=sql.prepare('SELECT terms_version,privacy_version,language,terms_content_sha256,privacy_content_sha256,accepted_at FROM appointment_document_acceptances WHERE appointment_id=?').get(booking.id);
- assert.equal(terms.terms_version,'booking-terms-draft-v4');assert.equal(terms.privacy_version,'privacy-draft-v3');assert.equal(terms.language,'en');
+ assert.equal(terms.terms_version,'booking-terms-draft-v5');assert.equal(terms.privacy_version,'privacy-draft-v4');assert.equal(terms.language,'en');
  assert.equal(terms.terms_content_sha256,await hash(legalDocumentContent('terms','en')));
  assert.equal(terms.privacy_content_sha256,await hash(legalDocumentContent('privacy','en')));assert.ok(terms.accepted_at>0);
  for(const [document,version,sha256] of [
@@ -189,4 +189,23 @@ test('booking write limits are account- and IP-scoped and missing Cloudflare IP 
  assert.equal((await client(isolated.env,limited,'198.51.100.99')('/api/booking/create',{})).status,429);
  const result=await worker.fetch(new Request(origin+'/api/booking/slots'),{...isolated.env,DB:isolated.env.DB});
  assert.equal(result.status,503);
+});
+
+test('production refund recording requires matching Access identity and does not duplicate settlements',async()=>{
+ const {env,sql}=fixture();env.PRODUCTION_ADMIN_ENABLED='true';
+ const user=await addUser(sql,'calendar-admin@gestaltholic.com','admin','calendar-admin');user.env=env;
+ const customer=client(env,await addUser(sql,'customer-a@gestaltholic.com','customer','customer-a'));
+ slot(sql,'practice-slot',future());
+ const created=await customer('/api/booking/create',{slot_id:'practice-slot',accept_terms:true,terms_language:'en'});
+ assert.equal(created.status,201);
+ const {id}=sql.prepare("SELECT id FROM appointments WHERE slot_id='practice-slot'").get();
+ assert.equal((await customer('/api/booking/cancel',{appointment_id:id})).status,200);
+ const record=identity=>adminRequest(user,'/api/booking/admin/resolve',{appointment_id:id,outcome:'refunded',confirm:true},identity);
+ assert.equal((await record(null)).status,403);
+ assert.equal((await record({email:'other@gestaltholic.com',subject:'other'})).status,403);
+ const identity={email:user.email,subject:'access-admin'};
+ assert.deepEqual((await Promise.all([record(identity),record(identity)])).map(r=>r.status).sort(),[200,409]);
+ const row=(await (await customer('/api/booking/snapshot')).json()).appointments[0];
+ assert.equal(row.resolution,'refunded');
+ assert.equal('resolution_by' in row,false);
 });

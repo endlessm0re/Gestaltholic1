@@ -137,9 +137,24 @@ const termsSectionsV4={
    index===2?'Подтверждённые цены за сессию: индивидуальная — 75 GEL; парная — 130 GEL; групповая — 60 GEL за участника. Предпочтительный размер группы — 5–8 человек, строгий максимум — восемь. Группа может состояться с числом участников меньше пяти и не будет автоматически отменена или перенесена только из-за посещаемости менее пяти человек. Отмена требуется не менее чем за 24 часа до встречи. При отмене менее чем за 24 часа до встречи подлежит оплате полная стоимость сессии. При неявке клиент обязан оплатить полную стоимость сессии. Перенос необходимо запросить не менее чем за 24 часа до встречи. Сайт фиксирует суммы к оплате, но не списывает средства автоматически. Способы оплаты и правила возврата не определены и требуют подтверждения.':text
  ])
 };
+const practicePayments = {"ka": "გადახდის მეთოდები და თანხის დაბრუნების წესები. სესიის საფასური გადაიხადეთ საბანკო გადარიცხვით სესიის დაწყებამდე. თუ ჯავშანს მინიმუმ 24 საათით ადრე გააუქმებთ, წინასწარ გადახდილი თანხა სრულად დაგიბრუნდებათ ან შემდეგი სესიის საფასურში ჩაგეთვლებათ. თუ თერაპევტი სესიას გააუქმებს და 24 საათით ადრე ვერ გაგაფრთხილებთ, სანაცვლოდ მიიღებთ უფასო სესიას.", "en": "Payment methods and refund rules. Pay by bank transfer before the session starts. If you cancel at least 24 hours in advance, your prepayment is refunded in full or credited toward your next session. If the therapist cancels with less than 24 hours’ notice, you receive a free replacement session.", "ru": "Способы оплаты и правила возврата. Оплатите сеанс банковским переводом до его начала. При отмене не менее чем за 24 часа предоплата возвращается полностью или засчитывается в счёт следующего сеанса. Если терапевт отменяет встречу менее чем за 24 часа, взамен предоставляется бесплатный сеанс."};
+const practiceExceptions = {"ka": "თუ ფორსმაჟორის გამო კლიენტი ან თერაპევტი ვერ ახერხებს 24 საათით ადრე გაფრთხილებას, სესია შეთანხმებით გადაიტანება დამატებითი საფასურისა და ჯარიმის გარეშე. თანხა არ ბრუნდება და გადატანილი სესიის საფასურში ჩაითვლება. ასეთ გარემოებებს მიეკუთვნება სტიქიური მოვლენები (მაგალითად, მიწისძვრა ან წყალდიდობა), ტრანსპორტის მასშტაბური შეფერხება (მათ შორის, აქციით გამოწვეული მეტროს დახურვა), ელექტროენერგიის ავარიული გათიშვა ან ზამთარში გაზის ავარიული გათიშვა.", "en": "If an emergency prevents either party from giving 24 hours’ notice, the session moves to an agreed time without a fee or penalty. Prepayment carries over to that session and is not refunded. Examples include earthquakes, floods, widespread transport disruption such as a protest closing the metro, emergency power outages and emergency gas outages in winter.", "ru": "Если из-за форс-мажора клиент или терапевт не может предупредить за 24 часа, встреча переносится по договорённости без доплаты и штрафа. Предоплата засчитывается за перенесённый сеанс и не возвращается. Примеры — землетрясение, наводнение, массовые перебои в работе транспорта, включая закрытие метро из-за демонстраций, аварийное отключение электричества или отключение газа из-за аварии зимой."};
+const practiceRetention = {"ka": "კლიენტის ანგარიშის შენახვის ვადაა 12 კალენდარული თვე ბოლო ავტორიზებული აქტივობიდან, ხოლო თითოეული ჯავშნისა — 12 კალენდარული თვე სესიის დაგეგმილი დასრულებიდან. ვინახავთ ბოლო აქტივობის დროს და, საჭიროებისას, თანხის დაბრუნების, ჩათვლის, სანაცვლო სესიის ან ფორსმაჟორით გადატანის სტატუსს. საიტი საბანკო ოპერაციებს არ ასრულებს. ვადის გასვლისას უფლებამოსილი პირი განიხილავს ჩანაწერის წაშლას ან დეპერსონალიზაციას და აფიქსირებს შემდგომი შენახვის აუცილებლობის საფუძველს. წაშლა ავტომატური არ არის. ეს ვადები არ ვრცელდება ცალკე სამედიცინო და საბუღალტრო დოკუმენტაციაზე. სარეზერვო ასლებისა და სხვა კატეგორიების ვადები ცალკე განისაზღვრება.", "en": "The retention period is 12 calendar months from the last authenticated activity for a customer account and 12 calendar months from the scheduled end of each session for its booking history. We record last activity and, where relevant, the status of a refund, credit, replacement or emergency transfer. The site does not process bank transactions. At expiry an authorized reviewer checks records for deletion or de-identification and documents any reason further retention is necessary. Deletion is not automatic. Separate clinical and accounting records are outside these periods. Backup and other retention periods remain under review.", "ru": "Срок хранения учётной записи клиента — 12 календарных месяцев с последней активности после входа, истории каждой записи — 12 календарных месяцев с запланированного окончания сеанса. Фиксируются время последней активности и при необходимости статус возврата, зачёта оплаты, замены или переноса из-за форс-мажора. Сайт не проводит банковских операций. По истечении срока уполномоченное лицо проверяет записи для удаления или обезличивания и документирует основания дальнейшего хранения. Автоматического удаления нет. Эти сроки не распространяются на отдельную медицинскую и бухгалтерскую документацию. Сроки хранения резервных копий и иных категорий уточняются."};
+const termsSectionsV5={},privacySectionsV4={};
+for(const language of ['ka','en','ru']){
+ const terms=termsSectionsV4[language].map(pair=>[...pair]);
+ const arrangements=terms[2][1];
+ terms[2][1]=arrangements.slice(0,arrangements.lastIndexOf('. ')+1);
+ terms.push([{ka:'გადახდა და გაუქმება',en:'Payment and cancellation',ru:'Оплата и отмена'}[language],practicePayments[language]]);
+ terms.push([{ka:'ფორსმაჟორი',en:'Force majeure',ru:'Форс-мажор'}[language],practiceExceptions[language]]);
+ termsSectionsV5[language]=terms;
+ const privacy=privacySectionsV3[language].map(pair=>[...pair]);
+ privacy[6][1]=privacy[6][1].split('. ')[0]+'. '+practiceRetention[language];
+ privacySectionsV4[language]=privacy;
+}
 export const LEGAL_DOCUMENT_VERSIONS=Object.freeze({
- privacy:'privacy-draft-v3',
- terms:'booking-terms-draft-v4'
+ privacy:'privacy-draft-v4',
+ terms:'booking-terms-draft-v5'
 });
 export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
  privacy:Object.freeze({
@@ -157,6 +172,11 @@ export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
    ka:privacySectionsV3.ka,
    en:privacySectionsV3.en,
    ru:privacySectionsV3.ru
+  }),
+  'privacy-draft-v4':Object.freeze({
+   ka:privacySectionsV4.ka,
+   en:privacySectionsV4.en,
+   ru:privacySectionsV4.ru
   })
  }),
  terms:Object.freeze({
@@ -179,6 +199,11 @@ export const LEGAL_DOCUMENT_ARCHIVE=Object.freeze({
    ka:termsSectionsV4.ka,
    en:termsSectionsV4.en,
    ru:termsSectionsV4.ru
+  }),
+  'booking-terms-draft-v5':Object.freeze({
+   ka:termsSectionsV5.ka,
+   en:termsSectionsV5.en,
+   ru:termsSectionsV5.ru
   })
  })
 });
@@ -206,6 +231,11 @@ export const LEGAL_DOCUMENT_ARCHIVE_HASHES=Object.freeze({
    ka:'f14362a2fc55609894f73860549bf92d90ec1faf32024afe2f0cb4f0e48628e2',
    en:'4e63c42a948c1cc1efbcd474e1d2990e3cf1fd2d246385e602b435f6cc24dd48',
    ru:'4c729d568b144d40ae946f9e01b0bd82d554f7d4801b377d7df74d60f7256e6e'
+  }),
+  'privacy-draft-v4':Object.freeze({
+   ka:"389917a11b521dd8d194faa7bd9fc889632bc16c44f7a3763de22dafb64680c3",
+   en:"627727024f32880362070141d8f85c460c425e6c07cfc660e1124bdefaf302e9",
+   ru:"faba2fe9878bd42a4b5a6e500a568b11aaf3cb93b0adde9f057d1ec9bb9cc344"
   })
  }),
  terms:Object.freeze({
@@ -228,6 +258,11 @@ export const LEGAL_DOCUMENT_ARCHIVE_HASHES=Object.freeze({
    ka:'6487f95eb9defb56d61eadf246a668eac06af4a94445ad371418583444a27317',
    en:'a35408026bc92b176d004dab98d6318f94975d8883b0c1013a552fa89638b981',
    ru:'5a5ec0ff7746a455464c3b53bf0f887889cdb7c5004b45330b4080c32dd7c90a'
+  }),
+  'booking-terms-draft-v5':Object.freeze({
+   ka:"db0b182b93991f7b438190f20b651f6e9a2e46a8f0cd220927ed9cc7b5eadcb3",
+   en:"d5212f072aab3baa3be41452c426317f29e97e7e18624c4ba494cc64934e3b8e",
+   ru:"392f307c25ebe8948567d54c79c1166832ff76e42e977fcbdbd55e736d86710a"
   })
  })
 });

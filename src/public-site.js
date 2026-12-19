@@ -54,7 +54,7 @@ function services(t, action) {
         ${id==='group' ? `<span class="price-duration">${t.per}</span>` : ''}</div>
         <div class="modality-card-actions">${action}</div>
       </article>`).join('')}</div>
-    <div class="practice-policy"><h2>${t.terms}</h2><p>${t.policy}</p></div>
+    <div class="practice-policy"><h2>${t.terms}</h2><p>${t.policy}</p><p>${t.payment}</p></div>
   </section>`;
 }
 

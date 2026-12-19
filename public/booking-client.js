@@ -1,5 +1,17 @@
 'use strict';
 const labels={
+ prepayment_review:["წინასწარი გადახდა შესამოწმებელია", "Prepayment pending review", "Предоплата на проверке"],
+ practice_review:["თერაპევტმა გააუქმა, დაუკავშირდით პრაქტიკას", "Cancelled by therapist · contact the practice", "Отмена терапевтом · свяжитесь с практикой"],
+ makeup_due:["გეკუთვნით უფასო სანაცვლო სესია", "Free replacement due", "Полагается бесплатный сеанс"],
+ force_client:["კლიენტის ფორსმაჟორი · სესია გადასატანია", "Client emergency · transfer due", "Форс-мажор у клиента · нужен перенос"],
+ force_practice:["თერაპევტის ფორსმაჟორი · სესია გადასატანია", "Therapist emergency · transfer due", "Форс-мажор у терапевта · нужен перенос"],
+ refunded:["თანხა სრულად დაბრუნდა", "Refunded in full", "Полная сумма возвращена"],
+ credit_issued:["თანხა შემდეგ სესიაზე ჩაითვლება", "Credit for next session", "Предоплата перенесена на следующий сеанс"],
+ credit_used:["თანხა ჩაითვალა", "Credit used", "Предоплата зачтена"],
+ no_prepayment:["წინასწარ არ გადახდილა", "No prepayment received", "Предоплаты не было"],
+ makeup_done:["უფასო სანაცვლო სესია ჩატარდა", "Free replacement completed", "Бесплатный сеанс проведён"],
+ transfer_done:["გადატანილი სესია ჩატარდა", "Transferred session completed", "Перенесённый сеанс проведён"],
+
  account:['ანგარიში','Account','Аккаунт'],
  booking:['დაჯავშნა','Book an appointment','Записаться на приём'],
  preview:['ონლაინ დაჯავშნა','ONLINE BOOKING','ОНЛАЙН-ЗАПИСЬ'],
@@ -7,7 +19,7 @@ const labels={
  refresh:['განახლება','Refresh','Обновить'],
  available:['თავისუფალი დროები','Available appointments','Свободное время'],
  timezone:['თბილისის დრო (UTC+4)','Tbilisi time (UTC+4)','Время Тбилиси (UTC+4)'],
- bookingPolicy:['ფასები: ინდივიდუალური — 75 ლარი; წყვილის — 130 ლარი; ჯგუფური — 60 ლარი თითო მონაწილეზე. ჯგუფისთვის სასურველია 5–8 მონაწილე; ჯგუფი შეიძლება ჩატარდეს ხუთზე ნაკლები მონაწილის შემთხვევაშიც, მაქსიმუმ 8 მონაწილით. 24 საათზე ნაკლებ დროში გაუქმებისას და გამოუცხადებლობისას გადასახდელია სესიის სრული საფასური. გადატანა მოითხოვეთ მინიმუმ 24 საათით ადრე. თანხა ავტომატურად არ ჩამოიჭრება.','Prices: individual — 75 GEL; couples — 130 GEL; group — 60 GEL per participant. The preferred group size is 5–8; a group may proceed with fewer than five participants, up to a strict maximum of eight. Cancelling less than 24 hours before a session and no-shows make the full session fee payable. Request rescheduling at least 24 hours ahead. No automatic charge is made.','Цены: индивидуальная — 75 GEL; парная — 130 GEL; групповая — 60 GEL за участника. Предпочтительный размер группы — 5–8 человек; группа может состояться и при меньшем числе участников, строгий максимум — восемь. При отмене менее чем за 24 часа и неявке подлежит оплате полная стоимость сессии. Перенос необходимо запросить не менее чем за 24 часа. Автоматического списания нет.'],
+ bookingPolicy:["ფასები: ინდივიდუალური — 75 ლარი; წყვილის — 130 ლარი; ჯგუფური — 60 ლარი თითო მონაწილეზე. ჯგუფისთვის სასურველია 5–8 მონაწილე; ჯგუფი შეიძლება ჩატარდეს ხუთზე ნაკლები მონაწილის შემთხვევაშიც, მაქსიმუმ 8 მონაწილით. 24 საათზე ნაკლებ დროში გაუქმებისას და გამოუცხადებლობისას გადასახდელია სესიის სრული საფასური. გადატანა მოითხოვეთ მინიმუმ 24 საათით ადრე. თანხა ავტომატურად არ ჩამოიჭრება. გადახდა ხდება სესიის დაწყებამდე საბანკო გადარიცხვით. მინიმუმ 24 საათით ადრე გაუქმებისას თანხა სრულად ბრუნდება ან შემდეგ სესიაზე ჩაითვლება. თერაპევტის დაგვიანებული გაუქმებისას სანაცვლო სესია უფასოა. ფორსმაჟორისას ორივე მხარეს შეუძლია სესიის გადატანა ჯარიმის გარეშე. თანხა ახალ სესიაზე გადადის და არ ბრუნდება.", "Prices: individual — 75 GEL; couples — 130 GEL; group — 60 GEL per participant. The preferred group size is 5–8; a group may proceed with fewer than five participants, up to a strict maximum of eight. Cancelling less than 24 hours before a session and no-shows make the full session fee payable. Request rescheduling at least 24 hours ahead. No automatic charge is made. Pay by bank transfer before the session. If you cancel at least 24 hours ahead, prepayment is refunded in full or credited to your next session. Late cancellation by the therapist entitles you to a free replacement. In a qualifying emergency either party can reschedule without penalty. Prepayment carries over without a refund.", "Цены: индивидуальная — 75 GEL; парная — 130 GEL; групповая — 60 GEL за участника. Предпочтительный размер группы — 5–8 человек; группа может состояться и при меньшем числе участников, строгий максимум — восемь. При отмене менее чем за 24 часа и неявке подлежит оплате полная стоимость сессии. Перенос необходимо запросить не менее чем за 24 часа. Автоматического списания нет. Оплата банковским переводом до начала сеанса. При отмене не менее чем за 24 часа предоплата возвращается полностью или засчитывается в счёт следующего сеанса. При поздней отмене терапевтом замена бесплатна. При форс-мажоре любая сторона может перенести сеанс без штрафа. Предоплата переносится без возврата."],
  groupNote:['სასურველი ჯგუფის ზომაა 5–8 მონაწილე; ხუთზე ნაკლების შემთხვევაშიც ჯგუფი შეიძლება ჩატარდეს. მაქსიმუმი მკაცრად 8 მონაწილეა.','Preferred group size: 5–8 participants. A group may proceed with fewer than five; the strict maximum is eight.','Предпочтительный размер группы — 5–8 участников. Группа может состояться и при меньшем числе; строгий максимум — восемь.'],
  date:['თარიღი / დრო','Date / time','Дата / время'],
  modality:['სესიის ტიპი','Session type','Тип сеанса'],
@@ -139,6 +151,7 @@ function render(){
  for(const appointment of appointments){
   const entry=make('div',undefined,'entry'),details=make('div'),actions=make('div',undefined,'actions');
   details.append(sessionHeading(appointment),make('p',t(appointment.status)));
+  if(appointment.resolution)details.append(make('p',t(appointment.resolution)));
   if(appointment.fee_payable_gel)details.append(make('p',`${t('feePayable')}: ${appointment.fee_payable_gel} GEL · ${t(appointment.fee_payable_reason==='no_show'?'noShowFee':'lateCancellation')}`));
   if(appointment.status==='booked'&&appointment.starts_at>Date.now()/1000){
    const late=appointment.starts_at-Date.now()/1000<86400;

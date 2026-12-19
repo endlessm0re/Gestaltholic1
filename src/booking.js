@@ -21,7 +21,7 @@ const available=`s.is_open=1 AND ${isNotBlocked} AND s.starts_at>? AND s.starts_
 const detail=`a.id,CASE WHEN a.no_show_at IS NOT NULL THEN 'no_show' ELSE a.status END AS status,
  a.created_at,a.updated_at,s.id AS slot_id,s.starts_at,s.ends_at,s.session_language,
  ${serviceType} AS modality,s.format,CASE WHEN s.is_group=1 THEN 8 ELSE 1 END AS capacity,
- ${participantCount} AS participant_count,a.fee_payable_gel,a.fee_payable_reason,a.no_show_at`;
+ ${participantCount} AS participant_count,a.fee_payable_gel,a.fee_payable_reason,a.no_show_at,a.resolution,a.resolution_at`;
 const adminSlots=`SELECT ${fields},s.is_open,EXISTS(SELECT 1 FROM appointments a WHERE a.slot_id=s.id AND a.status='booked') AS booked,EXISTS(SELECT 1 FROM appointment_date_blocks d WHERE d.blocked_date=date(s.starts_at,'unixepoch','+4 hours')) AS is_blocked FROM appointment_slots s`;
 const adminAppointments=`SELECT * FROM (
  SELECT ${detail},u.email FROM appointments a JOIN appointment_slots s ON s.id=a.slot_id JOIN auth_users u ON u.id=a.user_id
@@ -44,7 +44,7 @@ export async function bookingRoutes(r,e,accessIdentity=null){
  const t=now();
  try{
   if(production&&!await allowBookingRate(e,r,'requests',null,120,60))return fail('rate_limited',429);
-  if(production&&(await query(e,"SELECT value FROM app_metadata WHERE key='schema_version'").first())?.value!=='12')return fail('unavailable',503);
+  if(production&&(await query(e,"SELECT value FROM app_metadata WHERE key='schema_version'").first())?.value!=='13')return fail('unavailable',503);
   if((local||production)&&p==='/api/booking/slots'&&r.method==='GET')return response({slots:await all(e,`SELECT ${fields} FROM appointment_slots s WHERE ${available} ORDER BY s.starts_at LIMIT 1000`,t,t+horizon)});
   if((local||production)&&p==='/api/booking/snapshot'&&r.method==='GET'){
    const user=await current(r,e);
@@ -182,18 +182,44 @@ export async function bookingRoutes(r,e,accessIdentity=null){
     RETURNING id,fee_payable_gel`,t,b.appointment_id,t).first();
    return row?response({ok:true,status:'no_show',fee_payable_gel:row.fee_payable_gel}):fail('conflict',409);
   }
+  // Administrative settlement records describe external actions. No funds move here.
+  if(p==='/api/booking/admin/resolve'){
+   if(!exact(b,['appointment_id','outcome','confirm'])||!validId(b.appointment_id)||b.confirm!==true||
+      typeof b.outcome!=='string')return fail('invalid_booking');
+   const transitions={
+    refunded:['prepayment_review'],credit_issued:['prepayment_review'],no_prepayment:['prepayment_review'],
+    credit_used:['credit_issued'],makeup_done:['makeup_due'],transfer_done:['force_client','force_practice']
+   };
+   const force=['force_client','force_practice'].includes(b.outcome);
+   if(!force&&!Object.hasOwn(transitions,b.outcome))return fail('invalid_booking');
+   const from=force?[]:transitions[b.outcome];
+   // Allow a verified disruption to supersede a fee even if reported after the start.
+   const condition=force ? `resolution IS NULL AND
+    (status='booked' OR (status='cancelled' AND fee_payable_reason='late_cancellation'))` :
+    `status='cancelled' AND resolution IN (${from.map(()=>'?').join(',')})`;
+   const row=await query(e,`UPDATE appointments SET
+    ${force?"status='cancelled',updated_at=?,fee_payable_gel=NULL,fee_payable_reason=NULL,no_show_at=NULL,":''}
+    resolution=?,resolution_by=?,resolution_at=?
+    WHERE id=? AND ${condition} RETURNING id`,...(force?[t]:[]),b.outcome,user.id,t,b.appointment_id,...from).first();
+   if(row&&force&&local)await processDueNotifications(e,t);
+   return row?response({ok:true,resolution:b.outcome}):fail('conflict',409);
+  }
   if(p==='/api/booking/cancel'||p==='/api/booking/admin/cancel'){
    if(!exact(b,['appointment_id'])||!validId(b.appointment_id))return fail('invalid_booking');
    const row=await query(e,`UPDATE appointments SET status='cancelled',updated_at=?,
-    fee_payable_gel=(SELECT CASE WHEN s.starts_at-? < 86400
-      THEN CASE WHEN s.is_group=1 THEN 60 WHEN s.modality='couples' THEN 130 ELSE 75 END
-      ELSE NULL END FROM appointment_slots s WHERE s.id=appointments.slot_id),
-    fee_payable_reason=(SELECT CASE WHEN s.starts_at-? < 86400
-      THEN 'late_cancellation' ELSE NULL END FROM appointment_slots s WHERE s.id=appointments.slot_id)
+    (fee_payable_gel,fee_payable_reason,resolution)=(
+     SELECT CASE WHEN ?=0 AND s.starts_at<? THEN
+       CASE WHEN s.is_group=1 THEN 60 WHEN s.modality='couples' THEN 130 ELSE 75 END END,
+      CASE WHEN ?=0 AND s.starts_at<? THEN 'late_cancellation' END,
+      CASE WHEN ?=1 THEN CASE WHEN s.starts_at<? THEN 'makeup_due' ELSE 'practice_review' END
+           WHEN s.starts_at>=? THEN 'prepayment_review' END
+     FROM appointment_slots s WHERE s.id=appointments.slot_id),
+    resolution_by=?,resolution_at=?
     WHERE id=? AND status='booked' AND no_show_at IS NULL AND ${admin?'1=1':'user_id=?'}
      AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=appointments.slot_id AND s.starts_at>?)
     RETURNING id,fee_payable_gel,fee_payable_reason`,
-    t,t,t,b.appointment_id,...(admin?[]:[user.id]),t).first();
+    t,+admin,t+86400,+admin,t+86400,+admin,t+86400,t+86400,admin?user.id:null,t,
+    b.appointment_id,...(admin?[]:[user.id]),t).first();
    if(row&&local)await processDueNotifications(e,t);
    return row?response({ok:true,fee_payable_gel:row.fee_payable_gel,fee_payable_reason:row.fee_payable_reason}):fail('conflict',409);
   }

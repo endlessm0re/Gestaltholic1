@@ -11,7 +11,7 @@ const enc=new TextEncoder();
 const hash=async value=>Buffer.from(await crypto.subtle.digest('SHA-256',enc.encode(value))).toString('hex');
 function fixture(){
  const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
- for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules'])
+ for(const name of ['0001_foundation','0002_auth','0003_booking','0004_notifications','0005_performance','0006_admin_availability','0007_production_booking','0008_production_notifications','0009_blocked_appointment_dates','0010_privacy_controls','0011_adult_eligibility','0012_group_and_attendance_rules','0013_practice_rules'])
   sql.exec(readFileSync(new URL(`../migrations/${name}.sql`,import.meta.url),'utf8'));
  const DB={
   prepare(query){return {bind(...args){return {
@@ -67,7 +67,7 @@ test('production outbox scheduler remains inert unless every production gate is 
  assert.equal(calls,0);
 });
 
-test('production notifications fail closed until schema version 12 is present',async()=>{
+test('production notifications fail closed until schema version 13 is present',async()=>{
  const {sql,env}=fixture();
  sql.prepare("UPDATE app_metadata SET value='9' WHERE key='schema_version'").run();
  await assert.rejects(processProductionNotifications(emailEnabled(env),Math.floor(Date.now()/1000),async()=>{

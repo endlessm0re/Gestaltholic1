@@ -84,6 +84,7 @@ function weekFirst(d){return shiftDay(d,-((civil(d).getUTCDay()+6)%7));}
 const dayFormatters=new Map();
 const dayFormat=(d,options)=>{const key=JSON.stringify([locale(),options]);if(!dayFormatters.has(key))dayFormatters.set(key,new Intl.DateTimeFormat(locale(),{timeZone:'UTC',...options}));return dayFormatters.get(key).format(civil(d));};
 let calendarAnchor=null,calendarView='month',daySelection='';
+Object.assign(adminLabels,{"reviewQueue": ["შენახვის ვადის გასვლის შემოწმება", "Review expired periods", "Проверить сроки хранения"], "reviewNext": ["შემდეგი", "Next", "Далее"], "accountPeriod": ["ბოლო აქტივობიდან 12 თვე", "12 months from last activity", "12 месяцев с последней активности"], "historyPeriod": ["სესიის დაგეგმილი დასრულებიდან 12 თვე", "12 months from scheduled session end", "12 месяцев с планового окончания сеанса"], "retentionRulesNote": ["ვადის გასვლა მოითხოვს შემოწმებას. ავტომატურად არაფერი იშლება.", "Review records when their period ends. Nothing is automatically deleted.", "По окончании срока проверьте записи. Автоматического удаления нет."]});
 let privacyLoaded=false,privacyRequests=[],privacyRetention=[],privacyAudit=[];
 function slotState(s){if(s.is_blocked)return 'blocked';if(!s.is_open)return 'closed';if(s.modality==='group')return s.participant_count<s.capacity?'available':'booked';return s.booked?'booked':'available';}
 function dashboardSlots(){return slots.filter(s=>(!daySelection||dateKey(s.starts_at)===daySelection)&&(!$('slotFilter').value||slotState(s)===$('slotFilter').value));}
@@ -134,8 +135,23 @@ function renderPrivacyPanel(){
   entry.append(details,actions);requests.append(entry);
  }
  if(!requests.children.length)empty(requests);
+ const queue=make('div');
+ async function review(offset){
+  try{
+   const result=await api('/api/booking/admin/privacy/retention-review?offset='+offset);
+   queue.replaceChildren();
+   for(const r of result.records)queue.append(make('p',[t('retention_'+r.category),r.email,dateText(r.review_at),r.record_id].join(' · ')));
+   if(!result.records.length)empty(queue);
+   if(result.next!==null)queue.append(button('reviewNext',()=>review(result.next)));
+  }catch(error){notice(privacyError(error),true);}
+ }
+ retention.append(button('reviewQueue',()=>review(0)),queue);
  for(const rule of privacyRetention){
   const form=make('form',undefined,'privacy-rule'),title=make('strong',t('retention_'+rule.category));
+  if(rule.review_months===12){
+   const line=make('p');line.append(title,' · '+t(rule.category==='accounts'?'accountPeriod':'historyPeriod'));
+   retention.append(line);continue;
+  }
   const periodLabel=make('label'),periodName=make('span',t('retentionDays')),period=make('input');
   period.type='number';period.min='1';period.step='1';period.value=rule.retention_days===null?'':String(rule.retention_days);
   const referenceLabel=make('label'),referenceName=make('span',t('approvalReference')),reference=make('input');

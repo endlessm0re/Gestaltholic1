@@ -39,7 +39,7 @@ test('draft legal terms include confirmed prices, age and attendance policies wi
  }
 });
 test('current group terms describe preferred attendance, strict capacity and no automatic cancellation in every language',()=>{
- assert.equal(LEGAL_DOCUMENT_VERSIONS.terms,'booking-terms-draft-v4');
+ assert.equal(LEGAL_DOCUMENT_VERSIONS.terms,'booking-terms-draft-v5');
  const expected={
   ka:[/60 ლარი თითო მონაწილეზე/,/სასურველი ზომაა 5–8 მონაწილე/,/მკაცრი მაქსიმუმია 8/,/ავტომატურად არ გაუქმდება ან გადაიდება/,/გადახდის მეთოდები/,/თანხის დაბრუნების წესები/],
   en:[/60 GEL per participant/,/preferred group size is 5–8 participants/,/strict maximum of eight/,/will not be automatically cancelled or postponed/,/Payment methods and refund rules/],
@@ -116,3 +116,17 @@ test('prelaunch pages refuse writes and HEAD has no body',async()=>{for(const pa
 test('publication never unlocks old assets, demo, customer APIs, administrator APIs or other origins',async()=>{for(const origin of origins){for(const path of ['/account/','/booking','/booking.html','/index.html','/policies.html','/booking.js','/admin-dashboard.js','/api/auth/google/start','/api/auth/google/callback','/api/booking/slots','/privacy/extra','/terms/extra','/prelaunch','/privacy%2f','/Privacy','/booking-server.js'])assert.equal((await worker.fetch(req(origin,path),env)).status,503,path);for(const path of ['/admin/','/api/admin/access-check','/api/booking/admin/create-range'])assert.equal((await worker.fetch(req(origin,path),env)).status,503,path);}for(const origin of ['https://another.example','http://gestaltholic.com'])assert.equal((await worker.fetch(req(origin,'/privacy'),env)).status,503);assert.equal((await worker.fetch(req(origins[0],'/privacy'),{...env,ENVIRONMENT:'local'})).status,503);});
 test('local legal preview is labeled and does not replace the existing local home',async()=>{const e={...env,ENVIRONMENT:'local',PUBLIC_LEGAL_APPROVED:'false',ASSETS:{fetch:async()=>new Response('existing home')}};const origin='http://127.0.0.1:8787';for(const path of ['/prelaunch','/privacy','/terms']){const r=await worker.fetch(req(origin,path+'?lang=en'),e);assert.equal(r.status,200);assert.match(await r.text(),/Local draft/);}assert.equal(await (await worker.fetch(req(origin,'/'),e)).text(),'existing home');});
 test('unrecognized language cannot inject markup and defaults to Georgian',async()=>{const r=await worker.fetch(req(origins[0],'/privacy?lang=%3Cscript%3E'),env);assert.match(await r.text(),/<html lang="ka">/);});
+
+test('current policy translations cover bank transfers, disruptions and calendar retention',()=>{
+ assert.equal(LEGAL_DOCUMENT_VERSIONS.privacy,'privacy-draft-v4');
+ for(const [language,bank,emergency,period] of [
+  ['ka',/საბანკო გადარიცხვით/,/მიწისძვრა/,/12 კალენდარული/],
+  ['en',/bank transfer/,/earthquakes/,/12 calendar/],
+  ['ru',/банковск/i,/землетрясение/,/12 календарн/]
+ ]){
+  const terms=legalDocumentSnapshot('terms',language).content;
+  assert.match(terms,bank);
+  assert.match(terms,emergency);
+  assert.match(legalDocumentSnapshot('privacy',language).content,period);
+ }
+});

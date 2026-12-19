@@ -123,3 +123,18 @@ test('schema 12 enforces group capacity, non-group exclusivity, and payable-fee 
  ) VALUES('invalid-fee','user-10','fee-group','booked',1,1,'local-preview-v1',75,'no_show',2)`).run(),/fee_record_inconsistent/);
  db.close();
 });
+
+test('schema 13 preserves legacy appointments and starts review conservatively',()=>{
+ const db=database();
+ apply(db,allMigrations.slice(0,3));
+ addBaseBooking(db);
+ apply(db,allMigrations.slice(3));
+ const before=db.prepare('SELECT * FROM appointments').get();
+ apply(db,['0013_practice_rules']);
+ const after=db.prepare('SELECT * FROM appointments').get();
+ for(const key of Object.keys(before))assert.equal(after[key],before[key]);
+ assert.equal(after.resolution,null);
+ assert.equal(db.prepare("SELECT value FROM app_metadata WHERE key='schema_version'").get().value,'13');
+ assert.equal(db.prepare("SELECT COUNT(*) AS n FROM practice_retention_review WHERE review_at<=unixepoch() AND category='accounts'").get().n,0);
+ db.close();
+});

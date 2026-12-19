@@ -80,3 +80,10 @@ body[data-mode=admin] .actions select {width:min(290px,100%)}
  #appointmentsPanel .filters {grid-template-columns:1fr}
  .weekday {font-size:.67rem}
 }
+
+.outcome {max-width:min(100%,22rem);min-width:0;text-align:left}
+.outcome summary {cursor:pointer;color:var(--sage);padding:9px 3px;overflow-wrap:anywhere}
+.outcome[open] {display:grid;gap:10px;padding:12px;background:var(--soft);border-radius:18px}
+.actions .outcome select {max-width:100%;width:100%}
+.actions [data-action=practiceCancel] {background:var(--apricot);color:var(--alarm)}
+.actions [data-action=practiceCancel]:enabled:hover {background:var(--alarm);color:var(--paper)}

@@ -1,5 +1,31 @@
 GESTALTHOLIC — CURRENT PUBLIC WEBSITE CHECKLIST
 
+Phase 6 practice rules | local review only
+- Schema 13 is required by this version. The last reported remote schema was 12.
+  Do not deploy the Worker against schema 12. Validate the upgrade and recovery
+  plan in isolation before scheduling a separately approved production migration.
+- Review privacy-draft-v4 and booking-terms-draft-v5 in all three languages.
+  Older archives remain available. No effective date or legal approval is implied.
+- Payment is by bank transfer before the session. Never store bank details here.
+  For a customer cancellation at least 24 hours ahead, verify any prepayment.
+  Record a completed full refund, a credit for the next session, or no prepayment.
+  Mark a credit used only after applying it. No automatic financial operations.
+- Therapist cancellation means the practice initiated it. Less than 24 hours
+  before the start, arrange a free replacement and record completion. Earlier
+  therapist cancellations require individual review. No client fee is added.
+- For a verified disruption preventing timely notice, select the affected party
+  under Payment and exceptions. This cancels one reservation, removes a late or
+  missed-session fee and carries prepayment forward. Arrange the new time manually.
+  Mark completion after the replacement. Close affected availability separately
+  if needed. Check each group participant. These actions have no one-click undo.
+- Review the protected privacy queue regularly. Customer accounts come due
+  12 calendar months after authenticated activity. Legacy accounts have a minimum
+  baseline at upgrade because earlier activity is unknown. Each booking is reviewed
+  12 calendar months after the scheduled end in Tbilisi, including cancellations.
+  Confirm lawful exceptions, outstanding credits and linked records before any
+  erasure or de-identification. Document decisions separately. No automatic purge.
+  Other categories, backups, accounting and clinical records need separate review.
+
 This release is local and launch-locked. Earlier milestone reports below are history.
 - Keep PUBLIC_LEGAL_APPROVED and PRODUCTION_PUBLIC_SITE_ENABLED false until review.
   Both must be the string true on the production Worker and an approved HTTPS host

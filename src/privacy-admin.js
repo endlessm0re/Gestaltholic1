@@ -34,7 +34,7 @@ async function exportData(request,e,admin){
  if(!body||!exact(body,['email','confirm_email']))return fail('bad_request',403);
  const email=normalizedEmail(body.email),confirmation=normalizedEmail(body.confirm_email);
  if(!email||email!==confirmation)return fail('confirmation_required');
- const account=await query(e,`SELECT id,email,role,disabled,created_at FROM auth_users WHERE email=?`,email).first();
+ const account=await query(e,`SELECT id,email,role,disabled,created_at,last_activity_at FROM auth_users WHERE email=?`,email).first();
  if(!account)return fail('not_found',404);
  const at=now();
  const results=await e.DB.batch([
@@ -42,7 +42,7 @@ async function exportData(request,e,admin){
   query(e,`SELECT a.id,CASE WHEN a.no_show_at IS NOT NULL THEN 'no_show' ELSE a.status END AS status,
     a.created_at,a.updated_at,s.starts_at,s.ends_at,s.session_language,
     CASE WHEN s.is_group=1 THEN 'group' ELSE s.modality END AS modality,s.format,
-    a.fee_payable_gel,a.fee_payable_reason,a.no_show_at,
+    a.fee_payable_gel,a.fee_payable_reason,a.no_show_at,a.resolution,a.resolution_at,
     t.terms_version AS accepted_terms_version,t.privacy_version AS accepted_privacy_version,
     t.language AS accepted_terms_language,t.terms_content_sha256 AS accepted_terms_sha256,
     t.privacy_content_sha256 AS accepted_privacy_sha256,t.accepted_at AS terms_accepted_at
@@ -119,13 +119,15 @@ async function reviewDeletion(request,e,admin){
 }
 async function retentionRoutes(request,e,admin,path){
  if(request.method==='GET'&&path==='/retention'){
-  return ok({rules:await all(e,`SELECT category,retention_days,approval_reference,configured_at
+  return ok({rules:await all(e,`SELECT category,retention_days,approval_reference,configured_at,
+    CASE WHEN category IN ('accounts','appointments') THEN 12 END AS review_months
    FROM privacy_retention_rules ORDER BY category`)});
  }
  if(request.method!=='POST'||path!=='/retention')return fail('not_found',404);
  const body=await readBody(request);
  if(!body||!exact(body,['category','retention_days','approval_reference','confirm'])||
    body.confirm!==true||!retentionCategories.has(body.category))return fail('bad_request',403);
+ if(['accounts','appointments'].includes(body.category))return fail('invalid_retention_rule');
  const unset=body.retention_days===null;
  const reference=body.approval_reference;
  if((!unset&&(!Number.isSafeInteger(body.retention_days)||body.retention_days<=0))||
@@ -146,6 +148,14 @@ async function retentionRoutes(request,e,admin,path){
 export async function privacyAdminRoutes(request,e,admin){
  if(e.ENVIRONMENT!=='production')return fail('not_found',404);
  const path=new URL(request.url).pathname.slice(privacyPath.length);
+ if(request.method==='GET'&&path==='retention-review'){
+  const offset=Number(new URL(request.url).searchParams.get('offset')||0);
+  if(!Number.isSafeInteger(offset)||offset<0)return fail('bad_request');
+  const rows=await all(e,`SELECT r.category,r.record_id,r.review_at,u.email
+   FROM practice_retention_review r JOIN auth_users u ON u.id=r.user_id
+   WHERE review_at<=? ORDER BY review_at,category,record_id LIMIT 51 OFFSET ?`,now(),offset);
+  return ok({records:rows.slice(0,50),next:rows.length>50?offset+50:null,automatic_deletion:false});
+ }
  if(request.method==='GET'&&path==='requests'){
   return ok({requests:await all(e,`SELECT r.id,r.source,r.status,r.created_at,r.reviewed_at,u.email AS subject_email
    FROM privacy_deletion_requests r LEFT JOIN auth_users u ON u.id=r.subject_user_id
