@@ -1,0 +1,204 @@
+'use strict';
+const labels={
+ prepayment_review:["წინასწარი გადახდა შესამოწმებელია", "Prepayment pending review", "Предоплата на проверке"],
+ practice_review:["თერაპევტმა გააუქმა, დაუკავშირდით პრაქტიკას", "Cancelled by therapist · contact the practice", "Отмена терапевтом · свяжитесь с практикой"],
+ makeup_due:["გეკუთვნით უფასო სანაცვლო სესია", "Free replacement due", "Полагается бесплатный сеанс"],
+ force_client:["კლიენტის ფორსმაჟორი · სესია გადასატანია", "Client emergency · transfer due", "Форс-мажор у клиента · нужен перенос"],
+ force_practice:["თერაპევტის ფორსმაჟორი · სესია გადასატანია", "Therapist emergency · transfer due", "Форс-мажор у терапевта · нужен перенос"],
+ refunded:["თანხა სრულად დაბრუნდა", "Refunded in full", "Полная сумма возвращена"],
+ credit_issued:["თანხა შემდეგ სესიაზე ჩაითვლება", "Credit for next session", "Предоплата перенесена на следующий сеанс"],
+ credit_used:["თანხა ჩაითვალა", "Credit used", "Предоплата зачтена"],
+ no_prepayment:["წინასწარ არ გადახდილა", "No prepayment received", "Предоплаты не было"],
+ makeup_done:["უფასო სანაცვლო სესია ჩატარდა", "Free replacement completed", "Бесплатный сеанс проведён"],
+ transfer_done:["გადატანილი სესია ჩატარდა", "Transferred session completed", "Перенесённый сеанс проведён"],
+
+ account:['ანგარიში','Account','Аккаунт'],
+ booking:['დაჯავშნა','Book an appointment','Записаться на приём'],
+ preview:['ონლაინ დაჯავშნა','ONLINE BOOKING','ОНЛАЙН-ЗАПИСЬ'],
+ warning:['ჯავშნისთვის ვინახავთ მხოლოდ ანგარიშის ელფოსტასა და შეხვედრის დროს. არ შეიყვანოთ ჯანმრთელობის ან თერაპიის შესახებ ინფორმაცია.','We store only your account email and appointment time for booking. Do not enter medical or therapy information.','Для записи сохраняются только email аккаунта и время встречи. Не вводите медицинскую информацию или сведения о терапии.'],
+ refresh:['განახლება','Refresh','Обновить'],
+ available:['თავისუფალი დროები','Available appointments','Свободное время'],
+ timezone:['თბილისის დრო (UTC+4)','Tbilisi time (UTC+4)','Время Тбилиси (UTC+4)'],
+ bookingPolicy:["ფასები: ინდივიდუალური — 75 ლარი; წყვილის — 130 ლარი; ჯგუფური — 60 ლარი თითო მონაწილეზე. ჯგუფისთვის სასურველია 5–8 მონაწილე; ჯგუფი შეიძლება ჩატარდეს ხუთზე ნაკლები მონაწილის შემთხვევაშიც, მაქსიმუმ 8 მონაწილით. 24 საათზე ნაკლებ დროში გაუქმებისას და გამოუცხადებლობისას გადასახდელია სესიის სრული საფასური. გადატანა მოითხოვეთ მინიმუმ 24 საათით ადრე. თანხა ავტომატურად არ ჩამოიჭრება. გადახდა ხდება სესიის დაწყებამდე საბანკო გადარიცხვით. მინიმუმ 24 საათით ადრე გაუქმებისას თანხა სრულად ბრუნდება ან შემდეგ სესიაზე ჩაითვლება. თერაპევტის დაგვიანებული გაუქმებისას სანაცვლო სესია უფასოა. ფორსმაჟორისას ორივე მხარეს შეუძლია სესიის გადატანა ჯარიმის გარეშე. თანხა ახალ სესიაზე გადადის და არ ბრუნდება.", "Prices: individual — 75 GEL; couples — 130 GEL; group — 60 GEL per participant. The preferred group size is 5–8; a group may proceed with fewer than five participants, up to a strict maximum of eight. Cancelling less than 24 hours before a session and no-shows make the full session fee payable. Request rescheduling at least 24 hours ahead. No automatic charge is made. Pay by bank transfer before the session. If you cancel at least 24 hours ahead, prepayment is refunded in full or credited to your next session. Late cancellation by the therapist entitles you to a free replacement. In a qualifying emergency either party can reschedule without penalty. Prepayment carries over without a refund.", "Цены: индивидуальная — 75 GEL; парная — 130 GEL; групповая — 60 GEL за участника. Предпочтительный размер группы — 5–8 человек; группа может состояться и при меньшем числе участников, строгий максимум — восемь. При отмене менее чем за 24 часа и неявке подлежит оплате полная стоимость сессии. Перенос необходимо запросить не менее чем за 24 часа. Автоматического списания нет. Оплата банковским переводом до начала сеанса. При отмене не менее чем за 24 часа предоплата возвращается полностью или засчитывается в счёт следующего сеанса. При поздней отмене терапевтом замена бесплатна. При форс-мажоре любая сторона может перенести сеанс без штрафа. Предоплата переносится без возврата."],
+ groupNote:['სასურველი ჯგუფის ზომაა 5–8 მონაწილე; ხუთზე ნაკლების შემთხვევაშიც ჯგუფი შეიძლება ჩატარდეს. მაქსიმუმი მკაცრად 8 მონაწილეა.','Preferred group size: 5–8 participants. A group may proceed with fewer than five; the strict maximum is eight.','Предпочтительный размер группы — 5–8 участников. Группа может состояться и при меньшем числе; строгий максимум — восемь.'],
+ date:['თარიღი / დრო','Date / time','Дата / время'],
+ modality:['სესიის ტიპი','Session type','Тип сеанса'],
+ format:['ფორმატი','Format','Формат'],
+ language:['სესიის ენა','Session language','Язык сеанса'],
+ all:['ყველა','All','Все'],
+ individual:['ინდივიდუალური','Individual','Индивидуальный'],
+ couples:['წყვილთა','Couples','Парный'],
+ online:['ონლაინ','Online','Онлайн'],
+ offline:['კაბინეტში','In person','Очно'],
+ georgian:['ქართული','Georgian','Грузинский'],
+ english:['ინგლისური','English','Английский'],
+ russian:['რუსული','Russian','Русский'],
+ accept:['ვეთანხმები დაჯავშნის პირობებსა და კონფიდენციალურობის პოლიტიკას.','I agree to the booking Terms and Privacy Policy.','Я принимаю условия записи и политику конфиденциальности.'],
+ adultConfirm:['ვადასტურებ, რომ ვარ 18 წლის ან უფროსი. პირადობის დამადასტურებელი დოკუმენტი და დაბადების თარიღი არ მოითხოვება.','I confirm that I am 18 or older. No identity document or date of birth is requested.','Подтверждаю, что мне исполнилось 18 лет. Документ, удостоверяющий личность, и дата рождения не запрашиваются.'],
+ terms:['პირობები','Terms','Условия'],
+ privacy:['კონფიდენციალურობა','Privacy','Конфиденциальность'],
+ notificationLanguage:['შეტყობინებების ენა','Notification language','Язык уведомлений'],
+ notificationPrefsHeading:['ელფოსტის შეტყობინებები','Email notifications','Уведомления по email'],
+ notificationPrefsDescription:['შეტყობინებები არ შეიცავს ჯავშნის ან ჯანმრთელობის დეტალებს.','Emails contain no appointment or health details.','Письма не содержат подробностей записи или данных о здоровье.'],
+ emailNotifications:['მიიღეთ ჯავშნის დადასტურების, გაუქმებისა და ცვლილების ელფოსტა.','Email me booking confirmations, cancellations and changes.','Получать письма о подтверждении, отмене и изменении записи.'],
+ reminders:['მიიღეთ შეხვედრის შეხსენებები ელფოსტით.','Email me appointment reminders.','Получать напоминания о встрече по email.'],
+ emailConsent:['ვეთანხმები ჯავშანთან დაკავშირებული ელფოსტის მიღებას. თანხმობის გაუქმება ნებისმიერ დროს შემიძლია.','I consent to appointment-related emails. I can withdraw consent at any time.','Я согласен(на) получать письма о записи. Согласие можно отозвать в любое время.'],
+ notificationLanguageLabel:['შეტყობინებების ენა','Notification language','Язык уведомлений'],
+ savePreferences:['შეტყობინებების პარამეტრების შენახვა','Save email preferences','Сохранить настройки email'],
+ consentRequired:['ელფოსტით შეტყობინებების ჩასართავად დაადასტურეთ თანხმობა.','Consent is required to enable email notifications.','Для включения уведомлений по email необходимо согласие.'],
+ mine:['ჩემი ჯავშნები','My appointments','Мои записи'],
+ book:['დაჯავშნა','Book','Записаться'],
+ cancel:['გაუქმება','Cancel','Отменить'],
+ reschedule:['გადატანა','Reschedule','Перенести'],
+ choose:['აირჩიეთ სხვა დრო','Choose another time','Выберите другое время'],
+ booked:['დადასტურებულია','Confirmed','Подтверждена'],
+ cancelled:['გაუქმებულია','Cancelled','Отменена'],
+ empty:['ჩანაწერები არ არის.','Nothing to display.','Нет записей.'],
+ signin:['დაჯავშნისთვის შედით ანგარიშზე.','Sign in to book an appointment.','Войдите в аккаунт, чтобы записаться.'],
+ forbidden:['წვდომა არ გაქვთ.','Access denied.','Доступ запрещён.'],
+ conflict:['ეს დრო აღარ არის ხელმისაწვდომი ან მოქმედება დაუშვებელია.','This time is unavailable or the action is no longer permitted.','Время недоступно или действие больше не разрешено.'],
+ invalid_booking:['შეამოწმეთ ჯავშნის მონაცემები.','Check the booking details.','Проверьте данные записи.'],
+ bad_request:['მოთხოვნა უარყოფილია.','Request rejected.','Запрос отклонён.'],
+ rate_limited:['ძალიან ბევრი მოთხოვნაა. სცადეთ მოგვიანებით.','Too many requests. Try again later.','Слишком много запросов. Попробуйте позже.'],
+ unavailable:['სერვისი მიუწვდომელია. სცადეთ ხელახლა.','Service unavailable. Try again.','Сервис недоступен. Повторите попытку.'],
+ saved:['ცვლილება შენახულია.','Change saved.','Изменение сохранено.'],
+ saving:['ინახება…','Saving…','Сохранение…'],
+ confirmCancel:['გსურთ ჯავშნის გაუქმება?','Cancel this appointment?','Отменить эту запись?'],
+ confirmAccept:['დაჯავშნამდე მონიშნეთ პირობებზე თანხმობა.','Accept the terms before booking.','Перед записью примите условия.'],
+ confirmAdultRequired:['დაჯავშნა ხელმისაწვდომია მხოლოდ 18 წლის ან უფროსი ასაკის პირებისთვის. დაადასტურეთ სრულწლოვანება.','Booking is available only to people aged 18 or older. Confirm your eligibility to continue.','Запись доступна только лицам от 18 лет. Подтвердите совершеннолетие, чтобы продолжить.']
+ ,no_show:['გამოუცხადებლობა','No-show','Неявка'],
+ feePayable:['გადასახდელია სესიის სრული საფასური','Full session fee payable','Подлежит оплате полная стоимость сессии'],
+ lateCancellation:['გვიანი გაუქმება','Late cancellation','Поздняя отмена'],
+ noShowFee:['გამოუცხადებლობა','No-show','Неявка'],
+ confirmLateCancel:['გაუქმებამდე 24 საათზე ნაკლები დროა დარჩენილი. გადასახდელია სესიის სრული საფასური. გააუქმოთ?','Less than 24 hours remain. The full session fee will be payable. Cancel?','До встречи осталось менее 24 часов. Подлежит оплате полная стоимость сессии. Отменить?'],
+ rescheduleDeadline:['გადატანა შესაძლებელია მხოლოდ შეხვედრამდე არანაკლებ 24 საათით ადრე.','Rescheduling is available only at least 24 hours before the session.','Перенос возможен не менее чем за 24 часа до встречи.'],
+ alreadyBooked:['ეს ჯგუფური სესია უკვე დაჯავშნეთ.','You already booked this group session.','Вы уже записаны на эту групповую сессию.'],
+ participantCount:['მონაწილე','participant(s)','участников'],
+ individual:['ინდივიდუალური','Individual','Индивидуальная'],
+ couples:['წყვილის','Couples','Парная'],
+ group:['ჯგუფური','Group','Групповая']
+};
+const $=id=>document.getElementById(id);
+let lang=localStorage.getItem('gestaltholik_lang')||localStorage.getItem('gest_auth_lang')||'ka';
+if(!['ka','en','ru'].includes(lang))lang='ka';
+let user=null,slots=[],appointments=[],preferences={email_enabled:0,reminders_enabled:0,language:'en'},environment='production',busy=false,message='',isError=false;
+const t=key=>labels[key]?.[['ka','en','ru'].indexOf(lang)]||labels.unavailable[['ka','en','ru'].indexOf(lang)];
+const locale=()=>({ka:'ka-GE',en:'en-GB',ru:'ru-RU'})[lang];
+const dateKey=stamp=>new Date((stamp+14400)*1000).toISOString().slice(0,10);
+const dateFormatters=new Map();
+const dateText=stamp=>{const key=locale();if(!dateFormatters.has(key))dateFormatters.set(key,new Intl.DateTimeFormat(key,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tbilisi'}));return dateFormatters.get(key).format(new Date(stamp*1000));};
+const serviceKey=slot=>[slot.modality,slot.format,slot.session_language].join('|');
+const sessionMeta=slot=>[t(slot.modality),slot.modality==='group'?`${slot.participant_count}/${slot.capacity} ${t('participantCount')}`:'',t(slot.format),t(slot.session_language==='ka'?'georgian':'russian')].filter(Boolean).join(' · ');
+function sessionHeading(row) {
+ const info=make('div',undefined,'session-info');
+ const time=make('time',dateText(row.starts_at));
+ time.dateTime=new Date(row.starts_at*1000).toISOString();
+ info.append(time,make('span',sessionMeta(row)));
+ return info;
+}
+async function api(path,data){
+ const response=await fetch(path,{cache:'no-store',credentials:'same-origin',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok){const error=Error(result.error||'unavailable');error.status=response.status;throw error;}
+ return result;
+}
+function setNotice(key,error=false){message=key;isError=error;$('status').textContent=key?t(key):'';$('status').dataset.error=String(error);}
+function make(tag,text,className){const element=document.createElement(tag);if(text!==undefined)element.textContent=text;if(className)element.className=className;return element;}
+function actionButton(key,callback){const button=make('button',t(key));button.type='button';button.dataset.action=key;button.disabled=busy;button.addEventListener('click',callback);return button;}
+function empty(list){list.append(make('p',t('empty'),'empty'));}
+function render(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-t]').forEach(element=>{element.textContent=t(element.dataset.t);});
+ document.querySelectorAll('[data-lang]').forEach(element=>element.setAttribute('aria-pressed',String(element.dataset.lang===lang)));
+ $('refresh').disabled=busy;
+ $('identity').textContent=user?.email||t('signin');
+ $('bookingNav').hidden=true;$('adminNav').hidden=true;
+ // The production template replaces the local language note with policy links.
+ const localNote=document.querySelector('[data-t="notificationLanguage"]');
+ if(localNote)localNote.hidden=true;
+ $('productionTerms').hidden=false;
+ for(const [key,path] of [['terms','/terms'],['privacy','/privacy']]){
+  const link=$('productionTerms').querySelector(`[data-t="${key}"]`);
+  link.href=`${path}?lang=${lang}${document.documentElement.dataset.theme==="dark"?"&theme=dark":"&theme=light"}`;
+ }
+ $('notificationPreferences').hidden=user?.role!=='customer';
+ $('emailNotifications').checked=preferences.email_enabled===1;
+ $('reminderNotifications').checked=preferences.reminders_enabled===1;
+ $('reminderNotifications').disabled=busy||!$('emailNotifications').checked;
+ $('emailConsent').checked=preferences.email_enabled===1;
+ $('notificationLanguagePreference').value=preferences.language;
+ $('saveNotificationPreferences').disabled=busy||user?.role!=='customer';
+ setNotice(message,isError);
+ const slotList=$('slots'),appointmentList=$('appointments');
+ slotList.replaceChildren();appointmentList.replaceChildren();
+ const availableForService=new Map();
+ for(const slot of slots)if(slot.starts_at>Date.now()/1000){const key=serviceKey(slot);if(!availableForService.has(key))availableForService.set(key,[]);availableForService.get(key).push(slot);}
+ const filtered=slots.filter(slot=>
+  (!$('filterDate').value||dateKey(slot.starts_at)===$('filterDate').value)&&
+  (!$('filterModality').value||slot.modality===$('filterModality').value)&&
+  (!$('filterFormat').value||slot.format===$('filterFormat').value)&&
+  (!$('filterLanguage').value||slot.session_language===$('filterLanguage').value));
+ for(const slot of filtered){
+  const entry=make('div',undefined,'entry'),details=make('div'),actions=make('div',undefined,'actions');
+  details.append(sessionHeading(slot));
+  const button=actionButton('book',()=>{if(!$('accept').checked)return setNotice('confirmAccept',true);if(!$('confirmAdult').checked)return setNotice('confirmAdultRequired',true);mutate('/api/booking/create',{slot_id:slot.id,accept_terms:true,terms_language:lang,confirm_adult:true});});
+  const alreadyBooked=slot.modality==='group'&&appointments.some(appointment=>appointment.status==='booked'&&appointment.slot_id===slot.id);
+  button.disabled=busy||user?.role!=='customer'||alreadyBooked;
+  if(alreadyBooked)details.append(make('p',t('alreadyBooked')));
+  actions.append(button);entry.append(details,actions);slotList.append(entry);
+ }
+ if(!slotList.children.length)empty(slotList);
+ for(const appointment of appointments){
+  const entry=make('div',undefined,'entry'),details=make('div'),actions=make('div',undefined,'actions');
+  details.append(sessionHeading(appointment),make('p',t(appointment.status)));
+  if(appointment.resolution)details.append(make('p',t(appointment.resolution)));
+  if(appointment.fee_payable_gel)details.append(make('p',`${t('feePayable')}: ${appointment.fee_payable_gel} GEL · ${t(appointment.fee_payable_reason==='no_show'?'noShowFee':'lateCancellation')}`));
+  if(appointment.status==='booked'&&appointment.starts_at>Date.now()/1000){
+   const late=appointment.starts_at-Date.now()/1000<86400;
+   actions.append(actionButton('cancel',()=>{if(confirm(t(late?'confirmLateCancel':'confirmCancel')))mutate('/api/booking/cancel',{appointment_id:appointment.id});}));
+   if(appointment.starts_at-Date.now()/1000<86400)details.append(make('p',t('rescheduleDeadline')));
+   const candidates=appointment.starts_at-Date.now()/1000>=86400?(availableForService.get(serviceKey(appointment))||[]).filter(slot=>slot.id!==appointment.slot_id):[];
+   if(candidates.length){
+    const select=make('select'),placeholder=make('option',t('choose'));placeholder.value='';select.append(placeholder);
+    for(const slot of candidates){const option=make('option',dateText(slot.starts_at));option.value=slot.id;select.append(option);}
+    select.setAttribute('aria-label',t('choose'));select.disabled=busy;
+    const move=actionButton('reschedule',()=>{if(select.value)mutate('/api/booking/reschedule',{appointment_id:appointment.id,slot_id:select.value});});
+    move.disabled=true;select.addEventListener('change',()=>{move.disabled=busy||!select.value;});actions.append(select,move);
+   }
+  }
+  entry.append(details,actions);appointmentList.append(entry);
+ }
+ if(!appointmentList.children.length)empty(appointmentList);
+}
+function clear(){user=null;slots=[];appointments=[];preferences={email_enabled:0,reminders_enabled:0,language:'en'};}
+async function load(){
+ const snapshot=await api('/api/booking/snapshot');
+ ({user,slots,appointments,environment}=snapshot);
+ preferences=user?.role==='customer'?(await api('/api/booking/preferences')).preferences:{email_enabled:0,reminders_enabled:0,language:'en'};
+}
+async function refresh(){
+ if(busy)return;busy=true;render();
+ try{await load();setNotice('');}
+ catch(error){clear();setNotice(error.message||'unavailable',true);}
+ finally{busy=false;render();}
+}
+async function mutate(path,data){
+ if(busy)return;busy=true;setNotice('saving');render();
+ try{await api(path,data);await load();setNotice('saved');}
+ catch(error){if(error.status===401||error.status===403)clear();setNotice(error.message||'unavailable',true);}
+ finally{busy=false;render();}
+}
+document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{lang=button.dataset.lang;localStorage.setItem('gestaltholik_lang',lang);localStorage.setItem('gest_auth_lang',lang);render();}));
+for(const id of ['filterDate','filterModality','filterFormat','filterLanguage'])$(id).addEventListener('change',render);
+$('refresh').addEventListener('click',refresh);
+$('emailNotifications').addEventListener('change',()=>{if(!$('emailNotifications').checked){$('reminderNotifications').checked=false;$('emailConsent').checked=false;}$('reminderNotifications').disabled=!$('emailNotifications').checked;});
+$('saveNotificationPreferences').addEventListener('click',()=>{
+ if($('emailNotifications').checked&&!$('emailConsent').checked)return setNotice('consentRequired',true);
+ mutate('/api/booking/preferences',{
+  email_notifications:$('emailNotifications').checked,
+  reminder_notifications:$('reminderNotifications').checked,
+  language:$('notificationLanguagePreference').value,
+  consent:$('emailConsent').checked
+ });
+});
+render();refresh();

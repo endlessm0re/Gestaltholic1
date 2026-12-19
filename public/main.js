@@ -46,7 +46,7 @@ function initNavigation() {
 
   function openMobileNav() {
     if (navLinks) navLinks.classList.add('mobile-open');
-    if (toggleBtn) toggleBtn.classList.add('open');
+    if (toggleBtn) { toggleBtn.classList.add('open'); toggleBtn.setAttribute('aria-expanded','true'); }
     if (backdrop) backdrop.classList.add('active');
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
@@ -55,7 +55,7 @@ function initNavigation() {
 
   function closeMobileNav() {
     if (navLinks) navLinks.classList.remove('mobile-open');
-    if (toggleBtn) toggleBtn.classList.remove('open');
+    if (toggleBtn) { toggleBtn.classList.remove('open'); toggleBtn.setAttribute('aria-expanded','false'); }
     if (backdrop) backdrop.classList.remove('active');
     document.documentElement.style.overflow = '';
     document.body.style.overflow = '';

@@ -1,0 +1,4 @@
+/* Customer-only controls, using the common form and panel styles. */
+#notificationPreferences label:not(.check) {max-width:24rem}
+#notificationPreferences select {margin:.5rem 0 1rem}
+#productionTerms a {display:inline-block;padding-block:.45rem}

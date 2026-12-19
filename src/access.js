@@ -1,13 +1,25 @@
+import {createPublicKeyCache} from './public-key-cache.js';
 // Cloudflare Access application JWT verification. Never trust identity headers,
 // cookies, or a key URL chosen by the requester. No patient data is handled here.
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', {fatal:true});
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const productionOrigins = new Set(['https://gestaltholic.com','https://www.gestaltholic.com']);
+const adminAssets = new Set([
+  '/booking-server.css',
+  '/admin-dashboard.css',
+  '/admin-dashboard.js',
+  '/booking-optimistic.js',
+  '/booking-server.js'
+]);
 const fetchKeys = (url,init) => globalThis.fetch(url,init);
+const accessKeys=createPublicKeyCache({capSeconds:60,fallbackSeconds:60});
 export function isProductionOrigin(origin) { return productionOrigins.has(origin); }
 export function isAdminPath(path) {
   return ['/admin','/admin.html','/api/admin','/api/booking/admin'].some(p=>path===p||path.startsWith(p+'/'));
+}
+export function isAdminAssetPath(path) {
+  return adminAssets.has(path);
 }
 function decode(value) {
   if (!/^[A-Za-z0-9_-]+$/.test(value)) throw Error('encoding');
@@ -23,11 +35,18 @@ function parse(value) {
 function emailOf(value) {
   return typeof value==='string'&&value.length<=254&&emailPattern.test(value)?value.toLowerCase():null;
 }
+export function isProductionEmail(value) {
+  const email=emailOf(value);
+  if(!email)return false;
+  const domain=email.slice(email.lastIndexOf('@')+1);
+  return !/(?:^|\.)(?:test|invalid|example|localhost)$/.test(domain)&&
+    !['example.com','example.net','example.org'].some(example=>domain===example||domain.endsWith('.'+example));
+}
 function settings(env) {
   const issuer=env.ACCESS_ISSUER, audience=env.ACCESS_AUDIENCE;
   if(typeof issuer!=='string'||!/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.cloudflareaccess\.com$/.test(issuer)||typeof audience!=='string'||! /^[a-f0-9]{64}$/.test(audience)||typeof env.ACCESS_ADMIN_EMAILS!=='string') throw Error('configuration');
   const emails=env.ACCESS_ADMIN_EMAILS.split(',').map(v=>emailOf(v.trim()));
-  if(!emails.length||emails.some(v=>!v)) throw Error('configuration');
+  if(!emails.length||emails.some(v=>!v||!isProductionEmail(v))) throw Error('configuration');
   return {issuer,audience,emails};
 }
 export async function verifyAccess(request,env,fetcher=fetchKeys,clock=()=>Math.floor(Date.now()/1000)) {
@@ -44,21 +63,17 @@ export async function verifyAccess(request,env,fetcher=fetchKeys,clock=()=>Math.
   if(p.iss!==issuer||!Array.isArray(p.aud)||!p.aud.every(a=>typeof a==='string')||!p.aud.includes(audience)||p.type!=='app'||!email||!emails.includes(email)||typeof p.sub!=='string'||!p.sub||p.sub.length>255) throw Error('claims');
   checkTimes();
   const signature=decode(parts[2]);
-  // Fetch fresh keys for this low-volume prelaunch check. No stale-key fallback.
-  const response=await fetcher(issuer+'/cdn-cgi/access/certs',{redirect:'manual',signal:AbortSignal.timeout(5000),headers:{Accept:'application/json'}});
-  if(!response.ok)throw Error('keys');
-  const data=await response.json();
-  if(!Array.isArray(data.keys))throw Error('keys');
-  const matches=data.keys.filter(k=>k&&k.kid===header.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
+  // Cache public keys only; explicit test fetchers always bypass cache.
+  const keys=await accessKeys(issuer+'/cdn-cgi/access/certs',header.kid,fetcher,fetcher===fetchKeys);
+  const matches=keys.filter(k=>k&&k.kid===header.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
   if(matches.length!==1)throw Error('key');
   const key=await crypto.subtle.importKey('jwk',matches[0],{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
   if(key.algorithm.modulusLength<2048||!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,signature,encoder.encode(parts[0]+'.'+parts[1])))throw Error('signature');
   checkTimes();
   return {email,subject:p.sub};
 }
-// For future live admin handlers: Access identity must match a current, enabled
-// administrator account. An Access assertion alone is not an application session.
+// Access is only one factor; bind it to a current, enabled administrator account.
 export function matchesAdmin(identity,user) {
   const email=emailOf(user?.email);
-  return !!(email&&identity?.email===email&&user.role==='admin'&&!user.disabled);
+  return !!(email&&isProductionEmail(email)&&identity?.email===email&&user.role==='admin'&&user.disabled===0);
 }

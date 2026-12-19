@@ -20,7 +20,7 @@ CREATE TRIGGER notification_booking AFTER INSERT ON appointments WHEN NEW.status
 BEGIN
  INSERT INTO appointment_notifications(appointment_id,slot_id,kind,audience,recipient,language,created_at,due_at,status,processed_at)
  SELECT NEW.id,NEW.slot_id,'booked',a.audience,CASE a.audience WHEN 'customer' THEN u.email ELSE 'admin@example.test' END,
- CASE a.audience WHEN 'customer' THEN NEW.notification_language ELSE 'en' END,NEW.updated_at,NEW.updated_at,'simulated',NEW.updated_at
+ CASE a.audience WHEN 'customer' THEN NEW.notification_language ELSE 'en' END,NEW.updated_at,NEW.updated_at,'pending',NULL
  FROM auth_users u CROSS JOIN (SELECT 'customer' AS audience UNION ALL SELECT 'admin') a
  WHERE u.id=NEW.user_id AND substr(u.email,-13)='@example.test';
  INSERT INTO appointment_notifications(appointment_id,slot_id,kind,audience,recipient,language,created_at,due_at,status)
@@ -35,7 +35,7 @@ BEGIN
  WHERE appointment_id=NEW.id AND status='pending';
  INSERT INTO appointment_notifications(appointment_id,slot_id,kind,audience,recipient,language,created_at,due_at,status,processed_at)
  SELECT NEW.id,NEW.slot_id,'cancelled',a.audience,CASE a.audience WHEN 'customer' THEN u.email ELSE 'admin@example.test' END,
- CASE a.audience WHEN 'customer' THEN NEW.notification_language ELSE 'en' END,NEW.updated_at,NEW.updated_at,'simulated',NEW.updated_at
+ CASE a.audience WHEN 'customer' THEN NEW.notification_language ELSE 'en' END,NEW.updated_at,NEW.updated_at,'pending',NULL
  FROM auth_users u CROSS JOIN (SELECT 'customer' AS audience UNION ALL SELECT 'admin') a
  WHERE u.id=NEW.user_id AND substr(u.email,-13)='@example.test';
 END;
@@ -45,7 +45,7 @@ BEGIN
  WHERE appointment_id=NEW.id AND status='pending';
  INSERT INTO appointment_notifications(appointment_id,slot_id,kind,audience,recipient,language,created_at,due_at,status,processed_at)
  SELECT NEW.id,NEW.slot_id,'rescheduled',a.audience,CASE a.audience WHEN 'customer' THEN u.email ELSE 'admin@example.test' END,
- CASE a.audience WHEN 'customer' THEN NEW.notification_language ELSE 'en' END,NEW.updated_at,NEW.updated_at,'simulated',NEW.updated_at
+ CASE a.audience WHEN 'customer' THEN NEW.notification_language ELSE 'en' END,NEW.updated_at,NEW.updated_at,'pending',NULL
  FROM auth_users u CROSS JOIN (SELECT 'customer' AS audience UNION ALL SELECT 'admin') a
  WHERE u.id=NEW.user_id AND substr(u.email,-13)='@example.test';
  INSERT INTO appointment_notifications(appointment_id,slot_id,kind,audience,recipient,language,created_at,due_at,status)

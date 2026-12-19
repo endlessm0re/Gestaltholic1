@@ -1,0 +1,54 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { isPublicAssetPath } from '../src/public-site.js';
+
+export const privateGates = Object.freeze([
+  'PRODUCTION_AUTH_ENABLED', 'PRODUCTION_ADMIN_ENABLED', 'PRODUCTION_BOOKING_ENABLED',
+  'PRODUCTION_EMAIL_ENABLED', 'PRODUCTION_EMAIL_AUTH_ENABLED', 'PRODUCTION_NOTIFICATIONS_ENABLED'
+]);
+
+// Bind review to this revision of the public content and renderer, independent of Windows line endings.
+export function reviewDigest() {
+  const hash = createHash('sha256');
+  const paths = ['src/public-copy.js','src/public-site.js','src/information-pages.js',
+    'src/prelaunch.js','src/worker.js','public/practice.js','public/appearance.js',
+    'public/style.css','public/appearance.css','public/garden.css','public/practice.css',
+    'public/circle_people_transparent.png'];
+  for (const path of paths) {
+    if (path.startsWith('public/') && !isPublicAssetPath(path.slice(6))) throw Error('Unexpected public asset '+path);
+    const bytes = readFileSync(new URL('../'+path, import.meta.url));
+    const content = path.endsWith('.png') ? bytes : bytes.toString('utf8').replaceAll('\r\n','\n');
+    hash.update(path).update(createHash('sha256').update(content).digest());
+  }
+  return hash.digest('hex');
+}
+
+export function validateRelease(config, review) {
+  const {vars,assets} = config;
+  if (vars?.ENVIRONMENT !== 'production' || config.name !== 'gestaltholic1' ||
+      config.main !== 'src/worker.js' || assets?.run_worker_first !== true ||
+      assets.directory !== './public' || assets.binding !== 'ASSETS' ||
+      config.workers_dev !== false || config.preview_urls !== false) throw Error('Unsafe production configuration');
+  const hosts = ['gestaltholic.com','www.gestaltholic.com'];
+  if (!Array.isArray(config.routes) || config.routes.length !== hosts.length ||
+      !hosts.every(host => config.routes.some(r => r.pattern===host && r.custom_domain===true))) {
+    throw Error('Unexpected public routes');
+  }
+  for (const gate of privateGates) {
+    if (vars[gate] !== 'false') throw Error('Keep '+gate+' locked');
+  }
+  const site = vars.PRODUCTION_PUBLIC_SITE_ENABLED;
+  if (!['true','false'].includes(site) || vars.PUBLIC_LEGAL_APPROVED !== site) {
+    throw Error('Both publication flags must be matching strings');
+  }
+  if (site === 'false') return 'locked';
+  if (review?.approved !== true || review.sha256 !== reviewDigest()) {
+    throw Error('Public release needs approval for the current content');
+  }
+  return 'public-only';
+}
+
+export function checkProduction() {
+  const read = name => JSON.parse(readFileSync(new URL('../'+name, import.meta.url),'utf8'));
+  return validateRelease(read('wrangler.jsonc'),read('public-review.json'));
+}

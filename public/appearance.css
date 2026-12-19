@@ -1,0 +1,113 @@
+@font-face { font-family: 'G Lora'; src: url('/type/Lora_400Regular.woff') format('woff'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'G Lora'; src: url('/type/Lora_400Regular_Italic.woff') format('woff'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'G Nunito'; src: url('/type/Nunito_400Regular.woff') format('woff'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'G Nunito'; src: url('/type/Nunito_700Bold.woff') format('woff'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'G Georgian'; src: url('/type/NotoSansGeorgian-Regular.woff') format('woff'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F,U+20BE; }
+@font-face { font-family: 'G Georgian'; src: url('/type/NotoSansGeorgian-Bold.woff') format('woff'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F,U+20BE; }
+@font-face { font-family: 'G Georgian Serif'; src: url('/type/NotoSerifGeorgian-Regular.woff') format('woff'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F,U+20BE; }
+
+/* Paper, ink and clay. System colors also work with JavaScript disabled. */
+:root {
+  color-scheme: light dark;
+  --heading: 'G Lora','G Georgian Serif', Georgia, serif;
+  --reading: 'G Nunito','G Georgian', 'Segoe UI', sans-serif;
+  --canvas: light-dark(#f3eee4, #1d2522);
+  --paper: light-dark(#faf6ee, #27312d);
+  --soft: light-dark(#eae7db, #303c36);
+  --field: light-dark(#f7f5ec, #212b27);
+  --ink: light-dark(#313f35, #e8e4d6);
+  --muted: light-dark(#566258, #c1c8ba);
+  --quiet: light-dark(#60695d, #afb9ab);
+  --sage: light-dark(#42614e, #b4d0b6);
+  --wash: light-dark(#e0e8db, #33463c);
+  --clay: light-dark(#92583f, #e3ac8d);
+  --apricot: light-dark(#f2e3d7, #463b34);
+  --honey: light-dark(#805c2d, #e1c191);
+  --wheat: light-dark(#f1e6cd, #413e30);
+  --alarm: light-dark(#904333, #f0aa96);
+  --button: light-dark(#486553, #a9c6af);
+  --on-button: light-dark(#fffaf1, #1c3127);
+  --hover: light-dark(#395746, #c0d7bc);
+  --border: light-dark(#dcded2, #3e4b43);
+  --edge: light-dark(#959b8c, #77887d);
+  --focus: light-dark(#985635, #efbf93);
+  --rise: 0 12px 38px light-dark(#64553b09, #090f0c14);
+  --wash-left: light-dark(#dfe7d5b0, #32443b99);
+  --wash-right: light-dark(#f0ddccb5, #44373188);
+  --ground: radial-gradient(ellipse 56% 620px at 4% 3%, var(--wash-left),transparent),
+    radial-gradient(ellipse 50% 560px at 99% 0%, var(--wash-right),transparent),var(--canvas);
+  --press: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+:root[data-theme="light"] {color-scheme:light}
+:root[data-theme="dark"] {color-scheme:dark}
+html {background:var(--canvas);scroll-padding-top:1rem;accent-color:var(--sage)}
+body {background:var(--ground);font:400 1.0625rem/1.65 var(--reading);color:var(--ink);margin:0;min-height:100vh}
+body:lang(ka) {font-size:1rem;line-height:1.78}
+:where(button,select,input,textarea) {font-family:inherit;font-size:inherit;color:inherit}
+p {color:var(--muted);text-wrap:pretty}
+a {text-decoration-thickness:1px;text-underline-offset:.24em}
+a,button,label,summary {touch-action:manipulation}
+h1,h2,h3,h4 {font:400 1.5rem/1.26 var(--heading);color:var(--ink);letter-spacing:-.026em;text-wrap:balance}
+:lang(ka):is(h1,h2,h3,h4) {line-height:1.42;letter-spacing:-.015em}
+h1 {font-size:clamp(2rem,4.3vw,3.1rem)}
+h2 {font-size:clamp(1.48rem,2.5vw,1.9rem)}
+h3 {font-size:1.33rem}
+body :is(h1,h2,h3,h4,a,button,p,label,summary,span) {overflow-wrap:anywhere}
+body :focus-visible {outline:3px solid var(--focus)!important;outline-offset:4px}
+::selection {background:var(--sage);color:var(--on-button)}
+[hidden] {display:none!important}
+body :is(.brand, .brand-logo,.brand-logo:visited) {
+  display:inline-flex;align-items:center;gap:.42em;flex:none;
+  color:var(--ink);font:400 clamp(1.32rem,2.2vw,1.78rem)/1.25 var(--heading);
+  text-decoration:none;letter-spacing:-.043em;
+}
+body .brand-icon {
+  position:relative;height:1.15em;width:1.15em;flex:none;
+  display:inline-block;background:none;box-shadow:none;overflow:visible;color:var(--sage);
+}
+body .brand-icon::before, body .brand-icon::after {
+  content:'';position:absolute;inset:2% 17% 5% 0;border:1.65px solid currentColor;
+  border-radius:65% 44% 62% 45%;transform:rotate(-26deg);background:none;
+  width:auto;height:auto;
+}
+body .brand-icon::after {inset:12% 0 -1% 20%;transform:rotate(24deg);color:var(--clay)}
+header .theme-switch {
+  background:var(--soft);color:var(--sage);border-radius:50%;border:0;
+  width:42px;height:42px;display:inline-grid;place-items:center;flex:none;
+  padding:0;margin:0;cursor:pointer;box-shadow:none;transition:var(--press);
+}
+header .theme-switch:hover {background:var(--wash);color:var(--ink)}
+.theme-switch svg {display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.theme-switch[aria-pressed=true] .night-icon,.theme-switch[aria-pressed=false] .day-icon {display:none}
+body :is(.lang-toggle,.gh-policy-langs,.locale-options) {
+  display:flex;align-items:center;gap:1px;padding:3px;flex:none;
+  background:var(--soft);border:none;border-radius:3rem;
+}
+body :is(.lang-toggle,.gh-policy-langs,.locale-options) button {
+  color:var(--muted);cursor:pointer;background:none;border:0;border-radius:2rem;font-size:.84rem;
+  font-weight:700;line-height:1.4;min-width:39px;min-height:36px;width:auto;margin:0;
+  padding:.35rem .6rem;box-shadow:none;transition:var(--press);text-align:center;
+}
+body :is(.lang-toggle,.gh-policy-langs,.locale-options) button:is(.active,[aria-pressed=true]) {
+  background:var(--paper);color:var(--sage);box-shadow:0 2px 7px #152c2010;
+}
+body :is(.lang-toggle,.gh-policy-langs,.locale-options) button:hover {color:var(--ink)}
+.header-tools {display:flex;align-items:center;gap:.65rem}
+@media(max-width:520px) {
+  body :is(.lang-toggle,.gh-policy-langs,.locale-options) button {min-width:33px;font-size:.78rem;padding:.32rem .43rem}
+  .header-tools {gap:6px}
+  body :is(.brand,.brand-logo) {font-size:1.24rem;gap:.32em}
+  header .theme-switch {width:39px;height:39px}
+}
+@media(max-width:370px) {
+  body header :is(.brand,.brand-logo) {font-size:1.13rem}
+  body header .brand-icon {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  html:root {scroll-behavior:auto}
+  *,*::after,*::before {transition:none!important;animation:none!important}
+}
+@media(forced-colors:active) {
+  body button,body .btn-pill,body .theme-switch {border:1px solid ButtonText}
+  [aria-pressed=true], .lang-btn.active {outline:2px solid Highlight}
+}

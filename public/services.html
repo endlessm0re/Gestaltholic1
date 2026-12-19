@@ -7,22 +7,23 @@
 <title>Gestaltholic</title>
 <meta content="ინდივიდუალური, წყვილთა და ჯგუფური გეშტალტთერაპია ონლაინ და თბილისში. შეარჩიეთ თქვენთვის კომფორტული მიმართულება." name="description"/>
 <link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;circle cx='50' cy='50' r='45' fill='%238EA589'/&gt;&lt;circle cx='50' cy='50' r='20' fill='%23FAF6EF'/&gt;&lt;/svg&gt;" rel="icon"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&amp;family=Noto+Sans+Georgian:wght@300;400;500;600;700&amp;family=Noto+Serif+Georgian:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="style.css" rel="stylesheet"/>
 <link href="admin-design.css" rel="stylesheet"/>
 <link href="simple-schedule.css" rel="stylesheet"/>
-<link href="policy-update.css" rel="stylesheet"/></head>
-<body><div role="status" style="padding:10px;text-align:center;background:#fff3cd;color:#513d14;font:14px/1.5 sans-serif;position:relative;z-index:1000">საცდელი ვერსია — არ შეიყვანოთ რეალური მონაცემები. | Local demo — fictional data only. | Тестовая версия — только вымышленные данные.</div>
+<link href="policy-update.css" rel="stylesheet"/>
+<script src="/appearance.js"></script>
+<link rel="stylesheet" href="/appearance.css">
+<link rel="stylesheet" href="/garden.css">
+</head>
+<body><div role="status" class="demo-note"><span lang="ka">საცდელი ვერსია — არ შეიყვანოთ რეალური მონაცემები.</span><span lang="en">Local demo — fictional data only.</span><span lang="ru">Тестовая версия — только вымышленные данные.</span></div>
 <!-- ==========================================================================
        SITE NAVIGATION
        ========================================================================== -->
 <header class="site-nav">
 <div class="container nav-inner">
-<a aria-label="Gesthaltholik Home" class="brand-logo" data-i18n-aria-label="logo_home" href="index.html">
+<a aria-label="Gestaltholic Home" class="brand-logo" data-i18n-aria-label="logo_home" href="index.html">
 <span class="brand-icon"></span>
-<span>Gesthaltholik</span>
+<span>Gestaltholic</span>
 </a>
 <nav>
 <ul class="nav-links" id="siteNavLinks">
@@ -39,17 +40,17 @@
 <span data-i18n="nav_close">დახურვა</span>
 </button>
 </li>
-<li><a class="nav-link" href="index.html"><span class="nav-icon">🌿</span> <span data-i18n="nav_home">მთავარი</span></a></li>
-<li><a class="nav-link active" href="services.html"><span class="nav-icon">📋</span> <span data-i18n="nav_services_link">სერვისები</span></a></li>
-<li><a class="nav-link" href="booking.html"><span class="nav-icon">📅</span> <span data-i18n="nav_booking_link">განრიგი &amp; დაჯავშნა</span></a></li>
+<li><a class="nav-link" href="index.html"><span data-i18n="nav_home">მთავარი</span></a></li>
+<li><a class="nav-link active" href="services.html"><span data-i18n="nav_services_link">სერვისები</span></a></li>
+<li><a class="nav-link" href="booking.html"><span data-i18n="nav_booking_link">განრიგი &amp; დაჯავშნა</span></a></li>
 <li class="mobile-menu-action">
 <a class="btn-pill btn-sage mobile-menu-btn" href="booking.html">
-              📅 <span data-i18n="nav_cta">კონსულტაციის დაჯავშნა</span>
+              <span data-i18n="nav_cta">კონსულტაციის დაჯავშნა</span>
 </a>
 </li>
 <li class="mobile-drawer-call">
 <a class="drawer-phone-link" href="tel:+995599011009">
-<span data-i18n="call_button">📞 დარეკვა: +995 599 01 10 09</span>
+<span data-i18n="call_button">დარეკვა: +995 599 01 10 09</span>
 </a>
 </li>
 </ul>
@@ -62,10 +63,14 @@
 <button class="lang-btn" data-lang="ru" type="button">RU</button>
 </div>
 
+<button class="theme-switch" type="button" hidden aria-pressed="false" aria-label="მუქი რეჟიმი">
+<svg aria-hidden="true" viewBox="0 0 24 24" class="night-icon"><path d="M20.8 13.8A9.1 9.1 0 0 1 10.2 3.2a9 9 0 1 0 10.6 10.6Z"/></svg>
+<svg aria-hidden="true" viewBox="0 0 24 24" class="day-icon"><circle cx="12" cy="12" r="4.45"/><path d="M12 1.8v2.3m0 15.8v2.3M1.8 12h2.3m15.8 0h2.3M4.8 4.8l1.6 1.6m11.2 11.2 1.6 1.6M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/></svg>
+</button>
 <a class="btn-pill btn-sage nav-desktop-btn" href="booking.html" style="padding: 10px 22px; font-size: 0.92rem;">
 <span data-i18n="booking_button">დაჯავშნა</span>
 </a>
-<button aria-label="Toggle Navigation Menu" class="mobile-nav-toggle" data-i18n-aria-label="mobile_menu_toggle" id="mobileNavToggleBtn">
+<button aria-label="Toggle Navigation Menu" class="mobile-nav-toggle" data-i18n-aria-label="mobile_menu_toggle" id="mobileNavToggleBtn" aria-controls="siteNavLinks" aria-expanded="false" type="button">
 <span class="hamburger-bars">
 <span></span>
 <span></span>
@@ -115,12 +120,12 @@
 </li>
 </ul>
 <div class="card-pricing">
-<span class="price-amount" id="priceIndividual">120 ₾</span>
+<span class="price-amount" id="priceIndividual">75 ₾</span>
 <span class="price-duration" data-i18n="price_session">/ სესია</span>
 </div>
 <div class="modality-card-actions">
 <a class="btn-pill btn-sage" href="booking.html?modality=individual">
-<span data-i18n="service_book">📅 განრიგის ნახვა &amp; დაჯავშნა</span>
+<span data-i18n="service_book">განრიგის ნახვა &amp; დაჯავშნა</span>
 </a>
 
 </div>
@@ -147,12 +152,12 @@
 </li>
 </ul>
 <div class="card-pricing">
-<span class="price-amount" id="priceCouples">180 ₾</span>
+<span class="price-amount" id="priceCouples">130 ₾</span>
 <span class="price-duration" data-i18n="price_session">/ სესია</span>
 </div>
 <div class="modality-card-actions">
 <a class="btn-pill btn-terracotta" href="booking.html?modality=couples">
-<span data-i18n="service_book">📅 განრიგის ნახვა &amp; დაჯავშნა</span>
+<span data-i18n="service_book">განრიგის ნახვა &amp; დაჯავშნა</span>
 </a>
 
 </div>
@@ -171,7 +176,7 @@
 </li>
 <li class="card-meta-item">
 <svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
-<span data-i18n="service_group_size">დახურული ჯგუფი (6-8 ადამიანი)</span>
+<span data-i18n="service_group_size">სასურველია 5–8 მონაწილე; შეიძლება ნაკლებითაც (მაქს. 8)</span>
 </li>
 <li class="card-meta-item">
 <svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
@@ -180,11 +185,11 @@
 </ul>
 <div class="card-pricing">
 <span class="price-amount" id="priceGroup">60 ₾</span>
-<span class="price-duration" data-i18n="price_session">/ სესია</span>
+<span class="price-duration" data-i18n="service_group_price_note">60 ლარი თითო მონაწილეზე</span>
 </div>
 <div class="modality-card-actions">
 <a class="btn-pill btn-amber" href="booking.html?modality=group">
-<span data-i18n="service_register">📅 ჯგუფში რეგისტრაცია</span>
+<span data-i18n="service_register">ჯგუფში რეგისტრაცია</span>
 </a>
 
 </div>
@@ -205,7 +210,7 @@
 <div class="footer-brand">
 <a class="brand-logo" href="index.html" style="color: #FFFFFF;">
 <span class="brand-icon"></span>
-<span>Gesthaltholik</span>
+<span>Gestaltholic</span>
 </a>
 <p data-cms="footer_about">
             გეშტალტთერაპიის პროფესიული პრაქტიკა. ჰოლისტური მიდგომა ემოციური ჯანმრთელობის, თვითშემეცნებისა და ჯანსაღი ურთიერთობებისთვის.
@@ -257,19 +262,19 @@
 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
 <polyline points="22,6 12,13 2,6"></polyline>
 </svg>
-<a class="email-link" href="mailto:contact@gesthaltholik.ge" style="color: #FFFFFF;">
-              contact@gesthaltholik.ge
+<a class="email-link" href="mailto:gestaltholic@gmail.com" style="color: #FFFFFF;">
+              gestaltholic@gmail.com
             </a>
 </div>
 </div>
 </div>
 <nav class="gh-policy-links gh-footer-policies"><a href="policies.html#privacy"><span data-gh-text="Privacy Policy">კონფიდენციალურობის პოლიტიკა</span></a><a href="policies.html#terms"><span data-gh-text="Terms and Conditions">წესები და პირობები</span></a><a href="policies.html#cancellation"><span data-gh-text="Booking and Cancellation Policy">დაჯავშნისა და გაუქმების წესები</span></a></nav><div class="footer-bottom">
-<div class="footer-copyright-trigger" style="cursor: default;" title="© Gestaltholic">© 2026 Gesthaltholik. ყველა უფლება დაცულია.</div>
+<div class="footer-copyright-trigger" style="cursor: default;" title="© Gestaltholic">© 2026 Gestaltholic. ყველა უფლება დაცულია.</div>
 <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
 <span>EAGT ეთიკის სტანდარტები.</span>
 <!-- Developer Settings Button (Hidden from regular visitors, visible only in admin mode) -->
 <button class="admin-trigger-btn" data-open-developer="" title="Developer Settings" type="button">
-            ⚙️ Developer / მართვა
+            Developer / მართვა
           </button>
 </div>
 </div>
@@ -302,7 +307,7 @@
 <form id="adminCMSForm">
 <!-- Group 1: Hero Section -->
 <div class="admin-cms-group">
-<div class="admin-cms-group-title"><span data-gh-text="🌟 Home page">🌟 მთავარი გვერდი (Hero სექცია)</span></div>
+<div class="admin-cms-group-title"><span data-gh-text="Home page">მთავარი გვერდი (Hero სექცია)</span></div>
 <div class="admin-cms-field">
 <label class="admin-cms-label"><span data-gh-text="Badge">ზედა მოკლე წარწერა (Badge)</span></label>
 <input class="form-input" data-cms-input="hero_badge" type="text"/>
@@ -323,7 +328,7 @@
 </div>
 <!-- Group 2: Steps Section -->
 <div class="admin-cms-group">
-<div class="admin-cms-group-title"><span data-gh-text="🌿 Three simple steps">🌿 3 მარტივი ნაბიჯი (როგორ დავიწყოთ)</span></div>
+<div class="admin-cms-group-title"><span data-gh-text="Three simple steps">3 მარტივი ნაბიჯი (როგორ დავიწყოთ)</span></div>
 <div class="admin-cms-field">
 <label class="admin-cms-label"><span data-gh-text="Section heading">სექციის სათაური</span></label>
 <input class="form-input" data-cms-input="steps_title" type="text"/>
@@ -365,7 +370,7 @@
 </div>
 <!-- Group 3: Services Section -->
 <div class="admin-cms-group">
-<div class="admin-cms-group-title"><span data-gh-text="🛋️ Therapy and services">🛋️ თერაპიის ფორმატები &amp; სერვისები</span></div>
+<div class="admin-cms-group-title"><span data-gh-text="Therapy and services">თერაპიის ფორმატები &amp; სერვისები</span></div>
 <div style="border-bottom: 1px dashed var(--color-border); padding-bottom: 10px; margin-bottom: 10px;">
 <strong style="font-size: 0.85rem; color: var(--color-sage-active);"><span data-gh-text="1. Individual therapy:">1. ინდივიდუალური თერაპია:</span></strong>
 <div class="admin-cms-field" style="margin-top: 6px;">
@@ -416,7 +421,7 @@
 
 <!-- Group 5: Footer About -->
 <div class="admin-cms-group">
-<div class="admin-cms-group-title"><span data-gh-text="ℹ️ Footer description">ℹ️ Footer-ის მოკლე აღწერა</span></div>
+<div class="admin-cms-group-title"><span data-gh-text="ℹFooter description">ℹFooter-ის მოკლე აღწერა</span></div>
 <div class="admin-cms-field">
 <label class="admin-cms-label"><span data-gh-text="Short footer description">საიტის მოკლე აღწერა Footer-ში</span></label>
 <textarea class="admin-cms-textarea" data-cms-input="footer_about" rows="2"></textarea>
@@ -424,10 +429,10 @@
 </div>
 <div class="admin-cms-actions">
 <div style="display: flex; gap: 8px;">
-<button class="btn-pill btn-sage" style="padding: 10px 22px; font-size: 0.92rem;" type="submit"><span data-gh-text="💾 Save texts">💾 ტექსტების შენახვა</span></button>
-<button class="btn-pill btn-outline" id="adminResetCMSBtn" style="padding: 10px 16px; font-size: 0.85rem;" type="button"><span data-gh-text="🔄 Restore defaults">🔄 საწყისზე დაბრუნება</span></button>
+<button class="btn-pill btn-sage" style="padding: 10px 22px; font-size: 0.92rem;" type="submit"><span data-gh-text="Save texts">ტექსტების შენახვა</span></button>
+<button class="btn-pill btn-outline" id="adminResetCMSBtn" style="padding: 10px 16px; font-size: 0.85rem;" type="button"><span data-gh-text="Restore defaults">საწყისზე დაბრუნება</span></button>
 </div>
-<button id="adminExportCMSBtn" style="font-size: 0.82rem; color: var(--color-sage-active); text-decoration: underline; background: none; border: none; cursor: pointer;" type="button"><span data-gh-text="📥 Export texts (JSON)">📥 ტექსტების ექსპორტი (JSON)</span></button>
+<button id="adminExportCMSBtn" style="font-size: 0.82rem; color: var(--color-sage-active); text-decoration: underline; background: none; border: none; cursor: pointer;" type="button"><span data-gh-text="Export texts (JSON)">ტექსტების ექსპორტი (JSON)</span></button>
 </div>
 </form>
 </div>
@@ -459,7 +464,7 @@
 <label for="adminNewsDesc" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="Short text">მოკლე ტექსტი</span></label>
 <textarea class="form-input" id="adminNewsDesc" placeholder="სიახლის მოკლე აღწერა..." required="" rows="3"></textarea>
 </div>
-<div class="gh-news-upload"><label for="adminNewsImage"><span data-gh-text="Photo (optional)">ფოტო (არასავალდებულო)</span></label><input accept="image/jpeg,image/png,image/webp" class="form-input" id="adminNewsImage" type="file"/><small><span data-gh-text="Choose a JPG, PNG or WebP image. Large images are resized automatically.">აირჩიეთ JPG, PNG ან WebP ფორმატის ფოტო. დიდი ფოტოები ავტომატურად დაპატარავდება.</span></small><img alt="" hidden="" id="adminNewsPreview"/><button hidden="" id="adminNewsRemoveImage" type="button"><span data-gh-text="Remove photo">ფოტოს წაშლა</span></button></div><button class="btn-pill btn-sage" style="padding: 9px 20px; font-size: 0.9rem;" type="submit"><span data-gh-text="+ Publish news">+ სიახლის გამოქვეყნება</span></button>
+<div class="gh-news-upload"><label for="adminNewsImage"><span data-gh-text="Photo (optional)">ფოტო (არასავალდებულო)</span></label><input accept="image/jpeg,image/png,image/webp" class="form-input" id="adminNewsImage" type="file"/><small><span data-gh-text="Choose a JPG, PNG or WebP image. Large images are resized automatically.">აირჩიეთ JPG, PNG ან WebP ფორმატის ფოტო. დიდი ფოტოები ავტომატურად დაპატარავდება.</span></small><img alt="" hidden="" id="adminNewsPreview" decoding="async"/><button hidden="" id="adminNewsRemoveImage" type="button"><span data-gh-text="Remove photo">ფოტოს წაშლა</span></button></div><button class="btn-pill btn-sage" style="padding: 9px 20px; font-size: 0.9rem;" type="submit"><span data-gh-text="+ Publish news">+ სიახლის გამოქვეყნება</span></button>
 </form>
 <div style="font-weight: 700; font-size: 0.92rem; margin-bottom: 8px;"><span data-gh-text="Published news:">გამოქვეყნებული სიახლეები:</span></div>
 <div id="adminNewsList" style="max-height: 240px; overflow-y: auto;"></div>
@@ -471,11 +476,11 @@
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
 <div>
 <label for="adminPriceIndividual" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;"><span data-gh-text="Individual therapy (session)">ინდივიდუალური თერაპია (სესია)</span></label>
-<input class="form-input" id="adminPriceIndividual" placeholder="120" required="" type="number"/>
+<input class="form-input" id="adminPriceIndividual" placeholder="75" required="" type="number"/>
 </div>
 <div>
 <label for="adminPriceCouples" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;"><span data-gh-text="Couples therapy (session)">წყვილთა თერაპია (სესია)</span></label>
-<input class="form-input" id="adminPriceCouples" placeholder="180" required="" type="number"/>
+<input class="form-input" id="adminPriceCouples" placeholder="130" required="" type="number"/>
 </div>
 <div>
 <label for="adminPriceGroup" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;"><span data-gh-text="Group therapy (session)">ჯგუფური თერაპია (სესია)</span></label>
@@ -486,7 +491,7 @@
 <input class="form-input" id="adminPriceCurrency" placeholder="₾" required="" type="text"/>
 </div>
 </div>
-<button class="btn-pill btn-sage" style="padding: 10px 22px; font-size: 0.92rem;" type="submit"><span data-gh-text="💾 Save prices">💾 ფასების შენახვა</span></button>
+<button class="btn-pill btn-sage" style="padding: 10px 22px; font-size: 0.92rem;" type="submit"><span data-gh-text="Save prices">ფასების შენახვა</span></button>
 </form>
 </div>
 <!-- VIEW: CONTACTS & PIN -->
@@ -521,7 +526,7 @@
 </div>
 <div>
 <label for="adminEmail" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="Email">ელფოსტა</span></label>
-<input class="form-input" id="adminEmail" placeholder="contact@gesthaltholik.ge" type="email"/>
+<input class="form-input" id="adminEmail" placeholder="gestaltholic@gmail.com" type="email"/>
 </div>
 </div>
 <div style="margin-bottom: 14px;">
@@ -529,30 +534,11 @@
 <input class="form-input" id="adminPin" placeholder="1234" style="max-width: 200px;" type="text"/>
 </div>
 <div style="margin-bottom: 14px;">
-<label for="adminCloudSyncUrl" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="☁️ Cloud sync (optional Firebase/Supabase REST URL)">☁️ Cloud სინქრონიზაცია (Firebase/Supabase REST URL - სურვილისამებრ)</span></label>
+<label for="adminCloudSyncUrl" style="display: block; font-size: 0.8rem; font-weight: 600;"><span data-gh-text="Cloud sync (optional Firebase/Supabase REST URL)">Cloud სინქრონიზაცია (Firebase/Supabase REST URL - სურვილისამებრ)</span></label>
 <input class="form-input" id="adminCloudSyncUrl" placeholder="https://your-project.firebaseio.com/gestaltholic.json" type="text"/>
 <div style="font-size: 0.74rem; color: var(--color-text-muted); margin-top: 2px;"><span data-gh-text="When configured, edited texts and prices are sent to the cloud.">მითითების შემთხვევაში, ნატას მიერ შეცვლილი ტექსტები და ფასები ავტომატურად გაიგზავნება ღრუბელში და აისახება ყველა მომხმარებელთან.</span></div>
 </div>
-<div style="margin-bottom: 6px; padding: 14px 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-md);">
-<div style="font-weight: 700; font-size: 0.88rem; color: #166534; margin-bottom: 10px;"><span data-gh-text="✉️ EmailJS — booking emails">✉️ EmailJS — ავტომატური მეილი ჯავშნისას</span></div>
-<div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
-<div>
-<label for="adminEmailjsPublicKey" style="display: block; font-size: 0.8rem; font-weight: 600; color: #166534;">Public Key (Account › API Keys)</label>
-<input class="form-input" id="adminEmailjsPublicKey" placeholder="xxxxxxxxxxxxxxxxx" type="text"/>
-</div>
-<div>
-<label for="adminEmailjsServiceId" style="display: block; font-size: 0.8rem; font-weight: 600; color: #166534;">Service ID (Email Services)</label>
-<input class="form-input" id="adminEmailjsServiceId" placeholder="service_xxxxxxx" type="text"/>
-</div>
-<div>
-<label for="adminEmailjsTemplateId" style="display: block; font-size: 0.8rem; font-weight: 600; color: #166534;">Template ID (Email Templates)</label>
-<input class="form-input" id="adminEmailjsTemplateId" placeholder="template_xxxxxxx" type="text"/>
-</div>
-</div>
-<div style="font-size: 0.74rem; color: #166534; margin-top: 8px;"><span data-gh-text="After setup, booking emails are sent to Nata.">გაწყობის შემდეგ, კლიენტის ჯავშნისას მეილი ავტომატურად მოვა ნატას inbox-ში.</span><a href="https://www.emailjs.com" style="color: #166534; font-weight: 700;" target="_blank">emailjs.com</a>
-</div>
-</div>
-<button class="btn-pill btn-sage" style="padding: 10px 22px; font-size: 0.92rem;" type="submit"><span data-gh-text="💾 Save settings">💾 მონაცემების შენახვა</span></button>
+<button class="btn-pill btn-sage" style="padding: 10px 22px; font-size: 0.92rem;" type="submit"><span data-gh-text="Save settings">მონაცემების შენახვა</span></button>
 </form>
 </div>
 </div></main>
@@ -560,9 +546,7 @@
 </div>
 <!-- Floating Quick Action Bar for Mobile -->
 <div class="floating-book-bar">
-<a class="btn-pill btn-sage" href="booking.html">
-      📅 დაჯავშნა
-    </a>
+<a class="btn-pill btn-sage" href="booking.html"><span data-i18n="booking_button">დაჯავშნა</span></a>
 </div>
 <script src="i18n.js"></script>
 <script src="booking.js"></script>
