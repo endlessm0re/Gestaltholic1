@@ -1,3 +1,52 @@
+GESTALTHOLIC | PHASE 10 | PRIVATE AVAILABILITY
+
+This update keeps the live Google-only configuration. No database migration,
+new secret, role change, automatic deployment or client booking is included.
+Earlier milestones below describe previous releases.
+
+Local review
+- Run npm run build. The normal mode remains google-only.
+- Run node scripts/preview-schedule.mjs and open the printed loopback URL.
+  Three fictional slots are seeded for tomorrow in Tbilisi. A simulated Access
+  identity and session use an in-memory SQLite database. Restart to clear it.
+  The account and home links loop back to this preview. Never expose this
+  preview through a tunnel, remote host, production route or public asset.
+- Check all three languages, both themes, narrow screens and keyboard use.
+  Add consecutive slots, try an overlap, close and reopen, block a date and
+  reopen it. Counts under dates show open slots, not participant totals.
+  The selected day controls the form. Each slot is 60 minutes. Only future
+  starts within 90 days appear. Session languages remain Georgian and Russian.
+- Closing and blocking preserve reservations. Group rows show occupancy only.
+  This release does not provide client records, fees, exports or deletion tools.
+
+Operator preparation before a separate release
+- Verify Access policies for /admin and every /admin/* path on both hosts,
+  including /admin/api/* and /admin/calendar.js and .css. Use the configured
+  issuer and audience. Require MFA and the named operator. No bypass rules.
+  Confirm the actual policy with the operator. The Worker checks the signed
+  application assertion, audience, issuer, times and allowed email on each
+  request. MFA enforcement belongs to the Access policy.
+- Have the intended operator sign in through the normal Google account page
+  first. Independently verify ownership, Google link and the exact D1 user
+  before any separately authorized role change. A customer account is created
+  on first login. Email matching alone never grants access. Change only the
+  verified operator's role and invalidate its earlier sessions atomically.
+  This package never promotes anyone. Verify production schema 13.
+- A dedicated release can set main to src/schedule-entry.js in wrangler.jsonc
+  and PRODUCTION_ADMIN_ENABLED to the string true. Keep booking, both email
+  switches and notifications false. Keep the public and Google switches on.
+  Build and expect admin-schedule. Inspect the candidate bindings. Merging to
+  main can deploy. Do not enable the legacy booking dashboard.
+- Sign in at /account/ and open /admin/ on the same host. Bookmark /admin/.
+  Verify that personal Google accounts cannot enter and that signed-out
+  visitors cannot fetch the private scripts or schedule. Check both hosts.
+  Sign out via Account. Sign out of Access separately on shared devices.
+- To revoke, disable the account or remove its administrator role, invalidate
+  sessions and remove the Access grant. For rollback restore src/google-entry.js
+  and set PRODUCTION_ADMIN_ENABLED to the string false. Rebuild and deploy
+  google-only. Schedule changes remain in D1. Demote and revoke operator
+  sessions separately if restoring normal customer sign-in for that account.
+
 GESTALTHOLIC | PHASE 9 | GOOGLE SIGN-IN REVIEW
 
 Current state

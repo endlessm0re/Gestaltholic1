@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {googleRequest} from '../src/google-entry.js';
 import {googleDigest,validateGoogleRelease,privateGates,reviewDigest} from '../scripts/public-release.mjs';
 const config=JSON.parse(readFileSync('wrangler.jsonc'));
-const candidate={...config,main:'src/google-entry.js',vars:{...config.vars,PRODUCTION_AUTH_ENABLED:'true'}};
+const candidate={...config,main:'src/google-entry.js',vars:{...config.vars,PRODUCTION_AUTH_ENABLED:'true',PRODUCTION_ADMIN_ENABLED:'false'}};
 const env={...candidate.vars,GOOGLE_CLIENT_ID:'fixture',GOOGLE_CLIENT_SECRET:'fixture',AUTH_RATE_LIMIT_SECRET:'x'.repeat(36),DB:{prepare(){throw Error('offline');}}};
 const get=(path,e=env,host='gestaltholic.com',method='GET')=>googleRequest(new Request('https://'+host+path,{method}),e);
 test('Google release requires a matching checksum and keeps other features off',()=>{

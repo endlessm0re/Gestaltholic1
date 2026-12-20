@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gestaltholic1",
-  "main": "src/google-entry.js",
+  "main": "src/schedule-entry.js",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./public",
@@ -25,7 +25,7 @@
     "PUBLIC_LEGAL_APPROVED": "true",
     "PRODUCTION_PUBLIC_SITE_ENABLED": "true",
     "PRODUCTION_AUTH_ENABLED": "true",
-    "PRODUCTION_ADMIN_ENABLED": "false",
+    "PRODUCTION_ADMIN_ENABLED": "true",
     "PRODUCTION_BOOKING_ENABLED": "false",
     "PRODUCTION_EMAIL_ENABLED": "false",
     "PRODUCTION_EMAIL_AUTH_ENABLED": "false",
