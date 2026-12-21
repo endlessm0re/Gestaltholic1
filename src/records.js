@@ -34,7 +34,7 @@ function page(lang){
   <div class="bar" id="pager" hidden><button id="older">${label('prev')}</button><span id="number"></span><button id="more">${label('next')}</button></div>
   </section></main>`+shell.slice(shell.indexOf('<div hidden id="labels">')).replace('</main>','');
 }
-const api=new Map([['list','GET'],['cancel','POST'],['reschedule','POST'],['no-show','POST']]);
+const api=new Map([['list','GET'],['cancel','POST'],['reschedule','POST'],['no-show','POST'],['resolve','POST']]);
 export async function records(r,e,keys,lang,mail=false){
  const u=new URL(r.url),p=u.pathname;
  const action=p.startsWith('/admin/api/records/')?p.slice('/admin/api/records/'.length):null;

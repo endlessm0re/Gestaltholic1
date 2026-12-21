@@ -73,6 +73,11 @@ test('Translated page and client render rows, hide email by default and clear on
    append(...items){this.children.push(...items);}
    replaceChildren(){this.children=[];}
    setAttribute(){}
+   after(n){this.next=n;n.isConnected=true;}
+   remove(){this.isConnected=false;}
+   focus(){}
+   click(){this.onclick();}
+   scrollIntoView(){}
    classList={toggle(){}};
   }
   const ids=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new El()]));
@@ -88,6 +93,13 @@ test('Translated page and client render rows, hide email by default and clear on
    assert.match(label,/^\d{1,2} [ა-ჰ]+ \d{4}, 10:00$/);
   }
   assert.equal(ids.rows.children[0].children[0].children.at(-1).hidden,true);
+  const panel=ids.rows.children[0].children[1].children.at(-1);
+  const trigger=panel.children[2];
+  trigger.click();
+  assert.equal(trigger.next.className,'decision');
+  assert.equal(trigger.next.children.at(-1).textContent,({ka:'დადასტურება',en:'Confirm',ru:'Подтвердить'})[lang]);
+  trigger.next.onkeydown({key:'Escape',preventDefault(){}});
+  assert.equal(trigger.next.isConnected,false);
   events.pagehide();assert.equal(ids.rows.children.length,0);
  }
 });
@@ -100,4 +112,30 @@ test('History paginates without losing tied timestamps and never lists customer 
  assert.equal(new Set([...first.rows,...last.rows].map(a=>a.id)).size,27);
  assert.equal(first.stats.find(a=>a.state==='cancelled').n,26);
  assert.doesNotMatch(JSON.stringify(first.stats),/@/);
+});
+test('Settlement requires Access, role, confirmation, current slot and current state',async()=>{
+ const {send,alice,sql}=await recordsFixture();
+ const a=(await list(send)).rows[0];
+ const data={confirm:true,outcome:'force_client',expected_state:'booked'};
+ const resolve=(extra={},row=a)=>change(send,'resolve',row,{...data,...extra});
+ assert.equal((await change(alice,'resolve',a,data)).status,403);
+ assert.equal((await send(api+'resolve',{...data,appointment_id:a.id},{headers:{'X-Current-Slot':a.slot_id,'Cf-Access-Jwt-Assertion':''}})).status,403);
+ assert.equal((await resolve({confirm:false})).status,400);
+ assert.equal((await resolve({}, {...a,slot_id:'past'})).status,409);
+ assert.equal((await resolve({expected_state:'missed'})).status,409);
+ assert.equal((await resolve()).status,200);
+ assert.equal((await resolve()).status,409);
+ assert.equal((await resolve({outcome:'transfer_done',expected_state:'force_client'})).status,200);
+ assert.deepEqual(sql.prepare('SELECT resolution FROM appointment_resolution_events WHERE appointment_id=? ORDER BY id').all(a.id).map(x=>x.resolution),['force_client','transfer_done']);
+});
+test('Customer cancellation allows one prepayment decision and one credit redemption',async()=>{
+ const {send,alice}=await recordsFixture();
+ const a=(await list(send)).rows[0];
+ const {pageHeaders}=await import('../scripts/appointment-fixture.mjs');
+ assert.equal((await alice('/api/booking/cancel',{appointment_id:a.id},{headers:pageHeaders('alice')})).status,200);
+ const settle=(outcome,expected_state='prepayment_review')=>change(send,'resolve',a,{outcome,confirm:true,expected_state});
+ assert.equal((await settle('credit_issued')).status,200);
+ assert.equal((await settle('refunded')).status,409);
+ assert.equal((await settle('credit_used','credit_issued')).status,200);
+ assert.equal((await settle('credit_used','credit_issued')).status,409);
 });

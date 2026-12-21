@@ -177,7 +177,7 @@ export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false,mana
   }
   // Administrative settlement records describe external actions. No funds move here.
   if(p==='/api/booking/admin/resolve'){
-   if(!exact(b,['appointment_id','outcome','confirm'])||!validId(b.appointment_id)||b.confirm!==true||
+   if(!exact(b,['appointment_id','outcome','confirm',...(guarded?['expected_state']:[])])||!validId(b.appointment_id)||b.confirm!==true||
       typeof b.outcome!=='string')return fail('invalid_booking');
    const transitions={
     refunded:['prepayment_review'],credit_issued:['prepayment_review'],no_prepayment:['prepayment_review'],
@@ -186,6 +186,12 @@ export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false,mana
    const force=['force_client','force_practice'].includes(b.outcome);
    if(!force&&!Object.hasOwn(transitions,b.outcome))return fail('invalid_booking');
    const from=force?[]:transitions[b.outcome];
+   if(guarded&&typeof b.expected_state!=='string')return fail('invalid_booking');
+   const compare=guarded?` AND COALESCE(resolution,CASE WHEN status='cancelled' THEN 'cancelled'
+    WHEN no_show_at IS NOT NULL THEN 'missed'
+    WHEN (SELECT ends_at FROM appointment_slots WHERE id=appointments.slot_id)<=? THEN 'ended'
+    ELSE 'booked' END)=?`:'';
+
    // Allow a verified disruption to supersede a fee even if reported after the start.
    const condition=force ? `resolution IS NULL AND
     (status='booked' OR (status='cancelled' AND fee_payable_reason='late_cancellation'))` :
@@ -193,7 +199,7 @@ export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false,mana
    const row=await query(e,`UPDATE appointments SET
     ${force?"status='cancelled',updated_at=?,fee_payable_gel=NULL,fee_payable_reason=NULL,no_show_at=NULL,":''}
     resolution=?,resolution_by=?,resolution_at=?
-    WHERE id=? AND ${condition} RETURNING id`,...(force?[t]:[]),b.outcome,user.id,t,b.appointment_id,...from).first();
+    WHERE id=?${guard}${compare} AND ${condition} RETURNING id`,...(force?[t]:[]),b.outcome,user.id,t,b.appointment_id,...expected,...(guarded?[t,b.expected_state]:[]),...from).first();
    if(row&&force&&local)await processDueNotifications(e,t);
    return row?response({ok:true,resolution:b.outcome}):fail('conflict',409);
   }

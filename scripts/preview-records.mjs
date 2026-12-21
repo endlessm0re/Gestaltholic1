@@ -2,7 +2,10 @@
 import {createServer} from 'node:http';
 import {recordsFixture} from './records-fixture.mjs';
 import {isPublicAssetPath} from '../src/public-site.js';
-const {send}=await recordsFixture();
+import {pageHeaders} from './appointment-fixture.mjs';
+const {send,alice,slots,sql}=await recordsFixture();
+const sample=sql.prepare("SELECT id FROM appointments WHERE user_id='alice' AND slot_id=?").get(slots[3].id);
+if(!(await alice('/api/booking/cancel',{appointment_id:sample.id},{headers:pageHeaders('alice')})).ok)throw Error('Cannot prepare cancellation');
 const origin='http://127.0.0.1:8792';
 createServer(async(req,res)=>{
   const deny=status=>res.writeHead(status).end();

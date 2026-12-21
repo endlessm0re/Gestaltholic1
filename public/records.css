@@ -7,8 +7,31 @@
 .row>div{min-width:0;overflow-wrap:anywhere}
 .row button{margin-top:.5rem}
 .row button.warn{background:var(--apricot);color:var(--clay)}
-.row .commands{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;max-width:100%}
-.commands select{width:auto;min-width:0;max-width:100%}
+
 #pager{border-top:1px solid var(--border);padding-top:1rem}
-@media(max-width:820px){#filters{grid-template-columns:1fr 1fr}.commands select{width:100%}}
+#rows .row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:1rem 2rem;align-items:start;padding:1.5rem 0}
+#rows .commands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:.65rem}
+#rows .commands>*{min-width:0}
+#rows .commands button,#rows .commands select{margin:0;width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#rows .commands>button:first-child{grid-column:1/-1}
+#rows details,#rows .decision{grid-column:1/-1;border:1px solid var(--border);border-radius:14px}
+#rows summary{padding:.8rem 1rem;color:var(--sage);font-weight:600;cursor:pointer}
+#rows details[open]{padding:0 1rem 1rem}
+#rows details[open] summary{margin:0 -1rem}
+#rows .commands details>button{display:block;margin-top:12px}
+#rows .decision{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;background:var(--wash);padding:1rem;scroll-margin:1rem}
+#rows details .decision{margin-top:.55rem}
+#rows .decision>*{grid-column:1/-1;min-width:0}
+#rows .decision strong{font-size:1rem;white-space:pre-line}
+#rows .decision p{margin:0 0 .5rem}
+#rows .decision button{grid-column:auto}
+@media(max-width:960px){
+ #rows .row{grid-template-columns:minmax(0,1fr)}
+ #filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ #rows .commands{grid-template-columns:minmax(0,1fr)}
+ #rows .decision{grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:410px){#filters{grid-template-columns:1fr}}
+#rows .commands>select{grid-column:1/-1}

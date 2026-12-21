@@ -19,6 +19,18 @@
   makeup:['საჭიროა უფასო სანაცვლო სესია','Free replacement due','Нужен бесплатный сеанс'],
   review:['პრაქტიკის მიერ განხილვა','Practice review','Проверка специалистом'],
   credit:['წინასწარი გადახდა შესამოწმებელია','Review prepayment','Проверить предоплату'],
+  payment:['გადახდა და გამონაკლისები','Payment and exceptions','Оплата и исключения'],
+  manual:['მხოლოდ აღრიცხვა. თანხა არ გადაირიცხება. მოქმედება შეუქცევადია.','Record only. No money moves. This cannot be undone.','Только учёт. Деньги не переводятся. Действие необратимо.'],
+  disruption:['დადასტურებული ფორსმაჟორი. ჯავშანი გაუქმდება, ჯარიმა მოიხსნება და ავანსი გადავა ახალ სესიაზე.','Verified disruption. Cancel this reservation, clear any fee and carry prepayment forward. Arrange a new time manually.','Подтверждённый форс-мажор. Запись отменяется, плата снимается, аванс переносится. Согласуйте новое время вручную.'],
+  refunded:['თანხა სრულად დაბრუნდა','Full refund completed','Полный возврат выполнен'],
+  no_prepayment:['ავანსი არ გადახდილა','No prepayment','Предоплаты не было'],
+  credit_issued:['ავანსი ჩაითვალა შემდეგი სესიისთვის','Credit issued for next session','Аванс зачтён в счёт следующей встречи'],
+  credit_used:['კრედიტი გამოყენებულია','Credit used','Аванс использован'],
+  force_client:['ფორსმაჟორი · კლიენტი','Force majeure · client','Форс-мажор · клиент'],
+  force_practice:['ფორსმაჟორი · თერაპევტი','Force majeure · therapist','Форс-мажор · специалист'],
+  makeup_done:['უფასო სესია ჩატარდა','Free replacement completed','Бесплатная встреча проведена'],
+  transfer_done:['გადატანილი სესია ჩატარდა','Carried-over session completed','Перенесённая встреча проведена'],
+  back:['უკან','Go back','Назад'],apply:['დადასტურება','Confirm','Подтвердить'],
   reveal:['ელფოსტის ჩვენება','Show email','Показать email'],hide:['დამალვა','Hide','Скрыть']
  };
  if(document.querySelector?.('main[data-mail]'))words.zone=['თბილისის დრო · ელფოსტა თანხმობით','Tbilisi time · Email by opt-in','Время Тбилиси · Почта по согласию'];
@@ -36,9 +48,10 @@
  }
  let page=0,revision=0,busy=false;
  const status=(msg,error=false)=>{$('status').textContent=msg;$('status').classList.toggle('error',error);};
- const wipe=()=>{$('summary').replaceChildren();$('rows').replaceChildren();$('pager').hidden=true;};
+ let dismiss=()=>{};
+ const wipe=()=>{dismiss();$('summary').replaceChildren();$('rows').replaceChildren();$('pager').hidden=true;};
  function button(text,fn){
-  const b=el('button',text);b.type='button';b.onclick=fn;return b;
+  const b=el('button',text);b.type='button';b.onclick=()=>fn(b);return b;
  }
  function render({stats,rows,slots,today,now}){
   if(!$('anchor').value)$('anchor').value=today;
@@ -58,11 +71,32 @@
    const show=button(t.reveal,()=>{email.hidden=!email.hidden;show.textContent=email.hidden?t.reveal:t.hide;});
    info.append(show,' ',email);
    if(a.fee_payable_gel)info.append(el('p',t.fee+' · '+a.fee_payable_gel+' GEL'));
-   const reason={makeup_due:t.makeup,practice_review:t.review,prepayment_review:t.credit}[a.resolution];
+   const reason={makeup_due:t.makeup,practice_review:t.review,prepayment_review:t.credit}[a.resolution]||t[a.resolution];
    if(reason)info.append(el('p',reason));
-   function change(action,description,extra={}){
-    if(busy||!confirm([description,a.email,date(a.starts_at),t.confirm].join('\n')))return;
-    load({action,slot:a.slot_id,data:{appointment_id:a.id,...extra}});
+   function change(trigger,action,description,extra={}){
+    if(busy)return;
+    dismiss();
+    const box=el('section','');
+    box.className='decision';
+    box.setAttribute('role','group');
+    box.setAttribute('aria-label',t.confirm);
+    const close=()=>{box.remove();dismiss=()=>{};};
+    dismiss=close;
+    const back=button(t.back,()=>{close();trigger.focus();});
+    const apply=button(t.apply,()=>{
+     if(busy||!box.isConnected)return;
+     close();
+     load({action,slot:a.slot_id,data:{appointment_id:a.id,...extra}});
+    });
+    apply.className='warn';
+    box.append(el('strong',description),el('bdi',a.email),el('small',date(a.starts_at)),el('p',t.confirm),back,apply);
+    box.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();back.click();}};
+    if(trigger.parentElement===actions){
+     const panel=actions.querySelector('details');
+     actions.insertBefore(box,panel);
+    }else trigger.after(box);
+    back.focus({preventScroll:true});
+    box.scrollIntoView({block:'nearest'});
    }
    if(a.state==='booked'&&a.starts_at>now){
     const choices=slots.filter(s=>s.id!==a.slot_id&&s.modality===a.modality&&s.format===a.format&&s.session_language===a.session_language);
@@ -70,14 +104,31 @@
      const select=el('select','');select.setAttribute('aria-label',t.choose);
      select.append(new Option(t.choose,''));
      for(const s of choices)select.append(new Option(date(s.starts_at),s.id));
-     const move=button(t.move,()=>{if(select.value)change('reschedule',t.move+' → '+select.selectedOptions[0].text,{slot_id:select.value});});
-     move.disabled=true;select.onchange=()=>move.disabled=!select.value;actions.append(select,move);
+     const move=button(t.move,()=>{if(select.value)change(move,'reschedule',t.move+' → '+select.selectedOptions[0].text,{slot_id:select.value});});
+     move.disabled=true;select.onchange=()=>{dismiss();move.disabled=!select.value;};actions.append(select,move);
     }
-    const cancel=button(t.cancel,()=>change('cancel',t.cancel+' · '+(a.starts_at-Date.now()/1000<86400?t.makeup:t.review)));
+    const cancel=button(t.cancel,trigger=>change(trigger,'cancel',t.cancel+' · '+(a.starts_at-Date.now()/1000<86400?t.makeup:t.review)));
     cancel.className='warn';actions.append(cancel);
    }else if(a.state==='ended'){
     const fee=a.capacity>1?60:a.modality==='couples'?130:75;
-    actions.append(button(t.missed,()=>change('no-show',t.missed+' · '+t.fee+' '+fee+' GEL')));
+    actions.append(button(t.missed,trigger=>change(trigger,'no-show',t.missed+' · '+t.fee+' '+fee+' GEL')));
+   }
+   const options={
+    prepayment_review:['refunded','credit_issued','no_prepayment'],
+    credit_issued:['credit_used'],makeup_due:['makeup_done'],
+    force_client:['transfer_done'],force_practice:['transfer_done']
+   }[a.resolution]||(!a.resolution&&(a.state!=='cancelled'||a.fee_payable_reason==='late_cancellation')
+    ?['force_client','force_practice']:[]);
+   if(options.length){
+    const panel=el('details','');
+    panel.ontoggle=()=>{if(!panel.open&&panel.querySelector('.decision'))dismiss();};
+    panel.append(el('summary',t.payment),el('small',t.manual));
+    for(const outcome of options){
+     const warning=outcome.startsWith('force_')?t.disruption+'\n':'';
+     panel.append(button(t[outcome],trigger=>change(trigger,'resolve',t[outcome]+'\n'+warning+t.manual,
+      {outcome,confirm:true,expected_state:a.resolution||a.state})));
+    }
+    actions.append(panel);
    }
    row.append(info,actions);$('rows').append(row);
   }
