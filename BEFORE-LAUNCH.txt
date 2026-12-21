@@ -1,3 +1,41 @@
+GESTALTHOLIC | PHASE 11 | CUSTOMER APPOINTMENTS | LOCAL REVIEW ONLY
+
+The merged base is 2b27b1b. The active configuration remains admin-schedule.
+No new bindings, credentials, migrations, remote writes or production switches.
+Older sections describe historical releases and draft procedures.
+
+Run npm run build and node scripts/preview-appointments.mjs with Node 24.
+Open http://127.0.0.1:8791/booking?lang=en (also ka and ru). Keep it on loopback.
+The signed-in customer is fictional. Account returns to booking. No real OAuth,
+Access, D1, payments, email or cron runs. Ctrl+C discards every temporary row.
+The administrator preview on port 8790 has a separate in-memory database.
+Use automated fixtures for the full reservation lifecycle. Do not enter any
+real information. Review mobile widths, focus, both themes and all languages.
+
+The candidate reuses the production validators, Google login, Access-protected
+schedule, customer template, D1 constraints and the server-selected archive.
+Only customer reads and booking, cancellation and rescheduling are routed.
+The list inherits a 90-day availability horizon, up to 1000 open slots and the
+most recent 200 appointments by scheduled start. Plan paging before higher volume.
+Account and policy revision headers bind changes to the displayed session and
+language. They never authorize a request. The session and server rules do that.
+
+Do not deploy this entry point. Both the release validator and default fetch
+reject draft documents. privacy-draft-v4 and booking-terms-draft-v5 include
+prelaunch text. Before publication finalize all three translations, retaining
+the archived versions and matching hashes. Review actual payment procedures,
+privacy handling and the appointment management workflow with the practice.
+Recheck archive integrity, release checksums and tests after content changes.
+Update the draft-lock regression test alongside final documents. Rehearse the
+candidate on isolated data including real browser and access-control checks.
+The practice owner should perform adult-only acceptance testing. No automated
+email or reminders are included. Keep booking off until the operator can manage
+real appointments. A future release must review code and configuration together.
+
+For now keep wrangler.jsonc unchanged and stay on the development branch.
+Merging to main may automatically deploy. A later rollback of Worker code will
+not undo appointments. Preserve D1 and arrange support for existing bookings.
+
 GESTALTHOLIC | PHASE 10 | PRIVATE AVAILABILITY
 
 This update keeps the live Google-only configuration. No database migration,

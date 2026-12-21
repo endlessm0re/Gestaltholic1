@@ -2,3 +2,10 @@
 #notificationPreferences label:not(.check) {max-width:24rem}
 #notificationPreferences select {margin:.5rem 0 1rem}
 #productionTerms a {display:inline-block;padding-block:.45rem}
+#slots,#appointments {display:grid;gap:.8rem}
+.session-info {display:grid;gap:.3rem;overflow-wrap:anywhere}
+#appointments h3 {margin:1.4rem 0 .2rem}
+#status:not(:empty) {padding:.85rem;border:1px solid currentColor;border-radius:16px}
+#identity,.booking-policy {overflow-wrap:anywhere}
+#appointments select {min-width:0;max-width:100%}
+@media(max-width:600px){.entry .actions,.entry .session-info{width:100%;min-width:0}.entry .actions{flex-wrap:wrap}}

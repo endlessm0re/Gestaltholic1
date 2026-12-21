@@ -1,3 +1,4 @@
+import {finalDocuments} from '../src/appointments-entry.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isPublicAssetPath } from '../src/public-site.js';
@@ -81,8 +82,17 @@ export function validateScheduleRelease(config,review,manifest){
 export function checkProduction() {
   const read = name => JSON.parse(readFileSync(new URL('../'+name, import.meta.url),'utf8'));
   const config=read('wrangler.jsonc'), review=read('public-review.json');
+  if(config.main==='src/appointments-entry.js')return validateAppointmentRelease(config,review,read('google-review.json'));
   if(config.main==='src/schedule-entry.js')return validateScheduleRelease(config,review,read('google-review.json'));
   return config.main==='src/google-entry.js'
     ? validateGoogleRelease(config,review,read('google-review.json'))
     : validateRelease(config,review);
+}
+
+export function validateAppointmentRelease(config,review,manifest){
+  if(config.main!=='src/appointments-entry.js'||config.vars?.PRODUCTION_BOOKING_ENABLED!=='true')
+    throw Error('Expected explicit customer booking configuration');
+  validateScheduleRelease({...config,main:'src/schedule-entry.js',vars:{...config.vars,PRODUCTION_BOOKING_ENABLED:'false'}},review,manifest);
+  if(!finalDocuments())throw Error('Booking documents are drafts. Keep admin-schedule.');
+  return 'customer-booking';
 }

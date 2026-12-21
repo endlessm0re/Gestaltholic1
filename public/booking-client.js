@@ -15,7 +15,13 @@ const labels={
  account:['ანგარიში','Account','Аккаунт'],
  booking:['დაჯავშნა','Book an appointment','Записаться на приём'],
  preview:['ონლაინ დაჯავშნა','ONLINE BOOKING','ОНЛАЙН-ЗАПИСЬ'],
- warning:['ჯავშნისთვის ვინახავთ მხოლოდ ანგარიშის ელფოსტასა და შეხვედრის დროს. არ შეიყვანოთ ჯანმრთელობის ან თერაპიის შესახებ ინფორმაცია.','We store only your account email and appointment time for booking. Do not enter medical or therapy information.','Для записи сохраняются только email аккаунта и время встречи. Не вводите медицинскую информацию или сведения о терапии.'],
+ warning:['დადასტურებული შეხვედრები იხილეთ ქვემოთ. ელფოსტით შეტყობინებები გამორთულია.','Confirmed appointments appear below. Email notifications are off.','Подтверждённые записи появятся ниже. Уведомления по почте отключены.'],
+ documentsChanged:['პირობები შეიცვალა. გადატვირთეთ გვერდი.','Documents changed. Reload and review them again.','Условия изменились. Обновите страницу и прочитайте их снова.'],
+ confirmed:['ჯავშანი დადასტურებულია.','Appointment confirmed.','Запись подтверждена.'],
+ unknownResult:['განაახლეთ სია ხელახლა ცდამდე.','Refresh your appointments before trying again.','Обновите список записей перед повторной попыткой.'],
+ upcoming:['მომავალი შეხვედრები','Upcoming','Предстоящие'],
+ history:['ისტორია','History and cancellations','История и отмены'],
+ minutes:['წთ','min','мин'],
  refresh:['განახლება','Refresh','Обновить'],
  available:['თავისუფალი დროები','Available appointments','Свободное время'],
  timezone:['თბილისის დრო (UTC+4)','Tbilisi time (UTC+4)','Время Тбилиси (UTC+4)'],
@@ -79,9 +85,8 @@ const labels={
  group:['ჯგუფური','Group','Групповая']
 };
 const $=id=>document.getElementById(id);
-let lang=localStorage.getItem('gestaltholik_lang')||localStorage.getItem('gest_auth_lang')||'ka';
-if(!['ka','en','ru'].includes(lang))lang='ka';
-let user=null,slots=[],appointments=[],preferences={email_enabled:0,reminders_enabled:0,language:'en'},environment='production',busy=false,message='',isError=false;
+const lang=document.documentElement.lang;
+let user=null,slots=[],appointments=[],busy=false,message='',isError=false;
 const t=key=>labels[key]?.[['ka','en','ru'].indexOf(lang)]||labels.unavailable[['ka','en','ru'].indexOf(lang)];
 const locale=()=>({ka:'ka-GE',en:'en-GB',ru:'ru-RU'})[lang];
 const dateKey=stamp=>new Date((stamp+14400)*1000).toISOString().slice(0,10);
@@ -93,13 +98,14 @@ function sessionHeading(row) {
  const info=make('div',undefined,'session-info');
  const time=make('time',dateText(row.starts_at));
  time.dateTime=new Date(row.starts_at*1000).toISOString();
- info.append(time,make('span',sessionMeta(row)));
+ const price={individual:75,couples:130,group:60}[row.modality];
+ info.append(time,make('span',sessionMeta(row)),make('strong',price+' GEL · '+Math.round((row.ends_at-row.starts_at)/60)+' '+t('minutes')));
  return info;
 }
 async function api(path,data){
- const response=await fetch(path,{cache:'no-store',credentials:'same-origin',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
+ const response=await fetch(path,{cache:'no-store',credentials:'same-origin',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Booking-Account':user.id,'X-Booking-Documents':document.documentElement.dataset.docs},body:JSON.stringify(data)})});
  const result=await response.json().catch(()=>({}));
- if(!response.ok){const error=Error(result.error||'unavailable');error.status=response.status;throw error;}
+ if(!response.ok){const error=Error(result?.error||'unavailable');error.status=response.status;throw error;}
  return result;
 }
 function setNotice(key,error=false){message=key;isError=error;$('status').textContent=key?t(key):'';$('status').dataset.error=String(error);}
@@ -112,28 +118,24 @@ function render(){
  document.querySelectorAll('[data-lang]').forEach(element=>element.setAttribute('aria-pressed',String(element.dataset.lang===lang)));
  $('refresh').disabled=busy;
  $('identity').textContent=user?.email||t('signin');
- $('bookingNav').hidden=true;$('adminNav').hidden=true;
- // The production template replaces the local language note with policy links.
- const localNote=document.querySelector('[data-t="notificationLanguage"]');
- if(localNote)localNote.hidden=true;
+ $('bookingNav').hidden=true;
+ document.querySelector('[data-t="account"]').href='/account/?lang='+lang;
+ document.querySelector('.brand').href='/?lang='+lang;
  $('productionTerms').hidden=false;
- for(const [key,path] of [['terms','/terms'],['privacy','/privacy']]){
-  const link=$('productionTerms').querySelector(`[data-t="${key}"]`);
-  link.href=`${path}?lang=${lang}${document.documentElement.dataset.theme==="dark"?"&theme=dark":"&theme=light"}`;
+ for(const key of ['terms','privacy']){
+  const link=$('productionTerms').querySelector('[data-t="'+key+'"]');
+  link.href='/'+key+'?lang='+lang;
+  link.target='_blank';link.rel='noopener';
  }
- $('notificationPreferences').hidden=user?.role!=='customer';
- $('emailNotifications').checked=preferences.email_enabled===1;
- $('reminderNotifications').checked=preferences.reminders_enabled===1;
- $('reminderNotifications').disabled=busy||!$('emailNotifications').checked;
- $('emailConsent').checked=preferences.email_enabled===1;
- $('notificationLanguagePreference').value=preferences.language;
- $('saveNotificationPreferences').disabled=busy||user?.role!=='customer';
+ for(const id of ['accept','confirmAdult'])$(id).disabled=busy||user?.role!=='customer';
+ document.querySelectorAll('[data-lang]').forEach(el=>el.disabled=busy);
  setNotice(message,isError);
  const slotList=$('slots'),appointmentList=$('appointments');
  slotList.replaceChildren();appointmentList.replaceChildren();
  const availableForService=new Map();
- for(const slot of slots)if(slot.starts_at>Date.now()/1000){const key=serviceKey(slot);if(!availableForService.has(key))availableForService.set(key,[]);availableForService.get(key).push(slot);}
- const filtered=slots.filter(slot=>
+ const reserved=new Set(appointments.filter(a=>a.status==='booked').map(a=>a.slot_id));
+ for(const slot of slots)if(slot.starts_at>Date.now()/1000&&!reserved.has(slot.id)){const key=serviceKey(slot);if(!availableForService.has(key))availableForService.set(key,[]);availableForService.get(key).push(slot);}
+ const filtered=slots.filter(slot=>slot.starts_at>Date.now()/1000&&
   (!$('filterDate').value||dateKey(slot.starts_at)===$('filterDate').value)&&
   (!$('filterModality').value||slot.modality===$('filterModality').value)&&
   (!$('filterFormat').value||slot.format===$('filterFormat').value)&&
@@ -141,21 +143,30 @@ function render(){
  for(const slot of filtered){
   const entry=make('div',undefined,'entry'),details=make('div'),actions=make('div',undefined,'actions');
   details.append(sessionHeading(slot));
-  const button=actionButton('book',()=>{if(!$('accept').checked)return setNotice('confirmAccept',true);if(!$('confirmAdult').checked)return setNotice('confirmAdultRequired',true);mutate('/api/booking/create',{slot_id:slot.id,accept_terms:true,terms_language:lang,confirm_adult:true});});
-  const alreadyBooked=slot.modality==='group'&&appointments.some(appointment=>appointment.status==='booked'&&appointment.slot_id===slot.id);
+  const button=actionButton('book',()=>{
+   if(!$('accept').checked){$('accept').focus();return setNotice('confirmAccept',true);}
+   if(!$('confirmAdult').checked){$('confirmAdult').focus();return setNotice('confirmAdultRequired',true);}
+   mutate('/api/booking/create',{slot_id:slot.id,accept_terms:true,terms_language:lang,confirm_adult:true});});
+  const alreadyBooked=slot.modality==='group'&&reserved.has(slot.id);
   button.disabled=busy||user?.role!=='customer'||alreadyBooked;
   if(alreadyBooked)details.append(make('p',t('alreadyBooked')));
   actions.append(button);entry.append(details,actions);slotList.append(entry);
  }
  if(!slotList.children.length)empty(slotList);
- for(const appointment of appointments){
+ const now=Date.now()/1000;
+ const upcoming=a=>a.status==='booked'&&a.ends_at>now;
+ const future=appointments.filter(upcoming).sort((a,b)=>a.starts_at-b.starts_at);
+ const history=appointments.filter(a=>!upcoming(a));
+ for(const appointment of [...future,...history]){
+  if(appointment===future[0])appointmentList.append(make('h3',t('upcoming')));
+  if(appointment===history[0])appointmentList.append(make('h3',t('history')));
   const entry=make('div',undefined,'entry'),details=make('div'),actions=make('div',undefined,'actions');
   details.append(sessionHeading(appointment),make('p',t(appointment.status)));
   if(appointment.resolution)details.append(make('p',t(appointment.resolution)));
   if(appointment.fee_payable_gel)details.append(make('p',`${t('feePayable')}: ${appointment.fee_payable_gel} GEL · ${t(appointment.fee_payable_reason==='no_show'?'noShowFee':'lateCancellation')}`));
   if(appointment.status==='booked'&&appointment.starts_at>Date.now()/1000){
-   const late=appointment.starts_at-Date.now()/1000<86400;
-   actions.append(actionButton('cancel',()=>{if(confirm(t(late?'confirmLateCancel':'confirmCancel')))mutate('/api/booking/cancel',{appointment_id:appointment.id});}));
+   const late=()=>appointment.starts_at-Date.now()/1000<86400;
+   actions.append(actionButton('cancel',()=>{if(confirm(t(late()?'confirmLateCancel':'confirmCancel')))mutate('/api/booking/cancel',{appointment_id:appointment.id});}));
    if(appointment.starts_at-Date.now()/1000<86400)details.append(make('p',t('rescheduleDeadline')));
    const candidates=appointment.starts_at-Date.now()/1000>=86400?(availableForService.get(serviceKey(appointment))||[]).filter(slot=>slot.id!==appointment.slot_id):[];
    if(candidates.length){
@@ -170,35 +181,43 @@ function render(){
  }
  if(!appointmentList.children.length)empty(appointmentList);
 }
-function clear(){user=null;slots=[];appointments=[];preferences={email_enabled:0,reminders_enabled:0,language:'en'};}
+function resetConsent(){$('accept').checked=false;$('confirmAdult').checked=false;}
+function clear(){user=null;slots=[];appointments=[];resetConsent();}
 async function load(){
  const snapshot=await api('/api/booking/snapshot');
- ({user,slots,appointments,environment}=snapshot);
- preferences=user?.role==='customer'?(await api('/api/booking/preferences')).preferences:{email_enabled:0,reminders_enabled:0,language:'en'};
+ if(!Array.isArray(snapshot.slots)||!Array.isArray(snapshot.appointments))throw Error('unavailable');
+ if(user?.id!==snapshot.user?.id)resetConsent();
+ ({user,slots,appointments}=snapshot);
 }
 async function refresh(){
- if(busy)return;busy=true;render();
+ if(busy)return;busy=true;clear();render();
  try{await load();setNotice('');}
  catch(error){clear();setNotice(error.message||'unavailable',true);}
  finally{busy=false;render();}
 }
 async function mutate(path,data){
- if(busy)return;busy=true;setNotice('saving');render();
- try{await api(path,data);await load();setNotice('saved');}
- catch(error){if(error.status===401||error.status===403)clear();setNotice(error.message||'unavailable',true);}
- finally{busy=false;render();}
+ if(busy)return;
+ const account=user?.id;
+ busy=true;resetConsent();setNotice('saving');render();
+ try{
+  const result=await api(path,data);
+  const create=path.endsWith('/create');
+  if(create?result.confirmed!==true:result.ok!==true)throw Error('unknownResult');
+  await load();
+  setNotice(account===user?.id?(create?'confirmed':'saved'):'signin');
+ }catch(error){
+  clear();
+  if(error.status===409){try{await load();}catch{clear();}}
+  setNotice(error.status?error.message:'unknownResult',true);
+ }finally{
+  busy=false;render();$('status').scrollIntoView({block:'nearest'});
+ }
 }
-document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{lang=button.dataset.lang;localStorage.setItem('gestaltholik_lang',lang);localStorage.setItem('gest_auth_lang',lang);render();}));
+document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{
+ if(!busy)location.assign('/booking?lang='+button.dataset.lang);
+}));
 for(const id of ['filterDate','filterModality','filterFormat','filterLanguage'])$(id).addEventListener('change',render);
 $('refresh').addEventListener('click',refresh);
-$('emailNotifications').addEventListener('change',()=>{if(!$('emailNotifications').checked){$('reminderNotifications').checked=false;$('emailConsent').checked=false;}$('reminderNotifications').disabled=!$('emailNotifications').checked;});
-$('saveNotificationPreferences').addEventListener('click',()=>{
- if($('emailNotifications').checked&&!$('emailConsent').checked)return setNotice('consentRequired',true);
- mutate('/api/booking/preferences',{
-  email_notifications:$('emailNotifications').checked,
-  reminder_notifications:$('reminderNotifications').checked,
-  language:$('notificationLanguagePreference').value,
-  consent:$('emailConsent').checked
- });
-});
+window.addEventListener('pagehide',()=>{clear();render();});
+window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
 render();refresh();

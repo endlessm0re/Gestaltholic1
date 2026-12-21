@@ -8,7 +8,7 @@ const root='/admin/api/',calendar=root+'schedule';
 const slot=()=>({starts_at:Math.ceil(Date.now()/900000)*900+86400,session_language:'ka',format:'online',modality:'group'});
 test('Schedule release requires Access settings and rejects every other private feature',()=>{
   const config=read('wrangler.jsonc');
-  const validate=changes=>validateScheduleRelease({...config,main:'src/schedule-entry.js',vars:{...config.vars,PRODUCTION_ADMIN_ENABLED:'true',...changes}},read('public-review.json'),read('google-review.json'));
+  const validate=changes=>validateScheduleRelease({...config,main:'src/schedule-entry.js',vars:{...config.vars,PRODUCTION_BOOKING_ENABLED:'false',PRODUCTION_ADMIN_ENABLED:'true',...changes}},read('public-review.json'),read('google-review.json'));
   assert.equal(validate({}),'admin-schedule');
   for(const key of ['ACCESS_ISSUER','ACCESS_AUDIENCE','ACCESS_ADMIN_EMAILS','PRODUCTION_ADMIN_ENABLED','PRODUCTION_AUTH_ENABLED'])assert.throws(()=>validate({[key]:''}));
   for(const key of ['BOOKING','EMAIL','EMAIL_AUTH','NOTIFICATIONS'])assert.throws(()=>validate({['PRODUCTION_'+key+'_ENABLED']:'true'}));

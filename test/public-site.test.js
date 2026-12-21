@@ -32,7 +32,7 @@ test('redesign needs both explicit switches and an approved production origin',a
   for(const origin of ['https://other.test','http://gestaltholic.com','https://gestaltholic.com.example.test'])
     assert.equal((await request('/',{},'GET',origin)).status,503);
   assert.equal((await request('/',{ENVIRONMENT:'unknown'})).status,503);
-  assert.ok(['locked','public-only','google-only','admin-schedule'].includes(checkProduction()));
+  assert.ok(['locked','public-only','google-only','admin-schedule','customer-booking'].includes(checkProduction()));
 });
 
 test('public production HTML is independent of the demo and works without auth in three languages',async()=>{

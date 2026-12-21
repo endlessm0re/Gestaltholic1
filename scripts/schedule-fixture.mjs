@@ -9,7 +9,7 @@ const algorithm={name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new 
 const pair=await crypto.subtle.generateKey(algorithm,true,['sign','verify']);
 const key={...await crypto.subtle.exportKey('jwk',pair.publicKey),kid:'fixture'};
 const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
-export async function scheduleFixture(){
+export async function scheduleFixture(router=scheduleRequest){
   const sql=new DatabaseSync(':memory:');
   sql.exec('PRAGMA foreign_keys=ON');
   const dir=new URL('../migrations/',import.meta.url);
@@ -17,7 +17,10 @@ export async function scheduleFixture(){
   const DB={
     prepare(q){return {bind(...args){
       const statement=sql.prepare(q);
-      return {first:()=>statement.get(...args),run:()=>statement.run(...args),all:()=>({results:statement.all(...args)})};
+      return {first:()=>statement.get(...args),run:()=>statement.run(...args),all:()=>{
+        const results=statement.all(...args);
+        return {results,meta:{changes:Number(sql.prepare('SELECT changes() AS n').get().n)}};
+      }};
     }};},
     batch(items){
       sql.exec('BEGIN');
@@ -56,7 +59,7 @@ export async function scheduleFixture(){
       Cookie:'__Host-gest_session='+session,Origin:base,'Content-Type':'application/json',...options.headers};
     const request=new Request(base+path,{headers,method:options.method||(data===undefined?'GET':'POST'),
       body:data===undefined?undefined:JSON.stringify(data)});
-    return scheduleRequest(request,env,keys,async()=>{throw Error('Offline');});
+    return router(request,env,keys,async()=>{throw Error('Offline');});
   }
   return {sql,env,send};
 }

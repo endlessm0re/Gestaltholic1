@@ -1,7 +1,7 @@
 import { listNotifications, processDueNotifications, previewMessage, notificationSelect } from './notifications.js';
 import { allowBookingRate, current, productionAdminGateOpen, productionAuthConfigured, productionBookingGateOpen, publicUser } from './auth.js';
 import { isProductionOrigin, matchesAdmin } from './access.js';
-import { LEGAL_DOCUMENT_VERSIONS, legalDocumentContent } from './prelaunch.js';
+import { LEGAL_DOCUMENT_VERSIONS, legalDocumentSnapshot, legalDocumentContent } from './prelaunch.js';
 import { privacyAdminRoutes } from './privacy-admin.js';
 const origins=new Set(['http://127.0.0.1:8787','http://localhost:8787']);
 const now=()=>Math.floor(Date.now()/1000);
@@ -33,7 +33,7 @@ const adminAppointments=`SELECT * FROM (
 async function all(e,s,...a){return (await query(e,s,...a).all()).results;}
 async function body(r,u){if(r.headers.get('Origin')!==u.origin||r.headers.get('Content-Type')?.split(';')[0]!=='application/json')return null;const t=await r.text();if(t.length>2048)return null;try{const x=JSON.parse(t);return x&&typeof x==='object'&&!Array.isArray(x)?x:null;}catch{return null;}}
 const exact=(b,keys)=>Object.keys(b).length===keys.length&&keys.every(k=>Object.hasOwn(b,k));
-export async function bookingRoutes(r,e,accessIdentity=null){
+export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false}={}){
  const u=new URL(r.url),p=u.pathname;
  const local=e.ENVIRONMENT==='local'&&origins.has(u.origin);
  const production=e.ENVIRONMENT==='production'&&isProductionOrigin(u.origin)&&productionBookingGateOpen(e)&&productionAuthConfigured(e);
@@ -94,6 +94,15 @@ export async function bookingRoutes(r,e,accessIdentity=null){
   }
   if(r.method!=='POST')return fail('method',405);
   const b=await body(r,u);if(!b)return fail('bad_request',403);
+  if(bindPage&&production&&!admin){
+   if(r.headers.get('X-Booking-Account')!==user.id)return fail('signin',401);
+   if(p==='/api/booking/create'){
+    const l=b.terms_language;
+    if(!['ka','en','ru'].includes(l))return fail('invalid_booking');
+    const expected=legalDocumentSnapshot('terms',l).sha256+'.'+legalDocumentSnapshot('privacy',l).sha256;
+    if(r.headers.get('X-Booking-Documents')!==expected)return fail('documentsChanged',409);
+   }
+  }
   if(production&&!admin&&p==='/api/booking/preferences'){
    if(!exact(b,['email_notifications','reminder_notifications','language','consent'])||
       typeof b.email_notifications!=='boolean'||typeof b.reminder_notifications!=='boolean'||
