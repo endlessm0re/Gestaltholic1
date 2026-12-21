@@ -1,4 +1,5 @@
 // Phase 11. Only the default handler is a Worker entry. Draft review runs in Node.
+import {records,recordLink} from './records.js';
 import {scheduleRequest} from './schedule-entry.js';
 import {productionPublicHtml} from './public-site.js';
 import {copy} from './public-copy.js';
@@ -45,6 +46,8 @@ export async function appointmentRequest(r,e,keys,google){
   const lang=['ka','en','ru'].includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'ka';
   const t=copy[lang],book='<a href="/booking?lang='+lang+'">'+esc(t.book)+'</a>';
   try{
+    if(['/admin/appointments','/admin/records.css','/admin/records.js'].includes(p)||p.startsWith('/admin/api/records/'))
+      return await records(r,e,keys,lang);
     if(reads.has(p)||writes.has(p)){
       if(r.method!==(reads.has(p)?'GET':'POST'))return new Response(null,{status:405});
       return await bookingRoutes(r,e,null,{bindPage:true})||unavailable();
@@ -79,7 +82,7 @@ export async function appointmentRequest(r,e,keys,google){
     }
     if(p==='/account/')return html(res,(await res.text()).replace(esc(accountText[lang].note),book));
     if(p==='/terms'||p==='/privacy')return html(res,documentPage(await res.text(),p.slice(1),lang));
-    if(p==='/admin/')return html(res,(await res.text()).replace(/(\(UTC\+4\)) · [^<]+<\/p>/,'$1</p>'));
+    if(p==='/admin/')return html(res,(await res.text()).replace('<nav>','<nav>'+recordLink(lang)).replace(/(\(UTC\+4\)) · [^<]+<\/p>/,'$1</p>'));
     return res;
   }catch{return unavailable();}
 }

@@ -1,3 +1,33 @@
+GESTALTHOLIC | PHASE 12 | ADMINISTRATOR APPOINTMENTS | LOCAL REVIEW
+
+Source base 1f03527. Production stays admin-schedule. The records panel belongs
+only to the gated appointments candidate. All Phase 11 release blockers apply.
+No schema, role, deployment, billing, provider or notification changes.
+
+Run npm run build and node scripts/preview-records.mjs with Node 24.
+Visit http://127.0.0.1:8792/admin/appointments?lang=en (also ka or ru).
+The Schedule link opens availability in this same temporary database.
+The earlier 8790 and 8791 demos use separate data. Ctrl+C clears this preview.
+Never expose the simulated operator server outside loopback.
+
+Use fictional records only. Verify the default list of three reservations
+across two slots, plus one past session. Check day, Monday-based week, month,
+status and service filters. Counts refer to reservations. Group participants
+appear individually. Test moving an individual reservation, cancelling one
+group participant and recording the past no-show. Check the refreshed state.
+No-show records a fee and cannot be undone from this panel. A practice
+cancellation within 24 hours requires a free replacement. Contact customers
+separately when live. No automatic messages or payment operations are active.
+Session time ended does not confirm attendance. Schema 13 has no positive
+attendance marker. The open-slot list and schedule use a 90-day horizon.
+Settlement and privacy actions remain outside this interface.
+
+Before release verify both hosts protect /admin/appointments, /admin/records.js,
+ /admin/records.css and /admin/api/records/* with the same Access policy and MFA.
+Check real browsers including narrow layouts, both themes and keyboard focus.
+Finalize booking documents and complete owner acceptance testing separately.
+Keep wrangler.jsonc unchanged. Do not merge to the automatic deployment branch.
+
 GESTALTHOLIC | PHASE 11 | CUSTOMER APPOINTMENTS | LOCAL REVIEW ONLY
 
 The merged base is 2b27b1b. The active configuration remains admin-schedule.

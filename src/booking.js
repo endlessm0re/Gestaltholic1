@@ -33,7 +33,7 @@ const adminAppointments=`SELECT * FROM (
 async function all(e,s,...a){return (await query(e,s,...a).all()).results;}
 async function body(r,u){if(r.headers.get('Origin')!==u.origin||r.headers.get('Content-Type')?.split(';')[0]!=='application/json')return null;const t=await r.text();if(t.length>2048)return null;try{const x=JSON.parse(t);return x&&typeof x==='object'&&!Array.isArray(x)?x:null;}catch{return null;}}
 const exact=(b,keys)=>Object.keys(b).length===keys.length&&keys.every(k=>Object.hasOwn(b,k));
-export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false}={}){
+export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false,management=false}={}){
  const u=new URL(r.url),p=u.pathname;
  const local=e.ENVIRONMENT==='local'&&origins.has(u.origin);
  const production=e.ENVIRONMENT==='production'&&isProductionOrigin(u.origin)&&productionBookingGateOpen(e)&&productionAuthConfigured(e);
@@ -75,6 +75,7 @@ export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false}={})
   // All private results remain no-store; authorization is never cached.
   if(production&&(p==='/api/booking/admin/process-notifications'||p==='/api/booking/admin/notifications'))return fail('unavailable',503);
   if(r.method==='GET'){
+   if(management&&production&&admin&&p==='/api/booking/admin/list')return await recordPage(e,u,t);
    if(p==='/api/booking/admin/snapshot'){
      const statements=[
       query(e,`${adminSlots} WHERE s.starts_at>? ORDER BY s.starts_at LIMIT 1000`,t),
@@ -94,6 +95,11 @@ export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false}={})
   }
   if(r.method!=='POST')return fail('method',405);
   const b=await body(r,u);if(!b)return fail('bad_request',403);
+  // Compare the displayed slot in the same SQL statement as each change.
+  const guarded=management&&production&&admin;
+  const guard=guarded?' AND slot_id=?':'';
+  const expected=guarded?[r.headers.get('X-Current-Slot')]:[];
+  if(guarded&&!validId(expected[0]??''))return fail('invalid_booking');
   if(bindPage&&production&&!admin){
    if(r.headers.get('X-Booking-Account')!==user.id)return fail('signin',401);
    if(p==='/api/booking/create'){
@@ -162,9 +168,9 @@ export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false}={})
     SET no_show_at=?,fee_payable_reason='no_show',
      fee_payable_gel=(SELECT CASE WHEN s.is_group=1 THEN 60 WHEN s.modality='couples' THEN 130 ELSE 75 END
       FROM appointment_slots s WHERE s.id=appointments.slot_id)
-    WHERE id=? AND status='booked' AND no_show_at IS NULL
+    WHERE id=?${guard} AND status='booked' AND no_show_at IS NULL
      AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=appointments.slot_id AND s.ends_at<=?)
-    RETURNING id,fee_payable_gel`,t,b.appointment_id,t).first();
+    RETURNING id,fee_payable_gel`,t,b.appointment_id,...expected,t).first();
    return row?response({ok:true,status:'no_show',fee_payable_gel:row.fee_payable_gel}):fail('conflict',409);
   }
   // Administrative settlement records describe external actions. No funds move here.
@@ -200,18 +206,18 @@ export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false}={})
            WHEN s.starts_at>=? THEN 'prepayment_review' END
      FROM appointment_slots s WHERE s.id=appointments.slot_id),
     resolution_by=?,resolution_at=?
-    WHERE id=? AND status='booked' AND no_show_at IS NULL AND ${admin?'1=1':'user_id=?'}
+    WHERE id=?${guard} AND status='booked' AND no_show_at IS NULL AND ${admin?'1=1':'user_id=?'}
      AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=appointments.slot_id AND s.starts_at>?)
     RETURNING id,fee_payable_gel,fee_payable_reason`,
     t,+admin,t+86400,+admin,t+86400,+admin,t+86400,t+86400,admin?user.id:null,t,
-    b.appointment_id,...(admin?[]:[user.id]),t).first();
+    b.appointment_id,...expected,...(admin?[]:[user.id]),t).first();
    if(row&&local)await processDueNotifications(e,t);
    return row?response({ok:true,fee_payable_gel:row.fee_payable_gel,fee_payable_reason:row.fee_payable_reason}):fail('conflict',409);
   }
   if(p==='/api/booking/reschedule'||p==='/api/booking/admin/reschedule'){
    if(!exact(b,['appointment_id','slot_id'])||!validId(b.appointment_id)||!validId(b.slot_id))return fail('invalid_booking');
    const targetOwner=local?"substr(u.email,-13)='@example.test' AND u.disabled=0":"u.disabled=0 AND u.role='customer'";
-   const row=await query(e,`UPDATE appointments SET slot_id=?,updated_at=? WHERE id=? AND ${admin?`EXISTS(SELECT 1 FROM auth_users u WHERE u.id=appointments.user_id AND ${targetOwner})`:'user_id=?'} AND status='booked' AND no_show_at IS NULL AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND old.starts_at>=?) AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=? AND ${available} AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND (CASE WHEN old.is_group=1 THEN 'group' ELSE old.modality END)=(CASE WHEN s.is_group=1 THEN 'group' ELSE s.modality END) AND old.format=s.format AND old.session_language=s.session_language)) RETURNING id`,b.slot_id,t,b.appointment_id,...(admin?[]:[user.id]),t+86400,b.slot_id,t,t+horizon).first();if(row&&local)await processDueNotifications(e,t);return row?response({ok:true}):fail('conflict',409);
+   const row=await query(e,`UPDATE appointments SET slot_id=?,updated_at=? WHERE id=?${guard} AND ${admin?`EXISTS(SELECT 1 FROM auth_users u WHERE u.id=appointments.user_id AND ${targetOwner})`:'user_id=?'} AND status='booked' AND no_show_at IS NULL AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND old.starts_at>=?) AND EXISTS(SELECT 1 FROM appointment_slots s WHERE s.id=? AND ${available} AND EXISTS(SELECT 1 FROM appointment_slots old WHERE old.id=appointments.slot_id AND (CASE WHEN old.is_group=1 THEN 'group' ELSE old.modality END)=(CASE WHEN s.is_group=1 THEN 'group' ELSE s.modality END) AND old.format=s.format AND old.session_language=s.session_language)) RETURNING id`,b.slot_id,t,b.appointment_id,...expected,...(admin?[]:[user.id]),t+86400,b.slot_id,t,t+horizon).first();if(row&&local)await processDueNotifications(e,t);return row?response({ok:true}):fail('conflict',409);
   }
   return fail('not_found',404);
  }catch(err){if(/slot_overlap|appointment_overlap|blocked_date|slot_taken|group_full|fee_record_inconsistent|UNIQUE constraint failed: appointments.slot_id/.test(String(err?.message)))return fail('conflict',409);console.warn('[Gestaltholic booking] request failed');return fail('unavailable',503);}
@@ -279,4 +285,38 @@ export async function scheduleRoutes(r,e,identity){
     if(/slot_overlap|appointment_overlap|blocked_date/.test(String(error?.message)))return fail('conflict',409);
     return fail('unavailable',503);
   }
+}
+
+// Counts and page share a D1 snapshot. All dates use the practice's UTC+4 calendar.
+async function recordPage(e,u,t){
+ const q=u.searchParams;
+ for(const k of q.keys())if(!['period','anchor','kind','state','page'].includes(k)||q.getAll(k).length!==1)return fail('bad_filter');
+ const period=q.get('period')??'future',kind=q.get('kind')??'all',state=q.get('state')??'all';
+ const today=new Date((t+14400)*1000).toISOString().slice(0,10);
+ const anchor=q.get('anchor')??today,page=q.get('page')??'0';
+ if(!['future','past','day','week','month'].includes(period)||!validDay(anchor)||!/^\d{1,5}$/.test(page)||
+    !['all','booked','ended','missed','cancelled'].includes(state)||!['all','individual','couples','group'].includes(kind))return fail('bad_filter');
+ let where=period==='future'?'s.ends_at>?':'s.ends_at<=?',args=[t];
+ if(period!=='future'&&period!=='past'){
+  let start=dayStart(anchor),end=start+86400;
+  const day=new Date(anchor+'T00:00Z');
+  if(period==='week'){start-=(day.getUTCDay()+6)%7*86400;end=start+7*86400;}
+  if(period==='month'){
+   day.setUTCDate(1);start=day.getTime()/1000-14400;
+   day.setUTCMonth(day.getUTCMonth()+1);end=day.getTime()/1000-14400;
+  }
+  where='s.starts_at>=? AND s.starts_at<?';args=[start,end];
+ }
+ if(kind!=='all'){where+=' AND ('+serviceType+')=?';args.push(kind);}
+ const status=`CASE WHEN a.status='cancelled' THEN 'cancelled' WHEN a.no_show_at IS NOT NULL THEN 'missed'
+   WHEN s.ends_at<=? THEN 'ended' ELSE 'booked' END`;
+ if(state!=='all'){where+=' AND ('+status+')=?';args.push(t,state);}
+ const from=' FROM appointments a JOIN appointment_slots s ON s.id=a.slot_id JOIN auth_users u ON u.id=a.user_id WHERE '+where;
+ const [stats,rows,slots]=await e.DB.batch([
+  query(e,`SELECT ${status} AS state,count(*) AS n${from} GROUP BY 1`,t,...args),
+  query(e,`SELECT ${detail},u.email,${status} AS state${from}
+    ORDER BY s.starts_at ${period==='past'?'DESC':'ASC'},a.id LIMIT 25 OFFSET ?`,t,...args,Number(page)*25),
+  query(e,`SELECT ${fields} FROM appointment_slots s WHERE ${available} ORDER BY s.starts_at LIMIT 2161`,t,t+horizon)
+ ]);
+ return response({now:t,today,stats:stats.results,rows:rows.results,slots:slots.results});
 }
