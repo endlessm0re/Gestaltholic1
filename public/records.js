@@ -21,6 +21,7 @@
   credit:['წინასწარი გადახდა შესამოწმებელია','Review prepayment','Проверить предоплату'],
   reveal:['ელფოსტის ჩვენება','Show email','Показать email'],hide:['დამალვა','Hide','Скрыть']
  };
+ if(document.querySelector?.('main[data-mail]'))words.zone=['თბილისის დრო · ელფოსტა თანხმობით','Tbilisi time · Email by opt-in','Время Тбилиси · Почта по согласию'];
  for(const [key,values] of Object.entries(words))t[key]=values[['ka','en','ru'].indexOf(lang)];
  document.querySelectorAll('[data-key]').forEach(n=>n.textContent=t[n.dataset.key]);
  const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};

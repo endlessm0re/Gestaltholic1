@@ -35,7 +35,7 @@ function page(lang){
   </section></main>`+shell.slice(shell.indexOf('<div hidden id="labels">')).replace('</main>','');
 }
 const api=new Map([['list','GET'],['cancel','POST'],['reschedule','POST'],['no-show','POST']]);
-export async function records(r,e,keys,lang){
+export async function records(r,e,keys,lang,mail=false){
  const u=new URL(r.url),p=u.pathname;
  const action=p.startsWith('/admin/api/records/')?p.slice('/admin/api/records/'.length):null;
  if(action!==null&&!api.has(action))return reply(404);
@@ -49,7 +49,7 @@ export async function records(r,e,keys,lang){
   u.pathname='/api/booking/admin/'+action;
   return await bookingRoutes(new Request(u.href,r),e,identity,{management:true})||reply(404);
  }
- if(p==='/admin/appointments')return reply(200,page(lang),'text/html');
+ if(p==='/admin/appointments')return reply(200,page(lang).replace('<main>',mail?'<main data-mail>':'<main>'),'text/html');
  if(!['/admin/records.css','/admin/records.js'].includes(p))return reply(404);
  const type=p.endsWith('.css')?'text/css':'text/javascript';
  const file=await e.ASSETS.fetch(new Request(u.origin+p.slice(6)));

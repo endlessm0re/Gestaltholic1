@@ -271,3 +271,5 @@ export async function handleResendWebhook(request,e,t=Math.floor(Date.now()/1000
   'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'
  }});
 }
+
+export const hasWebhookKey=e=>Boolean(webhookSecretBytes(e.RESEND_WEBHOOK_SECRET));

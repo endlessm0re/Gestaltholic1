@@ -82,6 +82,7 @@ export function validateScheduleRelease(config,review,manifest){
 export function checkProduction() {
   const read = name => JSON.parse(readFileSync(new URL('../'+name, import.meta.url),'utf8'));
   const config=read('wrangler.jsonc'), review=read('public-review.json');
+  if(config.main==='src/notification-entry.js')return validateNotificationRelease(config,review,read('google-review.json'));
   if(config.main==='src/appointments-entry.js')return validateAppointmentRelease(config,review,read('google-review.json'));
   if(config.main==='src/schedule-entry.js')return validateScheduleRelease(config,review,read('google-review.json'));
   return config.main==='src/google-entry.js'
@@ -95,4 +96,15 @@ export function validateAppointmentRelease(config,review,manifest){
   validateScheduleRelease({...config,main:'src/schedule-entry.js',vars:{...config.vars,PRODUCTION_BOOKING_ENABLED:'false'}},review,manifest);
   if(!finalDocuments())throw Error('Booking documents are drafts. Keep admin-schedule.');
   return 'customer-booking';
+}
+
+export function validateNotificationRelease(config,review,manifest){
+ const v=config.vars;
+ if(config.main!=='src/notification-entry.js'||v?.PRODUCTION_EMAIL_ENABLED!=='true'||
+    !['true','false'].includes(v.PRODUCTION_NOTIFICATIONS_ENABLED)||v.RESEND_FROM!=='hello@gestaltholic.com'||
+    config.triggers?.crons?.length!==1||config.triggers.crons[0]!=='*/5 * * * *')
+  throw Error('Unexpected notification configuration');
+ validateAppointmentRelease({...config,main:'src/appointments-entry.js',vars:{...v,
+   PRODUCTION_EMAIL_ENABLED:'false',PRODUCTION_NOTIFICATIONS_ENABLED:'false'}},review,manifest);
+ return 'customer-notifications';
 }

@@ -4,8 +4,8 @@ import {scheduleFixture} from './schedule-fixture.mjs';
 import {appointmentRequest} from '../src/appointments-entry.js';
 import {legalDocumentSnapshot} from '../src/prelaunch.js';
 
-export async function appointmentFixture(){
-  const {env,sql,send}=await scheduleFixture(appointmentRequest);
+export async function appointmentFixture(router=appointmentRequest){
+  const {env,sql,send}=await scheduleFixture(router);
   env.PRODUCTION_BOOKING_ENABLED='true';
   const assets=env.ASSETS;
   env.ASSETS={fetch(r){

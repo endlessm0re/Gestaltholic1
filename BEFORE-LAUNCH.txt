@@ -1,3 +1,30 @@
+GESTALTHOLIC | PHASE 13 | LOCAL EMAIL REVIEW
+
+Base 83858d7 with the Georgian date correction. Live mode stays admin-schedule.
+No configuration, migration, credential, payment or remote changes.
+Run npm run build and node scripts/preview-mail.mjs on Node 24.
+Open http://127.0.0.1:8793/booking?lang=en or use ka or ru.
+Local simulation only. Temporary fictional account, in-memory SQLite and
+mock provider. No remote API or clock-based reminder jobs in this demo.
+The automated suite advances the clock. Ctrl+C clears the preview.
+Review the preference panel in both themes. Email is off by default.
+Reminders are optional and use a separate checkbox. Save before booking.
+No backfill for existing reservations. Changes to language apply to new events.
+Withdrawal suppresses pending mail. Already submitted mail cannot be recalled.
+
+Release remains blocked by draft documents. Before a separate release
+review the actual consent wording, privacy notices and retention. Check the
+verified sender and DNS, delivery credentials and signing secret privately.
+Verify signed callbacks at /api/webhooks/resend, suppression and retry
+handling, scheduled delivery every five minutes and actual inbox delivery
+using controlled test addresses in an isolated environment. Check provider
+limits and monitor the queue. Verify notification_admin_recipients independently
+and disable obsolete recipients before enabling outbound mail. Only configured
+administrator recipients receive alerts. Review pending messages before resuming
+after a pause. A notification pause in the candidate preserves signed webhooks
+and withdrawal. Email login remains disabled. Existing production settings stay
+unchanged. Do not deploy the candidate or merge into main yet.
+
 GESTALTHOLIC | PHASE 12 | ADMINISTRATOR APPOINTMENTS | LOCAL REVIEW
 
 Source base 1f03527. Production stays admin-schedule. The records panel belongs

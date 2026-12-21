@@ -33,7 +33,7 @@ const adminAppointments=`SELECT * FROM (
 async function all(e,s,...a){return (await query(e,s,...a).all()).results;}
 async function body(r,u){if(r.headers.get('Origin')!==u.origin||r.headers.get('Content-Type')?.split(';')[0]!=='application/json')return null;const t=await r.text();if(t.length>2048)return null;try{const x=JSON.parse(t);return x&&typeof x==='object'&&!Array.isArray(x)?x:null;}catch{return null;}}
 const exact=(b,keys)=>Object.keys(b).length===keys.length&&keys.every(k=>Object.hasOwn(b,k));
-export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false,management=false}={}){
+export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false,management=false,mail=false,paused=false}={}){
  const u=new URL(r.url),p=u.pathname;
  const local=e.ENVIRONMENT==='local'&&origins.has(u.origin);
  const production=e.ENVIRONMENT==='production'&&isProductionOrigin(u.origin)&&productionBookingGateOpen(e)&&productionAuthConfigured(e);
@@ -51,8 +51,9 @@ export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false,mana
    const statements=[query(e,`SELECT ${fields} FROM appointment_slots s WHERE ${available} ORDER BY s.starts_at LIMIT 1000`,t,t+horizon)];
    const allowed=local?user?.email.endsWith('@example.test'):user?.role==='customer';
    if(allowed)statements.push(query(e,`SELECT ${detail} FROM appointments a JOIN appointment_slots s ON s.id=a.slot_id WHERE a.user_id=? ORDER BY s.starts_at DESC LIMIT 200`,user.id));
+   if(mail&&allowed)statements.push(query(e,'SELECT email_enabled,reminders_enabled,language FROM appointment_notification_preferences WHERE user_id=?',user.id));
    const results=await e.DB.batch(statements);
-   return response({environment:local?'local':'production',user:publicUser(user),slots:results[0].results,appointments:allowed?results[1].results:[],notifications:[],blockedDates:[]});
+   return response({environment:local?'local':'production',user:publicUser(user),slots:results[0].results,appointments:allowed?results[1].results:[],notifications:[],blockedDates:[],...(mail&&allowed?{preferences:results[2].results[0]??null}:{})});
   }
   const user=await current(r,e);
   if(!user)return fail('signin',401);
@@ -114,6 +115,7 @@ export async function bookingRoutes(r,e,accessIdentity=null,{bindPage=false,mana
       typeof b.email_notifications!=='boolean'||typeof b.reminder_notifications!=='boolean'||
       typeof b.consent!=='boolean'||!['ka','en','ru'].includes(b.language)||
       (b.email_notifications&&!b.consent)||(!b.email_notifications&&(b.reminder_notifications||b.consent)))return fail('invalid_preferences');
+   if(paused&&b.email_notifications)return fail('unavailable',503);
    const acceptedAt=b.email_notifications?t:null;
    await query(e,`INSERT INTO appointment_notification_preferences(
      user_id,email_enabled,reminders_enabled,language,consent_version,consented_at,updated_at

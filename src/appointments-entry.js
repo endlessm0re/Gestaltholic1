@@ -40,17 +40,21 @@ function documentPage(original,kind,lang){
     '<p><a href="/booking?lang='+lang+'">'+esc(copy[lang].book)+'</a></p>'+original.slice(end);
 }
 // Exact customer allowlist. All admin, Google and other requests keep the Phase 10 router.
-export async function appointmentRequest(r,e,keys,google){
+export async function appointmentRequest(r,e,keys,google,mail=false,paused=false){
   const url=new URL(r.url),p=url.pathname;
   if(!isProductionOrigin(url.origin)||!configured(e))return unavailable();
   const lang=['ka','en','ru'].includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'ka';
   const t=copy[lang],book='<a href="/booking?lang='+lang+'">'+esc(t.book)+'</a>';
   try{
     if(['/admin/appointments','/admin/records.css','/admin/records.js'].includes(p)||p.startsWith('/admin/api/records/'))
-      return await records(r,e,keys,lang);
+      return await records(r,e,keys,lang,mail&&!paused);
+    if(mail&&p==='/api/booking/preferences'){
+      if(!['GET','POST'].includes(r.method))return new Response(null,{status:405});
+      return await bookingRoutes(r,e,null,{bindPage:true,paused})||unavailable();
+    }
     if(reads.has(p)||writes.has(p)){
       if(r.method!==(reads.has(p)?'GET':'POST'))return new Response(null,{status:405});
-      return await bookingRoutes(r,e,null,{bindPage:true})||unavailable();
+      return await bookingRoutes(r,e,null,{bindPage:true,mail})||unavailable();
     }
     if(p.startsWith('/api/booking/'))return new Response(null,{status:404});
     if(pages.has(p)||assets.has(p)){
@@ -67,9 +71,10 @@ export async function appointmentRequest(r,e,keys,google){
       const docs=legalDocumentSnapshot('terms',lang).sha256+'.'+legalDocumentSnapshot('privacy',lang).sha256;
       const body=(await page.text()).replace('<html lang="ka">','<html lang="'+lang+'" data-docs="'+docs+'">')
         .replace('<script src="/appearance.js">','<script src="/practice.js"></script><script src="/appearance.js">')
-        .replace(/<section class="panel" id="notificationPreferences"[\s\S]*?<\/section>/,'')
+        .replace(/<section class="panel" id="notificationPreferences"[\s\S]*?<\/section>/,mail?'$&':'')
+        .replace('id="notificationPreferences"',paused?'id="notificationPreferences" data-paused="yes"':'id="notificationPreferences"')
         .replace(/<a href="\/admin\/"[^>]*><\/a>/,'');
-      if(!body.includes('data-docs=')||/notificationPreferences|booking-server|adminNav|booking-optimistic/.test(body))return unavailable();
+      if(!body.includes('data-docs=')||body.includes('notificationPreferences')!==mail||/booking-server|adminNav|booking-optimistic/.test(body))return unavailable();
       return html(page,r.method==='HEAD'?null:body);
     }
     const base={...e,PRODUCTION_BOOKING_ENABLED:'false'};

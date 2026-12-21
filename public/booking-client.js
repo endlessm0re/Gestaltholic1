@@ -86,6 +86,14 @@ const labels={
 };
 const $=id=>document.getElementById(id);
 const lang=document.documentElement.lang;
+const prefs=$('notificationPreferences');
+if(prefs){
+ labels.warning=['ელფოსტა არჩევითია. პარამეტრები შეინახეთ დაჯავშნამდე.','Email is optional. Save preferences before booking.','Почта по желанию. Сохраните настройки до записи.'];
+ labels.reminders=['შემახსენეთ 24 და 1 საათით ადრე','Remind me 24 hours and 1 hour before a session','Напомнить за 24 часа и за час до встречи'];
+ labels.notificationPrefsDescription=['ვრცელდება ახალ და გადატანილ ჯავშნებზე. წერილები არ შეიცავს სესიის დროს ან ტიპს.','For new or rescheduled appointments. Messages omit the time and session type.','Для новых и перенесённых записей. Время и тип сеанса в письмах не указываются.'];
+ if(prefs.dataset.paused)labels.warning=['გაგზავნა შეჩერებულია. თანხმობის გაუქმება შეგიძლიათ.','Email is paused. You can still withdraw consent.','Отправка приостановлена. Согласие можно отозвать.'];
+ prefs.parentNode.insertBefore(prefs,$('slots').closest('section'));
+}
 let user=null,slots=[],appointments=[],busy=false,message='',isError=false;
 const t=key=>labels[key]?.[['ka','en','ru'].indexOf(lang)]||labels.unavailable[['ka','en','ru'].indexOf(lang)];
 const locale=()=>({ka:'ka-GE',en:'en-GB',ru:'ru-RU'})[lang];
@@ -117,6 +125,7 @@ function render(){
  document.querySelectorAll('[data-t]').forEach(element=>{element.textContent=t(element.dataset.t);});
  document.querySelectorAll('[data-lang]').forEach(element=>element.setAttribute('aria-pressed',String(element.dataset.lang===lang)));
  $('refresh').disabled=busy;
+ if(prefs){prefs.hidden=user?.role!=='customer';prefs.inert=busy;}
  $('identity').textContent=user?.email||t('signin');
  $('bookingNav').hidden=true;
  document.querySelector('[data-t="account"]').href='/account/?lang='+lang;
@@ -182,12 +191,45 @@ function render(){
  if(!appointmentList.children.length)empty(appointmentList);
 }
 function resetConsent(){$('accept').checked=false;$('confirmAdult').checked=false;}
-function clear(){user=null;slots=[];appointments=[];resetConsent();}
+function controls(){
+ const on=$('emailNotifications').checked;
+ for(const id of ['reminderNotifications','emailConsent']){
+  $(id).disabled=!on;
+  if(!on)$(id).checked=false;
+ }
+ $('notificationLanguagePreference').disabled=!on;
+ if(prefs.dataset.paused){
+  $('emailNotifications').disabled=!on;
+  $('emailConsent').disabled=true;
+  $('reminderNotifications').disabled=true;
+  $('notificationLanguagePreference').disabled=true;
+  $('saveNotificationPreferences').disabled=on;
+ }
+}
+function setPreferences(p){
+ if(!prefs)return;
+ $('emailNotifications').checked=p?.email_enabled===1;
+ $('emailConsent').checked=p?.email_enabled===1;
+ $('reminderNotifications').checked=p?.reminders_enabled===1;
+ $('notificationLanguagePreference').value=p?.language||lang;
+ controls();
+}
+if(prefs){
+ $('emailNotifications').addEventListener('change',controls);
+ $('saveNotificationPreferences').addEventListener('click',()=>{
+  const on=$('emailNotifications').checked;
+  if(on&&!$('emailConsent').checked){setNotice('consentRequired',true);$('emailConsent').focus();return;}
+  mutate('/api/booking/preferences',{email_notifications:on,reminder_notifications:on&&$('reminderNotifications').checked,
+   language:$('notificationLanguagePreference').value,consent:on&&$('emailConsent').checked});
+ });
+}
+function clear(){setPreferences(null);user=null;slots=[];appointments=[];resetConsent();}
 async function load(){
  const snapshot=await api('/api/booking/snapshot');
  if(!Array.isArray(snapshot.slots)||!Array.isArray(snapshot.appointments))throw Error('unavailable');
  if(user?.id!==snapshot.user?.id)resetConsent();
  ({user,slots,appointments}=snapshot);
+ setPreferences(snapshot.preferences);
 }
 async function refresh(){
  if(busy)return;busy=true;clear();render();
