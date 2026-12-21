@@ -1,6 +1,7 @@
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id),lang=document.documentElement.lang;
+ if($('privacyPanel'))return privacyView($,lang);
  const t=JSON.parse($('labels').textContent);
  const words={
   schedule:['განრიგი','Schedule','Расписание'],
@@ -172,3 +173,198 @@
  document.addEventListener('visibilitychange',()=>document.hidden?hide():load());
  load();
 })();
+// Protected privacy view uses the existing panel and administrator vocabulary.
+function privacyView($,lang){
+ const adminLabels={};
+Object.assign(adminLabels,{
+ privacyOperations:['მონაცემთა დაცვა','Privacy operations','Защита данных'],
+ privacyOperationsNote:['მონაცემებზე წვდომა იზღუდება უფლებამოსილი ადმინისტრატორით. მოთხოვნები და ცვლილებები აღირიცხება.','Access is limited to authorized administrators. Data requests and changes are audited.','Доступ разрешён только уполномоченным администраторам. Запросы и изменения журналируются.'],
+ exportCustomerData:['კლიენტის მონაცემების ექსპორტი','Export customer data','Экспорт данных клиента'],
+ customerEmail:['კლიენტის ელფოსტა','Customer email','Email клиента'],
+ confirmCustomerEmail:['დაადასტურეთ ელფოსტა','Confirm email','Подтвердите email'],
+ exportData:['ექსპორტი JSON ფაილად','Export JSON','Экспорт JSON'],
+ stageDeletionRequest:['წაშლის მოთხოვნის განხილვა','Stage a deletion request','Зафиксировать запрос на удаление'],
+ deletionNoErase:['მოთხოვნა მხოლოდ განხილვის რიგში ჩაიწერება. ამ მოქმედებით ანგარიში ან ჯავშანი არ იშლება.','Requests are staged for review only. This action does not delete accounts or appointments.','Запрос только ставится в очередь на рассмотрение. Данные и записи не удаляются.'],
+ requestSource:['მოთხოვნის წყარო','Request source','Источник запроса'],
+ customerRequest:['კლიენტის მოთხოვნა','Customer request','Запрос клиента'],
+ administratorInitiated:['ადმინისტრატორის ინიცირებული განხილვა','Administrator-initiated review','Инициировано администратором'],
+ confirmStageDeletion:['დამოუკიდებლად გადავამოწმე მოთხოვნის წყარო და ვადასტურებ განხილვას; მონაცემები არ იშლება.','I independently verified the request or authority and confirm staging it for review; no data will be deleted.','Я независимо проверил(а) запрос или полномочия и подтверждаю постановку на рассмотрение; данные не удаляются.'],
+ stageRequest:['განხილვის რიგში დამატება','Stage for review','Поставить на рассмотрение'],
+ deletionReviewQueue:['წაშლის მოთხოვნების რიგი','Deletion request review queue','Очередь запросов на удаление'],
+ refreshPrivacy:['განახლება','Refresh privacy records','Обновить записи'],
+ retentionRules:['მონაცემთა შენახვის წესები','Retention settings','Настройки хранения данных'],
+ retentionRulesNote:['ვადები ნაგულისხმევად ცარიელია. ვადის მითითება მოითხოვს დამტკიცების ცნობას; ავტომატური წაშლა არ სრულდება.','Periods start unset and require an approval reference. No automatic deletion is performed.','Сроки изначально не заданы и требуют ссылки на согласование. Автоматическое удаление не выполняется.'],
+ privacyAudit:['კონფიდენციალურობის მოქმედებების ჟურნალი','Privacy audit log','Журнал действий с данными'],
+ noRequests:['მოთხოვნები არ არის.','No requests.','Запросов нет.'],
+ noAudit:['ჟურნალის ჩანაწერები არ არის.','No audit entries.','Записей в журнале нет.'],
+ privacyNotLoaded:['ჩანაწერების სანახავად დააჭირეთ „განახლება“-ს.','Select Refresh privacy records to load these records.','Нажмите «Обновить записи», чтобы загрузить их.'],
+ pendingReview:['მოლოდინში განხილვისა','Pending review','Ожидает рассмотрения'],
+ reviewedNoAction:['განხილულია — მონაცემები არ წაშლილა','Reviewed — no data deleted','Рассмотрено — данные не удалялись'],
+ rejected:['უარყოფილია','Rejected','Отклонено'],
+ reviewNoDeletion:['განხილულია, არ იშლება','Mark reviewed — no deletion','Рассмотрено, без удаления'],
+ rejectRequest:['უარყოფა','Reject request','Отклонить запрос'],
+ retentionDays:['შენახვის ვადა (დღეები; ცარიელი = დაუდგენელი)','Retention period (days; blank = unset)','Срок хранения (дни; пусто = не задан)'],
+ approvalReference:['დამტკიცების მითითება','Approval reference','Ссылка на согласование'],
+ saveRule:['შენახვა','Save setting','Сохранить'],
+ exportReady:['ექსპორტის ფაილი ჩამოიტვირთა.','Export downloaded.','Файл экспорта загружен.'],
+ deletionStaged:['მოთხოვნა განხილვის რიგში დაემატა; მონაცემები არ წაშლილა.','Request staged for review; no data was deleted.','Запрос поставлен на рассмотрение; данные не удалялись.'],
+ deletionReviewed:['განხილვა შენახულია; მონაცემები არ წაშლილა.','Review recorded; no data was deleted.','Рассмотрение записано; данные не удалялись.'],
+ deletionRejected:['მოთხოვნა უარყოფილია; მონაცემები არ წაშლილა.','Request rejected; no data was deleted.','Запрос отклонён; данные не удалялись.'],
+ privacyFailure:['მონაცემების ოპერაცია ვერ შესრულდა. გადაამოწმეთ წვდომა და სცადეთ ხელახლა.','Privacy operation failed. Verify access and try again.','Операция с данными не выполнена. Проверьте доступ и повторите попытку.'],
+ requestPending:['ამ ანგარიშისთვის მოთხოვნა უკვე მოლოდინშია.','A request for this account is already pending.','Для этого аккаунта уже есть ожидающий запрос.'],
+ reviewUnavailable:['მოთხოვნის განხილვა ვერ შესრულდა. ის შესაძლოა უკვე დამუშავებულია ან თქვენ თავად შექმენით.','Could not review the request. It may already be handled or you may have created it.','Не удалось рассмотреть запрос. Возможно, он уже обработан или создан вами.'],
+ invalidRetention:['ვადის მნიშვნელობა ან დამტკიცების მითითება არასწორია.','Retention period or approval reference is invalid.','Срок хранения или ссылка на согласование указаны неверно.'],
+ confirmReview:['მოთხოვნის განხილვა ჩაიწერება; მონაცემები არ იშლება.','Record this review? No data will be deleted.','Записать рассмотрение? Данные не удаляются.'],
+ confirmReject:['მოთხოვნა უარყოფილი იქნება; მონაცემები არ იშლება.','Reject this request? No data will be deleted.','Отклонить запрос? Данные не удаляются.'],
+ dataExport:['მონაცემების ექსპორტი','Data export','Экспорт данных'],
+ deletionStagedAction:['წაშლის მოთხოვნა განხილვის რიგში დაემატა','Deletion request staged','Запрос на удаление поставлен на рассмотрение'],
+ deletionReviewAction:['წაშლის მოთხოვნა განხილულია','Deletion request reviewed','Запрос на удаление рассмотрен'],
+ retentionUpdatedAction:['შენახვის პარამეტრი შეიცვალა','Retention setting updated','Настройка хранения изменена'],
+ retention_accounts:['ანგარიშები','Accounts','Аккаунты'],
+ retention_authentication_security:['ავტორიზაციისა და უსაფრთხოების ჩანაწერები','Authentication and security records','Записи аутентификации и безопасности'],
+ retention_appointments:['ჯავშნები','Appointments','Записи на встречи'],
+ retention_notification_preferences:['შეტყობინებების პარამეტრები','Notification preferences','Настройки уведомлений'],
+ retention_notification_outbox:['შეტყობინებების რიგი','Notification outbox','Очередь уведомлений'],
+ retention_notification_suppressions:['შეზღუდული მიმღებები','Suppressed recipients','Подавленные получатели'],
+ retention_notification_webhook_events:['შეტყობინებების webhook-ჩანაწერები','Notification webhook events','События webhook уведомлений'],
+ retention_notification_consent_history:['შეტყობინების თანხმობის ისტორია','Notification consent history','История согласий на уведомления'],
+ retention_privacy_deletion_requests:['მონაცემების წაშლის მოთხოვნები','Data deletion requests','Запросы на удаление данных'],
+ retention_privacy_admin_audit:['ადმინისტრატორის აუდიტის ჟურნალი','Administrator audit log','Журнал аудита администратора']
+});
+Object.assign(adminLabels,{"reviewQueue": ["შენახვის ვადის გასვლის შემოწმება", "Review expired periods", "Проверить сроки хранения"], "reviewNext": ["შემდეგი", "Next", "Далее"], "accountPeriod": ["ბოლო აქტივობიდან 12 თვე", "12 months from last activity", "12 месяцев с последней активности"], "historyPeriod": ["სესიის დაგეგმილი დასრულებიდან 12 თვე", "12 months from scheduled session end", "12 месяцев с планового окончания сеанса"], "retentionRulesNote": ["ვადის გასვლა მოითხოვს შემოწმებას. ავტომატურად არაფერი იშლება.", "Review records when their period ends. Nothing is automatically deleted.", "По окончании срока проверьте записи. Автоматического удаления нет."]});
+let privacyLoaded=false,privacyRequests=[],privacyRetention=[],privacyAudit=[];
+
+ Object.assign(adminLabels,{
+  empty:['ჩანაწერები არ არის','No records','Нет записей'],
+  back:['უკან','Go back','Назад'],apply:['დადასტურება','Confirm','Подтвердить']
+ });
+ const t=k=>(adminLabels[k]||adminLabels.privacyFailure)[['ka','en','ru'].indexOf(lang)];
+ const dateText=v=>new Intl.DateTimeFormat(lang,{timeZone:'Asia/Tbilisi',dateStyle:'medium',timeStyle:'short'}).format(v*1000);
+ const make=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;};
+ const empty=n=>n.append(make('p',t('empty')));
+ const button=(key,fn)=>{const b=make('button',t(key));b.type='button';b.onclick=fn;return b;};
+ function notice(key,error=false){
+  $('status').textContent=t(key);$('status').classList.toggle('error',error);
+  $('status').scrollIntoView({block:'nearest'});
+ }
+ let generation=0;
+ function clear(){
+  generation++;privacyLoaded=false;privacyRequests=[];privacyRetention=[];privacyAudit=[];
+  $('privacyExportForm').reset();$('privacyDeletionForm').reset();$('status').textContent='';
+  renderPrivacyPanel();
+ }
+ window.addEventListener('pagehide',clear);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
+ async function api(path,data){
+  const before=generation;
+  const res=await fetch(path.replace('/api/booking/admin/','/admin/api/records/'),{
+   cache:'no-store',redirect:'error',credentials:'same-origin',
+   ...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  });
+  const json=await res.json();
+  if(before!==generation||document.hidden||!res.ok)throw Error(json.error||'privacyFailure');
+  return json;
+ }
+ document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
+function privacyError(error){
+ const message=error?.message;
+ return message==='request_pending'?'requestPending':message==='review_unavailable'?'reviewUnavailable':message==='invalid_retention_rule'?'invalidRetention':'privacyFailure';
+}
+function renderPrivacyPanel(){
+ const requests=$('privacyRequests'),retention=$('privacyRetention'),audit=$('privacyAuditEntries');
+ if(!requests||!retention||!audit)return;
+ requests.replaceChildren();retention.replaceChildren();audit.replaceChildren();
+ if(!privacyLoaded){requests.append(make('p',t('privacyNotLoaded'),'empty'));return;}
+ const statusKey={pending_review:'pendingReview',reviewed_no_action:'reviewedNoAction',rejected:'rejected'};
+ for(const item of privacyRequests){
+  const entry=make('div',undefined,'privacy-entry'),details=make('div'),actions=make('div',undefined,'actions');
+  details.append(make('strong',item.subject_email||item.id),make('p',[t(statusKey[item.status]||'pendingReview'),item.source,dateText(item.created_at)].join(' · ')));
+  if(item.status==='pending_review'){
+   const review=button('reviewNoDeletion',event=>ask(event.currentTarget,item.id,'reviewed_no_action'));
+   const reject=button('rejectRequest',event=>ask(event.currentTarget,item.id,'rejected'));
+   actions.append(review,reject);
+  }
+  entry.append(details,actions);requests.append(entry);
+ }
+ if(!requests.children.length)empty(requests);
+ const queue=make('div');
+ async function review(offset){
+  try{
+   const result=await api('/api/booking/admin/privacy/retention-review?offset='+offset);
+   queue.replaceChildren();
+   for(const r of result.records)queue.append(make('p',[t('retention_'+r.category),r.email,dateText(r.review_at),r.record_id].join(' · ')));
+   if(!result.records.length)empty(queue);
+   if(result.next!==null)queue.append(button('reviewNext',()=>review(result.next)));
+  }catch(error){notice(privacyError(error),true);}
+ }
+ retention.append(button('reviewQueue',()=>review(0)),queue);
+ for(const rule of privacyRetention){
+  const form=make('form',undefined,'privacy-rule'),title=make('strong',t('retention_'+rule.category));
+  if(rule.review_months===12){
+   const line=make('p');line.append(title,' · '+t(rule.category==='accounts'?'accountPeriod':'historyPeriod'));
+   retention.append(line);continue;
+  }
+
+  retention.append(make('p',title.textContent+' · '+(rule.retention_days==null?'—':rule.retention_days+' '+t('retentionDays'))));
+ }
+ if(!privacyRetention.length)empty(retention);
+ const actionKeys={data_export:'dataExport',deletion_request_staged:'deletionStagedAction',deletion_request_reviewed:'deletionReviewAction',retention_rule_updated:'retentionUpdatedAction'};
+ for(const item of privacyAudit){
+  const entry=make('div',undefined,'privacy-entry'),details=make('div');
+  details.append(make('strong',t(actionKeys[item.action]||'privacyOperations')),
+   make('p',[item.actor_email||'',item.subject_email||'',dateText(item.created_at)].filter(Boolean).join(' · ')));
+  entry.append(details);audit.append(entry);
+ }
+ if(!audit.children.length)empty(audit);
+}
+async function loadPrivacyPanel(){
+ const before=generation;
+ try{
+  const [requestData,retentionData,auditData]=await Promise.all([
+   api('/api/booking/admin/privacy/requests'),
+   api('/api/booking/admin/privacy/retention'),
+   api('/api/booking/admin/privacy/audit')
+  ]);
+  if(before!==generation||document.hidden)return;
+  privacyRequests=requestData.requests;privacyRetention=retentionData.rules;privacyAudit=auditData.entries;privacyLoaded=true;
+  renderPrivacyPanel();
+ }catch(error){notice(privacyError(error),true);}
+}
+function ask(trigger,id,decision){
+ document.querySelector('#privacyPanel .decision')?.remove();
+ const box=make('div',undefined,'decision');
+ box.append(make('p',t(decision==='rejected'?'confirmReject':'confirmReview')),
+  button('back',()=>{box.remove();trigger.focus();}),
+  button('apply',()=>{box.remove();reviewDeletion(id,decision);}));
+ trigger.parentElement.after(box);
+ box.querySelector('button').focus();
+}
+async function reviewDeletion(id,decision){
+
+
+ try{
+  await api('/api/booking/admin/privacy/deletion-requests/review',{request_id:id,decision,confirm:true});
+  notice(decision==='rejected'?'deletionRejected':'deletionReviewed');await loadPrivacyPanel();
+ }catch(error){notice(privacyError(error),true);}
+}
+ $('refreshPrivacy').addEventListener('click',loadPrivacyPanel);
+ $('privacyExportForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  try{
+   const data=await api('/api/booking/admin/privacy/export',{email:$('privacyExportEmail').value,confirm_email:$('privacyExportConfirm').value});
+   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),link=make('a');
+   link.href=url;link.download='gestaltholic-data-export.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   notice('exportReady');$('privacyExportForm').reset();await loadPrivacyPanel();
+  }catch(error){notice(privacyError(error),true);}
+ });
+ $('privacyDeletionForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!$('privacyDeletionConfirm').checked)return notice('privacyFailure',true);
+  try{
+   await api('/api/booking/admin/privacy/deletion-requests',{
+    email:$('privacyDeletionEmail').value,source:$('privacyRequestSource').value,confirm:true,identity_verified:true
+   });
+   notice('deletionStaged');$('privacyDeletionForm').reset();await loadPrivacyPanel();
+  }catch(error){notice(privacyError(error),true);}
+ });
+}

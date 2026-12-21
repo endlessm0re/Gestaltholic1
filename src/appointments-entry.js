@@ -46,7 +46,7 @@ export async function appointmentRequest(r,e,keys,google,mail=false,paused=false
   const lang=['ka','en','ru'].includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'ka';
   const t=copy[lang],book='<a href="/booking?lang='+lang+'">'+esc(t.book)+'</a>';
   try{
-    if(['/admin/appointments','/admin/records.css','/admin/records.js'].includes(p)||p.startsWith('/admin/api/records/'))
+    if(['/admin/privacy','/admin/appointments','/admin/records.css','/admin/records.js'].includes(p)||p.startsWith('/admin/api/records/'))
       return await records(r,e,keys,lang,mail&&!paused);
     if(mail&&p==='/api/booking/preferences'){
       if(!['GET','POST'].includes(r.method))return new Response(null,{status:405});

@@ -111,7 +111,8 @@ async function reviewDeletion(request,e,admin){
    body.decision,admin.id,at,id,admin.id),
   query(e,`INSERT INTO privacy_admin_audit_log(id,actor_user_id,action,subject_user_id,request_id,details_json,created_at)
    SELECT ?,?,'deletion_request_reviewed',subject_user_id,id,?,?
-   FROM privacy_deletion_requests WHERE id=? AND status=? AND reviewed_by=?`,
+   FROM privacy_deletion_requests WHERE id=? AND status=? AND reviewed_by=?
+    AND NOT EXISTS (SELECT 1 FROM privacy_admin_audit_log log WHERE log.request_id=privacy_deletion_requests.id AND log.action='deletion_request_reviewed')`,
    uuid(),admin.id,JSON.stringify({decision:body.decision,data_deleted:false}),at,id,body.decision,admin.id)
  ]);
  if(result[0]?.meta?.changes!==1)return fail('review_unavailable',409);

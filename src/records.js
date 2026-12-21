@@ -1,4 +1,14 @@
 // Only called by the appointments candidate. The live schedule stays availability-only.
+import {adminPrivacyPanel} from './admin-page.js';
+import {LEGAL_DOCUMENT_VERSIONS} from './prelaunch.js';
+const privacyNames=['მონაცემთა დაცვა','Privacy operations','Защита данных'];
+function privacyPage(lang){
+ const title=privacyNames[languages.indexOf(lang)];
+ const head=page(lang).split('<main>')[0].replaceAll('/admin/appointments?lang=', '/admin/privacy?lang=').replace(/<title>.*?<\/title>/,'<title>'+title+'</title>');
+ return head+'<main>'+recordLink(lang)+'<h1>'+title+'</h1>'+
+  '<p><a href="/privacy?lang='+lang+'">'+LEGAL_DOCUMENT_VERSIONS.privacy+'</a> · <a href="/terms?lang='+lang+'">'+LEGAL_DOCUMENT_VERSIONS.terms+'</a></p>'+
+  '<p id="status" role="status"></p>'+adminPrivacyPanel.replace(' hidden','').replace('<h2 data-t="privacyOperations"></h2>','')+'</main></body></html>';
+}
 import {current} from './auth.js';
 import {matchesAdmin,verifyAccess} from './access.js';
 import {bookingRoutes} from './booking.js';
@@ -22,7 +32,7 @@ function page(lang){
   .replaceAll('/admin/?lang=', '/admin/appointments?lang=')
   .replace('/admin/calendar.js','/admin/records.js')
   .replace('</head>','<link rel="stylesheet" href="/admin/records.css"></head>')+
-  `<main><div class="top"><div><a href="/admin/?lang=${lang}">← ${label('schedule')}</a>
+  `<main><div class="top"><div><a href="/admin/?lang=${lang}">← ${label('schedule')}</a> · <a href="/admin/privacy?lang=${lang}">${privacyNames[i]}</a>
   <h1>${title}</h1><p>${label('zone')}</p></div><button id="refresh">${label('refresh')}</button></div>
   <p id="status" role="status" aria-live="polite"></p>
   <section class="panel"><form id="filters">
@@ -35,6 +45,8 @@ function page(lang){
   </section></main>`+shell.slice(shell.indexOf('<div hidden id="labels">')).replace('</main>','');
 }
 const api=new Map([['list','GET'],['cancel','POST'],['reschedule','POST'],['no-show','POST'],['resolve','POST']]);
+for(const name of ['requests','audit','retention','retention-review'])api.set('privacy/'+name,'GET');
+for(const name of ['export','deletion-requests','deletion-requests/review'])api.set('privacy/'+name,'POST');
 export async function records(r,e,keys,lang,mail=false){
  const u=new URL(r.url),p=u.pathname;
  const action=p.startsWith('/admin/api/records/')?p.slice('/admin/api/records/'.length):null;
@@ -49,6 +61,7 @@ export async function records(r,e,keys,lang,mail=false){
   u.pathname='/api/booking/admin/'+action;
   return await bookingRoutes(new Request(u.href,r),e,identity,{management:true})||reply(404);
  }
+ if(p==='/admin/privacy')return reply(200,privacyPage(lang),'text/html');
  if(p==='/admin/appointments')return reply(200,page(lang).replace('<main>',mail?'<main data-mail>':'<main>'),'text/html');
  if(!['/admin/records.css','/admin/records.js'].includes(p))return reply(404);
  const type=p.endsWith('.css')?'text/css':'text/javascript';

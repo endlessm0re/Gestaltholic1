@@ -35,3 +35,10 @@
 }
 @media(max-width:410px){#filters{grid-template-columns:1fr}}
 #rows .commands>select{grid-column:1/-1}
+#privacyPanel{overflow-wrap:anywhere}
+#privacyPanel .privacy-form,#privacyPanel .privacy-entry,#privacyPanel .decision{display:grid;gap:1rem;padding:1.25rem 0;border-bottom:1px solid var(--border)}
+#privacyPanel .actions{display:flex;flex-wrap:wrap;gap:1rem}
+#privacyPanel .check{display:flex;align-items:start;gap:.8rem}
+#privacyPanel input[type=checkbox]{width:1.3rem;height:1.3rem;flex:none}
+#privacyPanel button{width:fit-content;max-width:100%;white-space:normal}
+#privacyPanel h3{margin-top:1.75rem}

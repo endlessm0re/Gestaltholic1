@@ -15,7 +15,7 @@ createServer(async(req,res)=>{
     if(url.origin!==origin)return deny(403);
     const path=url.pathname;
     if(['/', '/account/'].includes(path))return res.writeHead(303,{Location:'/admin/appointments?lang=en'}).end();
-    if(!path.startsWith('/admin/')&&!isPublicAssetPath(path))return deny(404);
+    if(!['/terms','/privacy'].includes(path)&&!path.startsWith('/admin/')&&!isPublicAssetPath(path))return deny(404);
     let data;
     if(req.method==='POST'){
       if(req.headers.origin!==origin||req.headers['content-type']!=='application/json'||!path.startsWith('/admin/api/'))return deny(403);
@@ -27,7 +27,7 @@ createServer(async(req,res)=>{
     const headers=Object.fromEntries(r.headers);
     delete headers['content-length'];
     let bytes=Buffer.from(await r.arrayBuffer());
-    if(['/admin/','/admin/appointments'].includes(path))bytes=Buffer.from(bytes.toString().replace('<main>','<main><p>Local preview · Temporary data · Simulated administrator</p>'));
+    if(['/admin/','/admin/appointments','/admin/privacy'].includes(path))bytes=Buffer.from(bytes.toString().replace('<main>','<main><p>Local preview · Temporary data · Simulated administrator</p>'));
     res.writeHead(r.status,{...headers,'cache-control':'no-store'}).end(bytes);
   }catch{deny(400);}
 }).listen(8792,'127.0.0.1',()=>console.log('Local, temporary schedule only. '+origin+'/admin/appointments?lang=en'));

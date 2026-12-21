@@ -333,3 +333,19 @@ therapist cancellations remain under individual review. Verify any disruption
 before recording it. Arrange replacement sessions separately. These operations
 record decisions only. They cannot send money or create replacement bookings.
 Keep the existing production entry, flags, Access rules and schema 13.
+
+Phase 15 • Local privacy and policy review
+Run node scripts/preview-records.mjs and open /admin/privacy?lang=en on port
+8792. Use only fictional alice@preview.local. Refresh to load sensitive data.
+The staging administrator cannot close their own request. A distinct authorized
+administrator is required. Neither review outcome erases records. Retention
+rules are read-only here. No automatic erasure or new permissions are enabled.
+For a real request verify identity, handle exports securely and restrict copies.
+No live erasure workflow is provided. Establish the practice's process before launch.
+
+Run node scripts/review-policies.mjs to verify six current archive snapshots.
+Review /privacy and /terms in ka, en and ru. Confirm controller details,
+contact, recipients, retention and rights, adult eligibility, fees, transfer
+and credit rules, cancellations and optional reminders against actual practice.
+Publish reviewed wording under new immutable versions only. Preserve the old
+documents, hashes and acceptances. Drafts still block production booking.
