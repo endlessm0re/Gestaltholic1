@@ -349,3 +349,24 @@ contact, recipients, retention and rights, adult eligibility, fees, transfer
 and credit rules, cancellations and optional reminders against actual practice.
 Publish reviewed wording under new immutable versions only. Preserve the old
 documents, hashes and acceptances. Drafts still block production booking.
+
+Phase 16 • Google readiness • no deployment
+Run node scripts/google-readiness.mjs from the repository root. It checks
+the configured release and runs the schedule handler against temporary data.
+Optional comparison: node scripts/google-readiness.mjs "$env:TEMP\google-uris.json"
+Create that file outside the repository from just the two lists displayed in
+the actual customer Web client. Example structure only:
+{"redirect_uris":["...","..."],"javascript_origins":["...","..."]}
+Origins are optional for this server flow. Never include credentials.
+
+Identify the live customer client by matching its client_id locally in the
+browser's Google authorization request. Keep the entire URL and all tokens
+private. Verify the project ID, audience, publishing and verification status,
+support inbox, homepage, privacy and terms links, domain ownership and scopes
+(openid email). Check the apex and www callbacks exactly as printed.
+Keep development clients in a separate development project. Cloudflare Access
+uses its own Google integration. Inventory dependencies before changing any
+client or project. Do not rotate, delete, publish or change secrets in this step.
+Check sign-in, refresh and sign-out with an authorized non-admin adult test
+account. Confirm admin access still requires Access, MFA and the site role.
+Keep booking and mail off. Resolve policy drafts separately before launch.
