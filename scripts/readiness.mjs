@@ -1,0 +1,23 @@
+// Offline only. Never loads provider secrets or runs Wrangler.
+import {checkProduction} from './public-release.mjs';
+import {LEGAL_DOCUMENT_VERSIONS} from '../src/prelaunch.js';
+import {finalDocuments} from '../src/appointments-entry.js';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const config=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
+const mode=checkProduction();
+assert.equal(mode,'admin-schedule','Reassess Phase 18 before changing the production entry');
+const db=config.d1_databases.filter(x=>x.binding==='DB');
+const media=config.r2_buckets.filter(x=>x.binding==='MEDIA');
+assert.equal(db.length,1);
+assert.equal(db[0].database_name,'gestaltholic-db');
+assert.equal(db[0].migrations_dir,'migrations');
+assert.equal(media.length,1);
+assert.equal(media[0].bucket_name,'gestaltholic-media');
+assert.equal(media[0].jurisdiction,'eu');
+console.log('Local configuration passed:',mode);
+console.log('Booking, email login, outgoing email, notifications and news are off.');
+console.log('Policy versions:',LEGAL_DOCUMENT_VERSIONS.privacy,LEGAL_DOCUMENT_VERSIONS.terms);
+console.log(finalDocuments()?'Policy identifiers look final. Review actual wording.':'BLOCKED: booking documents are drafts.');
+console.log('NOT CLEARED FOR LAUNCH. Remote resources, identities, delivery and rollback are unverified.');
+if(process.argv.includes('--require-launch'))process.exitCode=1;

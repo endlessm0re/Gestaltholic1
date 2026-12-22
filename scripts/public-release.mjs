@@ -35,6 +35,9 @@ export function validateRelease(config, review) {
       !hosts.every(host => config.routes.some(r => r.pattern===host && r.custom_domain===true))) {
     throw Error('Unexpected public routes');
   }
+  // News has a separate schema and storage rehearsal pending.
+  if (Object.hasOwn(vars,'PRODUCTION_NEWS_ENABLED') && vars.PRODUCTION_NEWS_ENABLED !== 'false')
+    throw Error('Keep news disabled until D1 and R2 staging checks are complete');
   for (const gate of privateGates) {
     if (vars[gate] !== 'false') throw Error('Keep '+gate+' locked');
   }

@@ -1,3 +1,28 @@
+PHASE 18A | Offline readiness review | Source 20a0284
+This section supersedes historical deployment steps below. Keep admin-schedule.
+Run npm run build, node scripts/readiness.mjs and node scripts/review-policies.mjs.
+The optional --require-launch check intentionally exits 1 throughout this phase.
+No local check authorizes a release. Never merge to main as a staging step.
+
+Next steps before a separate production release
+1. Finalize actual privacy and booking wording in ka/en/ru including retention,
+   cancellation, credit, payment, adult eligibility and notification consent.
+   Preserve historical snapshots. Do not just rename drafts. Test reviewer separation.
+2. Use separate staging DB, private bucket, secrets and controlled mail recipients.
+   Verify schema 13, rehearse backup and restore, then test scripts/news-schema.sql
+   in staging only. It is outside migrations. Test upload, display, deletion, cleanup
+   after partial failures and review file validation. Keep news disabled in production.
+3. Verify customer Google sign-in, another customer's data isolation, session expiry,
+   Access + MFA on admin UI and APIs, and denial for ordinary signed-in users.
+   Rehearse booking conflicts, group capacity, consent withdrawal and admin actions.
+4. Test Resend sender DNS, webhooks, retries, opt-out, reminders, recipient list and
+   queue pause in isolation. Verify no sensitive details in messages or logs.
+5. Recheck accessibility, translations and indexing rules. Review candidate changes
+   against release guards, including the news lock, before changing any gate.
+   Record current Worker version and rollback plan. Inspect staged bindings and
+   settings before deployment. Verify after deployment and after main auto-deploy.
+   Worker rollback alone does not revert database writes or sent mail.
+
 GESTALTHOLIC | PHASE 13 | LOCAL EMAIL REVIEW
 
 Base 83858d7 with the Georgian date correction. Live mode stays admin-schedule.
