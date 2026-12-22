@@ -425,3 +425,15 @@ in terms 1/4 and privacy 1/3/9, provider processing locations and transfers,
 sensitive data safeguards and request handling. Confirm actual retention
 review and refund procedures. Revisit disabled-feature wording at activation.
 Keep historical consent snapshots unchanged. No activation in this patch.
+
+Phase 18D | Offline staging rehearsal | base 5aea32f
+Run node scripts/rehearse.mjs from the project root with Node 24.
+Tests use generated identities, disposable SQLite, fake object storage and mail.
+The backup test reopens a temporary SQLite copy. No cloud restore is performed.
+Never resume delivery from a restored queue without reconciling already sent
+events. Restoring a database does not reverse sent emails or restore R2 files.
+Before remote testing use a separate Worker, empty staging DB and private bucket,
+distinct Access audience, test credentials and controlled inboxes only. No
+production routes, real customer records, automatic cron or production secrets.
+Do not deploy a fixture or bypass the draft lock. The current results do not
+verify Cloudflare permissions, actual mail delivery or webhook signing keys.
