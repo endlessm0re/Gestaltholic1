@@ -1,3 +1,5 @@
+import {publicNews,image} from './news.js';
+import {enhance} from "./discovery.js";
 // Phase 11. Only the default handler is a Worker entry. Draft review runs in Node.
 import {records,recordLink} from './records.js';
 import {scheduleRequest} from './schedule-entry.js';
@@ -40,12 +42,19 @@ function documentPage(original,kind,lang){
     '<p><a href="/booking?lang='+lang+'">'+esc(copy[lang].book)+'</a></p>'+original.slice(end);
 }
 // Exact customer allowlist. All admin, Google and other requests keep the Phase 10 router.
-export async function appointmentRequest(r,e,keys,google,mail=false,paused=false){
+export async function appointmentRequest(request,...options){
+  return enhance(request,await route(request,...options));
+}
+async function route(r,e,keys,google,mail=false,paused=false){
   const url=new URL(r.url),p=url.pathname;
   if(!isProductionOrigin(url.origin)||!configured(e))return unavailable();
   const lang=['ka','en','ru'].includes(url.searchParams.get('lang'))?url.searchParams.get('lang'):'ka';
   const t=copy[lang],book='<a href="/booking?lang='+lang+'">'+esc(t.book)+'</a>';
   try{
+    if(e.PRODUCTION_NEWS_ENABLED==='true'){
+      if(p.startsWith('/news-image/'))return await image(r,e,p.slice(12));
+      if(['/admin/news','/admin/news.js','/admin/news/publish','/admin/news/remove'].includes(p))return await records(r,e,keys,lang);
+    }
     if(['/admin/privacy','/admin/appointments','/admin/records.css','/admin/records.js'].includes(p)||p.startsWith('/admin/api/records/'))
       return await records(r,e,keys,lang,mail&&!paused);
     if(mail&&p==='/api/booking/preferences'){
@@ -83,7 +92,7 @@ export async function appointmentRequest(r,e,keys,google,mail=false,paused=false
     if(['/','/index.html','/services','/services/','/services.html'].includes(p)){
       const body=productionPublicHtml(p==='/index.html'?new URL('/'+url.search,url):url,true).replaceAll('href="/booking.html"','href="/booking?lang='+lang+'"')
         .replace('</a></nav>','</a><a class="nav-link" href="/account/?lang='+lang+'">'+esc(accountText[lang].account)+'</a></nav>');
-      return html(res,body);
+      return html(res,e.PRODUCTION_NEWS_ENABLED==='true'?await publicNews(body,e,lang):body);
     }
     if(p==='/account/')return html(res,(await res.text()).replace(esc(accountText[lang].note),book));
     if(p==='/terms'||p==='/privacy')return html(res,documentPage(await res.text(),p.slice(1),lang));

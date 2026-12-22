@@ -1,3 +1,4 @@
+import {editor,mutate,newsLink} from './news.js';
 // Only called by the appointments candidate. The live schedule stays availability-only.
 import {adminPrivacyPanel} from './admin-page.js';
 import {LEGAL_DOCUMENT_VERSIONS} from './prelaunch.js';
@@ -51,19 +52,23 @@ export async function records(r,e,keys,lang,mail=false){
  const u=new URL(r.url),p=u.pathname;
  const action=p.startsWith('/admin/api/records/')?p.slice('/admin/api/records/'.length):null;
  if(action!==null&&!api.has(action))return reply(404);
- if(r.method!==(api.get(action)||'GET'))return reply(405);
+ const news=e.PRODUCTION_NEWS_ENABLED==='true';
+ const write=news&&['/admin/news/publish','/admin/news/remove'].includes(p);
+ if(r.method!==(write?'POST':api.get(action)||'GET'))return reply(405);
  let identity;
  try{identity=await verifyAccess(r,e,keys);}catch{return reply(403);}
  if((await e.DB.prepare('SELECT value FROM app_metadata WHERE key=?').bind('schema_version').first())?.value!=='13')return reply(503);
  const user=await current(r,e);
  if(!matchesAdmin(identity,user)||!await e.DB.prepare('SELECT 1 FROM auth_google WHERE user_id=?').bind(user.id).first())return reply(403);
+ if(write)return mutate(r,e,p.split('/').pop(),reply);
+ if(news&&p==='/admin/news')return reply(200,await editor(page(lang),e,lang,recordLink(lang)),'text/html');
  if(action){
   u.pathname='/api/booking/admin/'+action;
   return await bookingRoutes(new Request(u.href,r),e,identity,{management:true})||reply(404);
  }
  if(p==='/admin/privacy')return reply(200,privacyPage(lang),'text/html');
- if(p==='/admin/appointments')return reply(200,page(lang).replace('<main>',mail?'<main data-mail>':'<main>'),'text/html');
- if(!['/admin/records.css','/admin/records.js'].includes(p))return reply(404);
+ if(p==='/admin/appointments')return reply(200,page(lang).replace('<h1>',news?newsLink(lang)+'<h1>':'<h1>').replace('<main>',mail?'<main data-mail>':'<main>'),'text/html');
+ if(!(news&&p==='/admin/news.js')&&!['/admin/records.css','/admin/records.js'].includes(p))return reply(404);
  const type=p.endsWith('.css')?'text/css':'text/javascript';
  const file=await e.ASSETS.fetch(new Request(u.origin+p.slice(6)));
  if(file.status!==200||!file.headers.get('Content-Type')?.includes(type.slice(5)))return reply(404);

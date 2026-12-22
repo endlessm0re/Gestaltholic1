@@ -370,3 +370,24 @@ client or project. Do not rotate, delete, publish or change secrets in this step
 Check sign-in, refresh and sign-out with an authorized non-admin adult test
 account. Confirm admin access still requires Access, MFA and the site role.
 Keep booking and mail off. Resolve policy drafts separately before launch.
+
+Phase 17 — public discovery and keyboard access
+Candidate only. Preview with node scripts/preview-discovery.mjs on port 8794.
+Check / and /services in ka, en and ru, both themes, narrow screens and zoom.
+Tab then Enter should move focus to main. Check motion reduction and contrast.
+Only public pages and assets are available in this preview. Booking links are inert here.
+Keep noindex through staging. Before public indexing review the final rendered pages,
+canonical URLs, language links and crawler rules. Keep private routes excluded.
+The active schedule entry and reviewed file digests remain unchanged.
+
+Phase 17.5 — news candidate (off by default)
+Run node scripts/preview-news.mjs locally. No external storage. Preview routes
+are limited to news, public pages and supporting assets. Sample posts reset on restart.
+In a separate staging environment test scripts/news-schema.sql on an isolated D1
+copy and verify private MEDIA binding, Access coverage of /admin/*, and the
+PRODUCTION_NEWS_ENABLED flag with the appointments candidate. No changes to
+the live schedule entry. Do not apply schema or enable during installation.
+Check publishing and removal in all languages, both themes and keyboard navigation.
+Only publish material cleared for public use. All dates are display dates, even
+future dates. Limit 30 posts. Verify R2 cleanup after failures (D1 and R2 writes
+are separate). Validate actual uploads on target browsers before launch.
