@@ -416,3 +416,12 @@ Check publishing and removal in all languages, both themes and keyboard navigati
 Only publish material cleared for public use. All dates are display dates, even
 future dates. Limit 30 posts. Verify R2 cleanup after failures (D1 and R2 writes
 are separate). Validate actual uploads on target browsers before launch.
+
+Phase 18B | node scripts/policy-preview.mjs | loopback only
+The second section of each document shows proposed current-service wording.
+Expand the original below it. Version labels identify source drafts only.
+Do not publish this comparison. Review remaining planned sign-in references
+in terms 1/4 and privacy 1/3/9, provider processing locations and transfers,
+sensitive data safeguards and request handling. Confirm actual retention
+review and refund procedures. Revisit disabled-feature wording at activation.
+Keep historical consent snapshots unchanged. No activation in this patch.
