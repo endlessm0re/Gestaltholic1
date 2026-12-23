@@ -1,12 +1,32 @@
 {
- "name":"gestaltholic-staging",
- "main":"src/staging-entry.js",
- "compatibility_date":"2026-11-01",
- "workers_dev":false,
- "preview_urls":false,
- "routes":[],
- "triggers":{"crons":[]},
- "vars":{"ENVIRONMENT":"staging"},
- "d1_databases":[{"binding":"DB","database_name":"gestaltholic-staging-db","database_id":"2e899aa4-78b2-49ea-be77-529236befe2a","migrations_dir":"migrations"}],
- "r2_buckets":[{"binding":"MEDIA","bucket_name":"gestaltholic-staging-media","jurisdiction":"eu"}]
+  "name": "gestaltholic-staging",
+  "main": "src/staging-entry.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "triggers": {
+    "crons": []
+  },
+  "vars": {
+    "ENVIRONMENT": "staging",
+    "STAGING_ACCESS_ISSUER": "https://soft-breeze-038e.cloudflareaccess.com",
+    "STAGING_ACCESS_EMAILS": "gestaltholic@gmail.com",
+    "STAGING_ACCESS_AUDIENCE": "e4777024467eb8e677b8e700405b82754d278250eac73d788ba20ee95c67ba7a"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gestaltholic-staging-db",
+      "database_id": "2e899aa4-78b2-49ea-be77-529236befe2a",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "gestaltholic-staging-media",
+      "jurisdiction": "eu"
+    }
+  ]
 }
