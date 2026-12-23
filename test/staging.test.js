@@ -22,7 +22,7 @@ test('Staging resources are isolated and local development has no remote binding
  assert.notEqual(p.d1_databases[0].database_id,s.d1_databases[0].database_id);
  assert.equal(s.workers_dev,false);
  assert.equal(s.preview_urls,false);
- assert.deepEqual(s.routes,[]);
+ assert.deepEqual(s.routes,[{pattern:'staging.gestaltholic.com',custom_domain:true}]);
  assert.deepEqual(s.triggers,{crons:[]});
  assert.equal(s.assets,undefined);
 });
