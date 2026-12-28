@@ -10,7 +10,7 @@
     { "pattern": "staging.gestaltholic.com", "custom_domain": true }
   ],
   "triggers": {
-    "crons": []
+    "crons": ["*/5 * * * *"]
   },
   "vars": {
     "ENVIRONMENT": "staging",
