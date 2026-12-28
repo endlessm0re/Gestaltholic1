@@ -10,3 +10,5 @@ node_modules/
 *.sql.bak
 *.sql.backup
 *.log
+
+.staging-app/
