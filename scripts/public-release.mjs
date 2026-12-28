@@ -1,3 +1,4 @@
+import {checkTargets} from './production-targets.mjs';
 import {finalDocuments} from '../src/appointments-entry.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -85,6 +86,7 @@ export function validateScheduleRelease(config,review,manifest){
 export function checkProduction() {
   const read = name => JSON.parse(readFileSync(new URL('../'+name, import.meta.url),'utf8'));
   const config=read('wrangler.jsonc'), review=read('public-review.json');
+  checkTargets(config);
   if(config.main==='src/notification-entry.js')return validateNotificationRelease(config,review,read('google-review.json'));
   if(config.main==='src/appointments-entry.js')return validateAppointmentRelease(config,review,read('google-review.json'));
   if(config.main==='src/schedule-entry.js')return validateScheduleRelease(config,review,read('google-review.json'));

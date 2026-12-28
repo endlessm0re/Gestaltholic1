@@ -2,7 +2,7 @@
 import {legalDocumentSnapshot} from '../src/prelaunch.js';
 import {createServer} from 'node:http';
 import {pathToFileURL} from 'node:url';
-const labels={
+export const labels={
  ka:['სამუშაო ვერსია','მოქმედი სერვისები','საიტზე Google-ის ანგარიშით შესვლა შესაძლებელია. ონლაინ დაჯავშნა, ელფოსტით შესვლა და ავტომატური შეტყობინებები ამჟამად გამორთულია. საიტი თანხას ავტომატურად არ ჩამოგაჭრით. სესიები განკუთვნილია მხოლოდ 18 წლის და უფროსი ასაკის პირებისთვის.','დაჯავშნის პირობები','კონფიდენციალურობა','თავდაპირველი ტექსტი','ანგარიში და დაჯავშნა','შესვლისას ვიყენებთ Google-ის ანგარიშის იდენტიფიკატორს და დადასტურებულ ელფოსტას. სესიის ქუქი გინარჩუნებთ ავტორიზაციას. დაჯავშნისას მონაცემების გამოყენება აღწერილია ქვემოთ.'],
  en:['Draft for review','Available services','You can sign in with Google. Online booking, email sign-in and automatic notifications are currently disabled. The website does not collect payments automatically. Sessions are for adults aged 18 or older.','Booking terms','Privacy','Original wording','Accounts and bookings','At sign-in we use your Google account identifier and verified email address. A session cookie keeps you signed in. The sections below explain how booking data would be used.'],
  ru:['Проект для проверки','Доступные услуги','Вход через Google доступен. Онлайн-запись, вход по электронной почте и автоматические уведомления сейчас отключены. Сайт не списывает деньги автоматически. Сеансы предназначены только для лиц от 18 лет.','Условия записи','Конфиденциальность','Исходный текст','Аккаунт и запись','При входе мы используем идентификатор аккаунта Google и подтверждённый адрес электронной почты. Сеансовый файл cookie сохраняет сеанс входа. Ниже описано, как будут использоваться данные записи.']
