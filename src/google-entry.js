@@ -73,12 +73,19 @@ export async function googleRequest(request,env,googleFetcher){
     if(url.searchParams.has('version')||url.searchParams.has('sha256'))return reply(404);
     return html(render(path,lang));
   }
-  const response=await handleRequest(request,base);
+  let response=await handleRequest(request,base);
   if(request.method==='GET'&&response.ok&&['/','/services','/services/','/services.html'].includes(path)){
     const original=await response.text();
     const afterContact='</a></nav>';
     if(original.split(afterContact).length!==2)return reply(503);
-    return html(original.replace(afterContact,`</a><a class="nav-link" href="/account/?lang=${lang}">${esc(accountText[lang].account)}</a></nav>`));
+    response=html(original.replace(afterContact,`</a><a class="nav-link" href="/account/?lang=${lang}">${esc(accountText[lang].account)}</a></nav>`));
+  }
+  // Only the six canonical sitemap URLs are eligible for search results.
+  if (env.PUBLIC_LEGAL_APPROVED === 'true' && response.status === 200 &&
+      url.origin === 'https://gestaltholic.com' && (path === '/' || path === '/services') &&
+      ['?lang=ka', '?lang=en', '?lang=ru'].includes(url.search) &&
+      response.headers.get('Content-Type')?.startsWith('text/html')) {
+    response.headers.delete('X-Robots-Tag');
   }
   return response;
 }
