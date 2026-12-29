@@ -60,6 +60,19 @@ function services(t, action) {
   </section>`;
 }
 
+function publicMetadata(t, lang, path) {
+  const link = code => `https://gestaltholic.com${path}?lang=${code}`;
+  const text = path === '/' ? t.hero_subtitle :
+    [t.service_indiv_title, t.service_couples_title, t.service_group_title, t.adults].join(' · ');
+  const description = text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+  const alternates = Object.keys(names).map(code =>
+    `<link rel="alternate" hreflang="${code}" href="${link(code)}">`);
+  return `<meta name="description" content="${description}">
+    <link rel="canonical" href="${link(lang)}">
+    ${alternates.join('\n    ')}
+    <link rel="alternate" hreflang="x-default" href="${link('ka')}">`;
+}
+
 export function productionPublicHtml(url, bookingReady) {
   const language = url.searchParams.get('lang');
   const lang = ['ka','en','ru'].includes(language) ? language : 'ka';
@@ -71,6 +84,7 @@ export function productionPublicHtml(url, bookingReady) {
   return `<!doctype html><html lang="${lang}"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Gestaltholic</title>
+    ${publicMetadata(t, lang, here)}
     <script src="/practice.js"></script><script src="/appearance.js"></script>
     <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/appearance.css">
     <link rel="stylesheet" href="/garden.css"><link rel="stylesheet" href="/practice.css">

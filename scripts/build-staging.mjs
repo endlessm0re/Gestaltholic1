@@ -46,6 +46,7 @@ for(const file of readdirSync('src')){
   code=once(code,'if(!n||!notificationStillValid(n,t)){',
    "if(!n||!notificationStillValid(n,t)||!e.stagingAllowed(n,n.audience==='customer'?n.customer_email:n.recipient_email)){");
  }
- if(file==='discovery.js')code=once(code,'https://gestaltholic.com',host);
+ // Adapt metadata and sitemap URLs only. Keep the indexing allowlist production-only.
+ if(file==='public-site.js'||file==='worker.js')code=once(code,'https://gestaltholic.com',host);
  writeFileSync('.staging-app/'+file,code);
 }

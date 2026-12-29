@@ -247,3 +247,27 @@ test('Staging admin mail uses the Tbilisi calendar day in all supported language
   assert.ok(body.includes('?lang='+language+'&day=2026-12-30'));
  }
 });
+
+test('Staging public metadata and sitemap stay on staging with indexing disabled', async () => {
+ const {googleRequest}=await import('../.staging-app/google-entry.js');
+ const origin='https://staging.gestaltholic.com';
+ const env={...JSON.parse(readFileSync('wrangler.jsonc','utf8')).vars,
+  GOOGLE_CLIENT_ID:'fixture', GOOGLE_CLIENT_SECRET:'fixture', AUTH_RATE_LIMIT_SECRET:'x'.repeat(36),
+  DB:{prepare(){throw Error('offline');}}};
+ const get=async path=>{
+  const response=await googleRequest(new Request(origin+path),env);
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('X-Robots-Tag'),'noindex, nofollow');
+  return response.text();
+ };
+ const xml=await get('/sitemap.xml');
+ const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+ assert.equal(urls.length,6);
+ for(const page of ['/','/services']) for(const lang of ['ka','en','ru']){
+  const path=page+'?lang='+lang;
+  assert.ok(urls.includes(origin+path));
+  const html=await get(path);
+  assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'));
+  assert.ok(!html.includes('href="https://gestaltholic.com'));
+ }
+});
