@@ -66,6 +66,20 @@ export async function handleRequest(request,env,accessFetcher) {
     return handleResendWebhook(request,env);
   }
   const published=production&&env.PRODUCTION_PUBLIC_SITE_ENABLED==='true'&&env.PUBLIC_LEGAL_APPROVED==='true';
+  if (published && url.pathname === '/sitemap.xml') {
+    if (!['GET', 'HEAD'].includes(request.method)) {
+      return reply('Method not allowed', 405, 'text/plain; charset=utf-8', {Allow: 'GET, HEAD'});
+    }
+    // Only public canonical URLs. Never reflect the request host or query string.
+    const entries = ['/', '/services'].flatMap(path =>
+      ['ka', 'en', 'ru'].map(lang =>
+        `  <url><loc>https://gestaltholic.com${path}?lang=${lang}</loc></url>`));
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries.join('\n')}
+</urlset>`;
+    return reply(request.method === 'HEAD' ? null : xml, 200, 'application/xml; charset=utf-8');
+  }
   const informationOnly=published&&!productionAuthGateOpen(env);
   if(url.pathname==='/api/legal-document'){
     if(informationOnly)return reply('Not found',404);
