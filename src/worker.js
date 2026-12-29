@@ -66,6 +66,13 @@ export async function handleRequest(request,env,accessFetcher) {
     return handleResendWebhook(request,env);
   }
   const published=production&&env.PRODUCTION_PUBLIC_SITE_ENABLED==='true'&&env.PUBLIC_LEGAL_APPROVED==='true';
+  // Browsers request this automatically. No public icon has been supplied.
+  if (published && url.pathname === '/favicon.ico') {
+    if (!['GET', 'HEAD'].includes(request.method)) {
+      return reply('Method not allowed', 405, 'text/plain; charset=utf-8', {Allow: 'GET, HEAD'});
+    }
+    return new Response(null, {status: 204, headers: baseHeaders});
+  }
   if (published && url.pathname === '/sitemap.xml') {
     if (!['GET', 'HEAD'].includes(request.method)) {
       return reply('Method not allowed', 405, 'text/plain; charset=utf-8', {Allow: 'GET, HEAD'});
