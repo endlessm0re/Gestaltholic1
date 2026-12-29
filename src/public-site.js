@@ -11,6 +11,8 @@ const assets = new Set([
 ]);
 export const isPublicPagePath = path => pages.has(path);
 export const isPublicAssetPath = path => assets.has(path);
+const names={ka:'ქართული',en:'English',ru:'Русский'};
+const skip={ka:'მთავარ შინაარსზე გადასვლა',en:'Skip to main content',ru:'Перейти к основному содержанию'};
 const types = [['individual','indiv',75], ['couples','couples',130], ['group','group',60]];
 const themeSwitch = `<button class="theme-switch" type="button" hidden aria-pressed="false" aria-label="მუქი რეჟიმი">
 <svg aria-hidden="true" viewBox="0 0 24 24" class="night-icon"><path d="M20.8 13.8A9.1 9.1 0 0 1 10.2 3.2a9 9 0 1 0 10.6 10.6Z"/></svg>
@@ -68,11 +70,12 @@ export function productionPublicHtml(url, bookingReady) {
   const action = booking || `<p class="booking-note">${t.unavailable}</p>`;
   return `<!doctype html><html lang="${lang}"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Gestaltholic${isHome ? '' : ' · '+t.services}</title>
+    <title>Gestaltholic</title>
     <script src="/practice.js"></script><script src="/appearance.js"></script>
     <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/appearance.css">
     <link rel="stylesheet" href="/garden.css"><link rel="stylesheet" href="/practice.css">
     </head><body>
+    <a class="practice-skip" href="#practice-content">${skip[lang]}</a>
     <header class="site-nav"><div class="container practice-nav">
       <a class="brand-logo" href="/?lang=${lang}"><span class="brand-icon"></span>Gestaltholic</a>
       <nav><a class="nav-link" ${isHome?'aria-current="page"':''} href="/?lang=${lang}">${t.home}</a>
@@ -80,10 +83,10 @@ export function productionPublicHtml(url, bookingReady) {
       <a class="nav-link" href="#contact">${t.contact}</a></nav>
       <div class="header-tools"><div class="languages" role="group" aria-label="${t.language}">
       ${Object.entries({ka:'ქარ',en:'EN',ru:'RU'}).map(([code,label]) =>
-        `<a lang="${code}" hreflang="${code}" ${lang===code?'aria-current="true"':''} href="${here}?lang=${code}">${label}</a>`).join('')}
+        `<a lang="${code}" aria-label="${names[code]}" hreflang="${code}" ${lang===code?'aria-current="true"':''} href="${here}?lang=${code}">${label}</a>`).join('')}
       </div>${themeSwitch}</div>
     </div></header>
-    <main>${isHome ? home(t,lang,booking || `<a class="btn-pill btn-sage" href="/services?lang=${lang}">${t.services} →</a>`) : services(t,action)}
+    <main id="practice-content" tabindex="-1">${isHome ? home(t,lang,booking || `<a class="btn-pill btn-sage" href="/services?lang=${lang}">${t.services} →</a>`) : services(t,action)}
     ${isHome ? `<div class="container practice-end"><p>${t.adults}</p>${action}</div>` : ''}</main>
     <footer class="site-footer" id="contact"><div class="container practice-footer">
       <div><h2>${t.name}</h2><a href="mailto:gestaltholic@gmail.com">gestaltholic@gmail.com</a></div>
