@@ -2,7 +2,6 @@ import {copy} from './public-copy.js';
 import {isPublicPagePath} from './public-site.js';
 
 const languages=['ka','en','ru'];
-const titles={ka:'გეშტალტთერაპია',en:'Gestalt therapy',ru:'Гештальт-терапия'};
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const css=`
 main #newsSection.section {background:none;scroll-margin-top:8rem;overflow-wrap:anywhere}
@@ -27,13 +26,11 @@ export async function enhance(request,response){
     if(!lang)return new Response(null,{status:503});
     const t=copy[lang], services=path.startsWith('/services');
     const link=l=>'https://gestaltholic.com'+(services?'/services':'/')+'?lang='+l;
-    const title=(services?t.services+' · ':'')+titles[lang]+' · Gestaltholic';
     const description=services?[t.service_indiv_title,t.service_couples_title,t.service_group_title,t.adults].join(' · '):t.hero_subtitle;
-    const metadata=`<title>${escape(title)}</title>
-<meta name="description" content="${escape(description)}">
+    const metadata=`<meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${link(lang)}">
 ${[...languages,'x-default'].map(l=>`<link rel="alternate" hreflang="${l}" href="${link(l==='x-default'?'ka':l)}">`).join('\n')}`;
-    body=body.replace(/<title>.*?<\/title>/,()=>metadata);
+    body=body.replace('</title>',()=>'</title>\n'+metadata);
   }
   const headers=new Headers(response.headers);
   for(const h of ['content-length','etag','content-encoding','last-modified'])headers.delete(h);

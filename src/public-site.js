@@ -70,7 +70,7 @@ export function productionPublicHtml(url, bookingReady) {
   const action = booking || `<p class="booking-note">${t.unavailable}</p>`;
   return `<!doctype html><html lang="${lang}"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Gestaltholic${isHome ? '' : ' · '+t.services}</title>
+    <title>Gestaltholic</title>
     <script src="/practice.js"></script><script src="/appearance.js"></script>
     <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/appearance.css">
     <link rel="stylesheet" href="/garden.css"><link rel="stylesheet" href="/practice.css">
