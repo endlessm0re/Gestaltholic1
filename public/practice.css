@@ -34,3 +34,15 @@
   .practice-nav nav {gap:10px;flex-wrap:wrap}
   .practice-nav .nav-link {font-size:.85rem}
 }
+
+/* First keyboard stop on the public pages. */
+.practice-skip {
+  position:fixed;top:1rem;left:1rem;z-index:9999;
+  max-width:calc(100% - 2rem);box-sizing:border-box;
+  background:var(--paper);color:var(--ink);padding:.75rem 1rem;
+  border-radius:.5rem;transform:translateY(calc(-100% - 2rem));
+}
+.practice-skip:focus {transform:none}
+@media(max-width:960px) {
+  .practice-policy p + p {margin-block-start:1em}
+}
