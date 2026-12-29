@@ -103,7 +103,12 @@ export function productionPublicHtml(url, bookingReady) {
     <main id="practice-content" tabindex="-1">${isHome ? home(t,lang,booking || `<a class="btn-pill btn-sage" href="/services?lang=${lang}">${t.services} →</a>`) : services(t,action)}
     ${isHome ? `<div class="container practice-end"><p>${t.adults}</p>${action}</div>` : ''}</main>
     <footer class="site-footer" id="contact"><div class="container practice-footer">
-      <div><h2>${t.name}</h2><a href="mailto:gestaltholic@gmail.com">gestaltholic@gmail.com</a></div>
-      <a href="/privacy?lang=${lang}">${t.privacy}</a><a href="/terms?lang=${lang}">${t.terms}</a>
+      <div><h2><span>${t.name}</span></h2>
+        <a href="mailto:gestaltholic@gmail.com">gestaltholic@gmail.com</a></div>
+      <section class="practice-places">
+        <h3><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>${t.locations}</h3>
+        <ul><li>${t.plekhanovi}</li><li>${t.vake}</li></ul>
+      </section>
+      <div class="practice-legal"><a href="/privacy?lang=${lang}">${t.privacy}</a><a href="/terms?lang=${lang}">${t.terms}</a></div>
     </div></footer></body></html>`;
 }
