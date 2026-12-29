@@ -16,6 +16,7 @@ for (const page of ['/', '/services']) {
       const enhanced = await enhance(new Request(url),
         new Response(html, {headers: {'Content-Type':'text/html'}}));
       for (const body of [html, await enhanced.text()]) {
+        assert.deepEqual(body.match(/<title>.*?<\/title>/gs), ['<title>Gestaltholic</title>']);
         assert.ok(body.split('<body>')[1].trimStart().startsWith(
           '<a class="practice-skip" href="#practice-content">' + label + '</a>'));
         assert.equal(body.match(/href="#practice-content"/g)?.length, 1);
