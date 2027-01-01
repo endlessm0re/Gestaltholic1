@@ -6,7 +6,28 @@
   const iso=sec=>new Date((sec+14400)*1000).toISOString();
   const dateOf=sec=>iso(sec).slice(0,10), clock=sec=>iso(sec).slice(11,16);
   const offset=(date,n)=>new Date(Date.parse(date)+86400000*n).toISOString().slice(0,10);
-  const fmt=(day,opts)=>new Date(day+'T12:00Z').toLocaleDateString(lang,{...opts,timeZone:'Asia/Tbilisi'});
+  // Use the selected page language even when the browser lacks locale data.
+  const dates={
+    ka:{
+      short:'კვი ორშ სამ ოთხ ხუთ პარ შაბ',
+      long:'კვირა ორშაბათი სამშაბათი ოთხშაბათი ხუთშაბათი პარასკევი შაბათი',
+      months:'იანვარი თებერვალი მარტი აპრილი მაისი ივნისი ივლისი აგვისტო სექტემბერი ოქტომბერი ნოემბერი დეკემბერი'
+    },
+    ru:{
+      short:'вс пн вт ср чт пт сб',
+      long:'воскресенье понедельник вторник среда четверг пятница суббота',
+      months:'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'
+    }
+  };
+  function fmt(day,opts){
+    // day already represents a Tbilisi calendar date, independent of device time.
+    const date=new Date(day+'T12:00Z'), words=dates[lang];
+    if(!words)return date.toLocaleDateString('en-US',{...opts,timeZone:'Asia/Tbilisi'});
+    const weekday=date.getUTCDay();
+    if(opts.weekday==='short')return words.short.split(' ')[weekday];
+    const label=words.long.split(' ')[weekday]+', '+date.getUTCDate()+' '+words.months.split(' ')[date.getUTCMonth()];
+    return opts.dateStyle==='full'?label+', '+date.getUTCFullYear()+(lang==='ru'?' г.':''):label;
+  }
   const query=new URL(location.href).searchParams;
   let data,day=query.get('day'),busy=false;
   const blocked=d=>data.blocked.includes(d);
