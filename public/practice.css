@@ -46,3 +46,21 @@
 @media(max-width:960px) {
   .practice-policy p + p {margin-block-start:1em}
 }
+
+#contact.site-footer {background:var(--wash);padding:0}
+#contact .practice-footer {
+ display:grid;grid-template-columns:1fr 1.35fr auto;align-items:center;
+ padding-block:clamp(32px,4vw,64px);overflow-wrap:anywhere;text-align:left
+}
+#contact h2 {margin:0 0 9px;font:400 clamp(2rem,3vw,2.6rem)/1.2 var(--heading);letter-spacing:-.045em}
+#contact a {text-decoration:none;font-size:1rem}
+#contact a:hover,#contact a:focus-visible {text-decoration:underline;text-underline-offset:4px}
+.practice-places {padding:0;margin:0}
+.practice-places h3 {display:flex;align-items:center;gap:9px;font:400 1.2rem/1.4 var(--heading);margin:0 0 9px}
+.practice-places svg {color:var(--clay)}
+.practice-places ul {list-style:none;margin:0;padding:0 0 0 27px;color:var(--muted);line-height:1.8}
+#contact .practice-legal {display:grid;gap:10px;margin:0;border-left:1px solid color-mix(in srgb,var(--sage) 35%,transparent);padding-left:clamp(24px,3vw,50px)}
+@media(max-width:900px){
+ #contact .practice-footer {grid-template-columns:1fr;gap:26px}
+ #contact .practice-legal {display:flex;flex-wrap:wrap;gap:10px 24px;border:none;border-top:1px solid color-mix(in srgb,var(--sage) 30%,transparent);padding:18px 0 0}
+}

@@ -41,7 +41,9 @@ test('public production HTML is independent of the demo and works without auth i
       const page=await request(path+'?lang='+lang);
       assert.equal(page.status,200);
       const html=await page.text();
-      assert.ok(html.includes('<html lang="'+lang+'">')&&html.includes(name)&&html.includes(notice));
+      assert.ok(html.includes('<html lang="'+lang+'">')&&!html.includes(name)&&html.includes(notice));
+      assert.ok(html.includes('<span>Gestaltholic</span>'));
+      for(const place of {ka:['პლეხანოვი','ვაკე'],en:['Plekhanovi','Vake'],ru:['Плеханови','Ваке']}[lang]) assert.ok(html.includes(place));
       assert.match(html,/mailto:gestaltholic@gmail\.com/);
       assert.doesNotMatch(html,/undefined|demo-note|data-cms|adminModal|testimonials|790|60\+|firebase|booking\.js|booking\.html|i18n\.js|tel:|instagram|newsSection|contact@gesthaltholik|<script>| style=/i);
       assert.match(html,/theme-switch/);
