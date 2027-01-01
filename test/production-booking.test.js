@@ -152,7 +152,9 @@ test('concurrent production booking requests cannot double book or create duplic
 test('production administrator role preserves availability and date blocking; notification routes stay inert',async()=>{
  const {env,sql}=fixture();env.PRODUCTION_ADMIN_ENABLED='true';
  const user=await addUser(sql,'calendar-admin@gestaltholic.com','admin','calendar-admin');user.env=env;
- const identity={email:user.email,subject:'verified-cloudflare-access-subject'},start=future()+86400;
+ const identity={email:user.email,subject:'verified-cloudflare-access-subject'};
+ // Keep both slots on the blocked day even when tests run near Tbilisi midnight.
+ const start=Math.ceil(future()/86400)*86400+6*3600;
  const date=new Date((start+14400)*1000).toISOString().slice(0,10);
  slot(sql,'before-block',start);
  assert.equal((await adminRequest(user,'/api/booking/admin/date-block',{date,blocked:true},null)).status,403);
